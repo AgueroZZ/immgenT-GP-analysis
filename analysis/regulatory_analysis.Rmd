@@ -1,5 +1,5 @@
 ---
-title: "regulatory_analysis"
+title: "Regulatory analysis"
 author: "Ziang Zhang"
 output:
   workflowr::wflow_html:
