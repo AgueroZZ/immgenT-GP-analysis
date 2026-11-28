@@ -95,22 +95,25 @@ rows in panel A, 615 TF–GP pairs showed significant ChIP-seq enrichment
 (one colored cell per pair). For each of these 615 pairs, we asked whether
 the same GP signature was also enriched for that TF’s activation targets in TRRUST.
 
-We counted the activation targets in the GP
-signature and computed their expected overlap using the same 20 expression
-bins. We drew an edge when **(observed + 1) / (expected + 1) > 2**.
-This is an effect-size threshold. The *q* < 0.05 requirement applies to
-the ChIP-seq experiment in panel A.
+Within each of the same 20 expression bins, we multiplied the number of GP
+signature genes by the fraction of background genes in the TF's activation
+set. We summed these expected overlaps across bins and tested whether the
+observed number of shared genes was unusually large. We used a one-sided,
+expression-stratified hypergeometric test, calculating the exact upper-tail
+probability for pairs with an approximate *p* < 0.05. Among the 615
+ChIP-positive pairs, we drew an edge when the **unadjusted TRRUST *p* < 0.05**.
 
 ### (c) ChIP-seq binding and TRRUST activation targets {#activation-network}
 
-[![Network linking TFs to positive GP signatures with TRRUST activation-target enrichment](assets/TRRUST/activation-network.png)](assets/TRRUST/activation-network.pdf)
+[![Bipartite network of 21 TFs and 43 positive GP signatures, grouped by the number of supported TFs per GP](assets/TRRUST/activation-network.png)](assets/TRRUST/activation-network.pdf)
 
 ::: {.figcaption}
-**C.** The 57 edges connect 16 TFs (left) to 31 GPs (right). Edge width
-shows the selected ChIP experiment's adjusted fold enrichment. Node size
-counts connections, and blue edges lead to highlighted GPs. For example,
-three of five curated Foxp3 activation targets (*Ctla4*, *Il2ra* and
-*Tnfrsf18*) were in GP68_up, compared with 0.16 expected. The resulting
-TRRUST ratio of 3.44 gives Foxp3 and GP68 an edge alongside the 1.81-fold
-ChIP enrichment in panel A.
+**C.** The 102 edges connect 21 TFs (left) to 43 positive GP signatures
+(right). Above the dashed divider, each of the 19 GPs connects to one TF.
+Below it, 24 GPs connect to two to eight TFs and are ordered by that count.
+Node size counts connections. Edge width shows the selected ChIP experiment's
+adjusted fold enrichment, and blue edges lead to highlighted GPs. For example,
+GP68 connects to Foxp3, Junb and Stat5a. Three of the five curated Foxp3
+activation targets (*Ctla4*, *Il2ra* and *Tnfrsf18*) were in GP68_up,
+compared with 0.16 expected (TRRUST *p* = 0.000079).
 :::
