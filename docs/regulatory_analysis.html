@@ -396,7 +396,7 @@ class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span>
 <div class="tab-content">
 <div id="summary" class="tab-pane fade in active">
 <p>
-<strong>Last updated:</strong> 2026-11-27
+<strong>Last updated:</strong> 2026-11-28
 </p>
 <p>
 <strong>Checks:</strong> <span
@@ -405,8 +405,7 @@ class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> 7
 aria-hidden="true"></span> 0
 </p>
 <p>
-<strong>Knit directory:</strong>
-<code>immgenT-GP-analysis/analysis/</code> <span
+<strong>Knit directory:</strong> <code>build/analysis/</code> <span
 class="glyphicon glyphicon-question-sign" aria-hidden="true"
 title="This is the local directory in which the code in this file was executed.">
 </span>
@@ -528,15 +527,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree6998f256f5bb89b72115977a7f7199683215c322targetblank6998f25a">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree6b4fb908c52c846238eec04c9de77a8efe2111a4targetblank6b4fb90a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/6998f256f5bb89b72115977a7f7199683215c322" target="_blank">6998f25</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/6b4fb908c52c846238eec04c9de77a8efe2111a4" target="_blank">6b4fb90</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree6998f256f5bb89b72115977a7f7199683215c322targetblank6998f25a"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree6b4fb908c52c846238eec04c9de77a8efe2111a4targetblank6b4fb90a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -546,7 +545,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/6998f256f5bb89b72115977a7f7199683215c322" target="_blank">6998f25</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/6b4fb908c52c846238eec04c9de77a8efe2111a4" target="_blank">6b4fb90</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -605,6 +604,40 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/6b4fb908c52c846238eec04c9de77a8efe2111a4/analysis/regulatory_analysis.Rmd" target="_blank">6b4fb90</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-28
+</td>
+<td>
+Group panel C by the number of TFs supported per gene program
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/d2187995046804428bdde1d95124f09aa48389cc/docs/regulatory_analysis.html" target="_blank">d218799</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-27
+</td>
+<td>
+Build panels A and B with the Gata3 row outlined
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -821,25 +854,29 @@ Across these 27 TF rows in panel A, 615 TF–GP pairs showed significant
 ChIP-seq enrichment (one colored cell per pair). For each of these 615
 pairs, we asked whether the same GP signature was also enriched for that
 TF’s activation targets in TRRUST.</p>
-<p>We counted the activation targets in the GP signature and computed
-their expected overlap using the same 20 expression bins. We drew an
-edge when <strong>(observed + 1) / (expected + 1) &gt; 2</strong>. This
-is an effect-size threshold. The <em>q</em> &lt; 0.05 requirement
-applies to the ChIP-seq experiment in panel A.</p>
+<p>Within each of the same 20 expression bins, we multiplied the number
+of GP signature genes by the fraction of background genes in the TF’s
+activation set. We summed these expected overlaps across bins and tested
+whether the observed number of shared genes was unusually large. We used
+a one-sided, expression-stratified hypergeometric test, calculating the
+exact upper-tail probability for pairs with an approximate <em>p</em>
+&lt; 0.05. Among the 615 ChIP-positive pairs, we drew an edge when the
+<strong>unadjusted TRRUST <em>p</em> &lt; 0.05</strong>.</p>
 <div id="activation-network" class="section level3">
 <h3>(c) ChIP-seq binding and TRRUST activation targets</h3>
 <p><a href="assets/TRRUST/activation-network.pdf"><img
 src="assets/TRRUST/activation-network.png"
-alt="Network linking TFs to positive GP signatures with TRRUST activation-target enrichment" /></a></p>
+alt="Bipartite network of 21 TFs and 43 positive GP signatures, grouped by the number of supported TFs per GP" /></a></p>
 <div class="figcaption">
-<p><strong>C.</strong> The 57 edges connect 16 TFs (left) to 31 GPs
-(right). Edge width shows the selected ChIP experiment’s adjusted fold
-enrichment. Node size counts connections, and blue edges lead to
-highlighted GPs. For example, three of five curated Foxp3 activation
-targets (<em>Ctla4</em>, <em>Il2ra</em> and <em>Tnfrsf18</em>) were in
-GP68_up, compared with 0.16 expected. The resulting TRRUST ratio of 3.44
-gives Foxp3 and GP68 an edge alongside the 1.81-fold ChIP enrichment in
-panel A.</p>
+<p><strong>C.</strong> The 102 edges connect 21 TFs (left) to 43
+positive GP signatures (right). Above the dashed divider, each of the 19
+GPs connects to one TF. Below it, 24 GPs connect to two to eight TFs and
+are ordered by that count. Node size counts connections. Edge width
+shows the selected ChIP experiment’s adjusted fold enrichment, and blue
+edges lead to highlighted GPs. For example, GP68 connects to Foxp3, Junb
+and Stat5a. Three of the five curated Foxp3 activation targets
+(<em>Ctla4</em>, <em>Il2ra</em> and <em>Tnfrsf18</em>) were in GP68_up,
+compared with 0.16 expected (TRRUST <em>p</em> = 0.000079).</p>
 </div>
 <br>
 <p>
