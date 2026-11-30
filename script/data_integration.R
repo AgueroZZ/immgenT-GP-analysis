@@ -300,3 +300,51 @@ clusters <- joint_auc("cluster", 100)
 clusters$label <- clusters$gp
 p <- external_auc_plot(clusters, "external_auc", "Training cluster AUC", "Pooled external cluster AUC")
 ggsave(file.path(assets, "external-joint-cluster.pdf"), p, width = 8.5, height = 6.8, device = cairo_pdf)
+
+# --- doc:external-single-data ---
+external <- read.csv(file.path(inputs, "external-auc.csv"))
+matched <- match(clusters$gp, external$gp)
+stopifnot(nrow(external) == 65L, !anyDuplicated(external$gp), setequal(clusters$gp, external$gp),
+          all(clusters$target == external$cluster[matched]),
+          max(abs(clusters$training_auc - external$training_auc[matched])) < 1e-10)
+external$all_zero <- as.logical(external$all_zero)
+external$label <- external$gp
+
+# --- doc:external-single-lineage ---
+library(flashier)
+reference <- readRDS("../immgenT-projection/inputs/projection_input.rds")
+single_lineages <- lineages
+for (j in seq_len(nrow(single_lineages))) {
+  gp <- single_lineages$gp[j]
+  weights <- reference$F[, gp]
+  shared <- weights[genes]
+  keep <- shared > 0.1 * max(abs(weights))
+  f <- matrix(shared[keep], ncol = 1)
+  y <- Y[, keep, drop = FALSE]
+  initial <- pmax(as.numeric(y %*% f) / sum(f^2), 0)
+  model <- flash_init(y, S = reference$noise_floor_sd, var_type = 2L)
+  model <- flash_factors_init(model, list(matrix(initial, ncol = 1), f),
+                              ebnm_fn = c(ebnm_point_exponential, ebnm_point_laplace))
+  model <- flash_factors_fix(model, 1L, which_dim = "factors")
+  model <- flash_set_conv_crit(model, flash_conv_crit_elbo_diff, tol = 1e-6)
+  model <- flash_backfit(model, maxiter = 3L, warmstart = TRUE, extrapolate = TRUE, verbose = 0L)
+  scores <- as.numeric(model$L_pm)
+  ranks <- rank(scores, ties.method = "average")
+  target_auc <- function(member) {
+    n <- as.double(sum(member))
+    (sum(ranks[member]) - n * (n + 1) / 2) / (n * (length(member) - n))
+  }
+  # Check the refit against the saved Method B cluster AUC on these same cells.
+  check <- external[external$gp == gp, ]
+  stopifnot(nrow(check) == 1L, length(scores) == nrow(cells), all(is.finite(scores)),
+            max(abs(model$F_pm - f)) == 0,
+            abs(target_auc(cells$cluster == check$cluster) - check$external_auc) < 1e-7)
+  single_lineages$all_zero[j] <- all(scores == 0)
+  single_lineages$external_auc[j] <- target_auc(cells$lineage == single_lineages$target[j])
+}
+p <- external_auc_plot(single_lineages, "external_auc", "Training lineage AUC", "Pooled external lineage AUC")
+ggsave(file.path(assets, "external-single-lineage.pdf"), p, width = 7, height = 4.8, device = cairo_pdf)
+
+# --- doc:external-pooled ---
+pooled <- external_auc_plot(external, "external_auc", "Training cluster AUC", "Pooled external cluster AUC")
+ggsave(file.path(assets, "external-auc.pdf"), pooled, width = 8.5, height = 6.8, device = cairo_pdf)
