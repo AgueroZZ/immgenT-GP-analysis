@@ -528,15 +528,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree0abdbfb03750fc8fd77bff653bcda9d13a50de52targetblank0abdbfba">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree9e01dbc99197daaffbc779fab1791738d69adcd8targetblank9e01dbca">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/0abdbfb03750fc8fd77bff653bcda9d13a50de52" target="_blank">0abdbfb</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/9e01dbc99197daaffbc779fab1791738d69adcd8" target="_blank">9e01dbc</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree0abdbfb03750fc8fd77bff653bcda9d13a50de52targetblank0abdbfba"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree9e01dbc99197daaffbc779fab1791738d69adcd8targetblank9e01dbca"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -546,7 +546,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/0abdbfb03750fc8fd77bff653bcda9d13a50de52" target="_blank">0abdbfb</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/9e01dbc99197daaffbc779fab1791738d69adcd8" target="_blank">9e01dbc</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -617,6 +617,40 @@ Message
 Rmd
 </td>
 <td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/9e01dbc99197daaffbc779fab1791738d69adcd8/analysis/data_integration.Rmd" target="_blank">9e01dbc</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Redraw held-out validation figures for the data integration page
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/acdeafeced3ce46364ca07415f2addda1b07e5a3/docs/data_integration.html" target="_blank">acdeafe</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Publish the unlisted GP integration page with figure assets
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
 <a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/0abdbfb03750fc8fd77bff653bcda9d13a50de52/analysis/data_integration.Rmd" target="_blank">0abdbfb</a>
 </td>
 <td>
@@ -644,12 +678,10 @@ by the cell’s total RNA UMIs across all measured genes, multiplied by
 applied <code>log1p</code>. Both EBMF projections used the training
 fit’s lower bound on the residual standard deviation
 (<code>noise_floor_sd</code>).</p>
-<p>The code above each figure comes from the scripts that generated it.
-From the repository root, run
-<code>Rscript script/data_integration.R</code> for R2A–R2E and
-<code>python3 script/data_integration.py</code> for the three additional
-scatter plots. The scripts read the figure inputs prepared from the
-internal projection runs. <a
+<p>Each figure has expandable plotting code. To redraw the figures from
+the internal projection results, run
+<code>Rscript script/data_integration.R</code> for Figures 1–5 and
+<code>python3 script/data_integration.py</code> for Figures 6–8. <a
 href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R">R
 script</a> · <a
 href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.py">Python
@@ -687,267 +719,226 @@ fit &lt;- flash_factors_init(fit, list(L0, F),
 fit &lt;- flash_factors_fix(fit, kset = seq_len(ncol(F)), which_dim = &quot;factors&quot;)
 fit &lt;- flash_backfit(fit, maxiter = 200L, tol = length(Y) * sqrt(.Machine$double.eps),
                      extrapolate = TRUE, warmstart = TRUE)</code></pre>
-<div id="r2a" class="section level3">
-<h3>Figure R2A. Residual variance in held-out cells</h3>
-<p>How much does each gene still vary across held-out cells after joint
-projection? We compared the fitted residual variance with the observed
-variance of log-normalized expression, first across detected genes and
-then among highly variable genes.</p>
-<pre class="r"><code># Rebuild the five held-out validation panels from the internal projection results.
-# First prepare the internal plot inputs with python3 script/data_integration.py --refresh-data.
-# Then run from the repository root with Rscript script/data_integration.R.
-suppressPackageStartupMessages({
-  library(ggplot2)
-  library(ggrepel)
-  library(fastTopics)
-})
+<div id="residual-ratio" class="section level3">
+<h3>Figure 1. Residual variance in held-out cells</h3>
+<p>We compared each gene’s fitted residual variance with its observed
+expression variance. We used two gene sets to see how much variation
+remained after projection for detected genes and for the most variable
+genes.</p>
+<pre class="r"><code># Draw the five held-out validation figures from the fitted projection results.
+# Prepare the inputs from the repository root with:
+#   python3 script/data_integration.py --refresh-data
+library(ggplot2)
+library(ggrepel)
+library(fastTopics)
 source(&quot;code/R/structure_plot_panels.R&quot;)
-assets &lt;- &quot;analysis/assets/DataIntegration&quot;
-inputs &lt;- &quot;experiments/data_integration/site_inputs&quot;
-run &lt;- read.csv(file.path(inputs, &quot;projection_run.csv&quot;))
-status &lt;- sprintf(&quot;%d backfitting iterations (iteration limit; ELBO tolerance %.1f not reached)&quot;,
-                  run$iterations, run$elbo_tolerance)
-g &lt;- read.csv(file.path(inputs, &quot;variance.csv.gz&quot;))
-g$ratio &lt;- ifelse(g$test_variance &gt; 0, g$projection_variance / g$test_variance, NA_real_)
-g$training_ratio &lt;- g$training_fit_variance / g$training_data_variance
-g$detected &lt;- g$detection_fraction &gt;= 0.01
 
-nz &lt;- g[!is.na(g$ratio),]
-top &lt;- nz[order(-nz$test_variance,nz$gene),][seq_len(1000),]
-b &lt;- rbind(data.frame(set=&#39;detected&#39;,ratio=nz$ratio[nz$detected]),data.frame(set=&#39;top&#39;,ratio=top$ratio))
-b$set &lt;- factor(b$set,levels=c(&#39;detected&#39;,&#39;top&#39;),labels=c(sprintf(&#39;Detected in &gt;=1%%\nof test cells\n(n = %s)&#39;,
- format(sum(nz$detected),big.mark=&#39;,&#39;)),&#39;Top 1,000 genes\nby test variance&#39;))
-# Linear axis: both sets lie in (0, 1.2]; a log axis is dominated by a few near-zero genes.
-stopifnot(max(b$ratio)&lt;=1.2)
-caption &lt;- paste0(&#39;Test-data variance: centered sample variance across the &#39;,format(run$n_cells,big.mark=&#39;,&#39;),
- &#39; IGT97-104 cells of the projection input\n(log1p of counts scaled to &#39;,format(run$normalization_scale,big.mark=&#39;,&#39;),
- &#39; per cell), n-1 denominator; &#39;,format(sum(is.na(g$ratio)),big.mark=&#39;,&#39;),&#39; genes with no counts in these cells excluded.\n&#39;,
- &#39;Projection: all &#39;,run$n_factors,&#39; gene loadings (F) fixed; cell loadings, priors and gene-specific residual variances\n&#39;,
- &#39;(fitted residuals_sd^2) re-estimated on these cells; &#39;,status,&#39;.\n&#39;,
- sprintf(&#39;Residual variance includes posterior uncertainty and the noise floor (%.2g), so it can slightly exceed the sample variance.\n&#39;,run$noise_floor_variance),
- &#39;Ratios are descriptive, not an exact EBMF PVE decomposition. Boxes: median/IQR; whiskers: 1.5 x IQR; outliers shown.&#39;)
-p &lt;- ggplot(b,aes(set,ratio,fill=set))+geom_hline(yintercept=1,linetype=2,color=&#39;#555555&#39;)+
- geom_boxplot(width=.5,outlier.size=.8,outlier.alpha=.65)+
- scale_fill_manual(values=c(&#39;#286DA8&#39;,&#39;#C08B30&#39;))+
- scale_y_continuous(breaks=seq(0,1.2,.2),limits=c(0,1.2),expand=expansion(mult=c(.01,.02)))+
- labs(title=&#39;Fraction of test-data gene variance remaining after projection&#39;,
-  subtitle=sprintf(&#39;IGT97-104 (not used for training), %s cells; all %d reference GPs fixed\nMedian %.3f (detected); %.3f (top 1,000)&#39;,
-   format(run$n_cells,big.mark=&#39;,&#39;),run$n_factors,median(nz$ratio[nz$detected]),median(top$ratio)),
-  x=NULL,y=&#39;Projection residual variance / test-data variance&#39;,caption=caption)+
- theme_bw(base_size=12)+theme(legend.position=&#39;none&#39;,panel.grid.minor=element_blank(),
- plot.title=element_text(face=&#39;bold&#39;),plot.caption=element_text(hjust=0,size=9))
-ggsave(file.path(assets, &quot;r2a.pdf&quot;),p,width=9.5,height=7)</code></pre>
-<p><a href="assets/DataIntegration/r2a.pdf"><img
-src="assets/DataIntegration/r2a.png"
+inputs &lt;- &quot;experiments/data_integration/site_inputs&quot;
+assets &lt;- &quot;analysis/assets/DataIntegration&quot;
+ink &lt;- &quot;#243844&quot;
+teal &lt;- &quot;#17756F&quot;
+cohort_colors &lt;- c(Training = &quot;#8C9CA8&quot;, `Held-out` = teal, External = &quot;#B36F36&quot;)
+figure_theme &lt;- theme_classic(base_size = 12) +
+  theme(axis.title = element_text(colour = ink),
+        axis.text = element_text(colour = ink),
+        axis.line = element_line(colour = &quot;#87969B&quot;, linewidth = 0.35),
+        strip.background = element_blank(),
+        strip.text = element_text(face = &quot;bold&quot;, colour = ink),
+        plot.margin = margin(8, 12, 8, 8))
+
+genes &lt;- read.csv(file.path(inputs, &quot;variance.csv.gz&quot;))
+genes$detected &lt;- genes$detection_fraction &gt;= 0.01
+genes$heldout_ratio &lt;- with(genes, ifelse(test_variance &gt; 0, projection_variance / test_variance, NA_real_))
+genes$training_ratio &lt;- with(genes, training_fit_variance / training_data_variance)
+detected &lt;- genes[genes$detected, ]
+top &lt;- head(genes[order(-genes$test_variance, genes$gene), ], 1000)
+ratios &lt;- rbind(data.frame(set = &quot;Detected genes&quot;, ratio = detected$heldout_ratio),
+                data.frame(set = &quot;Highly variable genes&quot;, ratio = top$heldout_ratio))
+ratios$set &lt;- factor(ratios$set, levels = c(&quot;Detected genes&quot;, &quot;Highly variable genes&quot;))
+medians &lt;- aggregate(ratio ~ set, ratios, median)
+
+p &lt;- ggplot(ratios, aes(set, ratio)) +
+  geom_hline(yintercept = 1, colour = &quot;#77868B&quot;, linetype = 2, linewidth = 0.45) +
+  geom_boxplot(width = 0.38, fill = &quot;#C9E1DE&quot;, colour = teal,
+               outlier.size = 0.6, outlier.alpha = 0.4) +
+  geom_text(data = medians, aes(label = sprintf(&quot;%.3f&quot;, ratio)), nudge_x = 0.23,
+            hjust = 0, size = 3.6, colour = ink) +
+  scale_x_discrete(labels = c(sprintf(&quot;Detected in ≥1%% of cells\n%s genes&quot;,
+                                      format(nrow(detected), big.mark = &quot;,&quot;)),
+                              &quot;Highest held-out variance\n1,000 genes&quot;)) +
+  scale_y_continuous(breaks = seq(0, 1.2, 0.2)) +
+  labs(x = NULL, y = &quot;Held-out residual variance / expression variance&quot;) + figure_theme
+ggsave(file.path(assets, &quot;residual-ratio.pdf&quot;), p, width = 6.6, height = 4.1, device = cairo_pdf)</code></pre>
+<p><a href="assets/DataIntegration/residual-ratio.pdf"><img
+src="assets/DataIntegration/residual-ratio.png"
 alt="Held-out residual-to-expression variance ratios for detected genes and the 1,000 most variable genes" /></a></p>
 <div class="figcaption">
-<p><strong>R2A.</strong> Each box summarizes per-gene ratios of fitted
-residual variance to observed expression variance across the 69,583
-held-out cells. The median ratio is 0.983 for the 9,222 genes detected
-in at least 1% of cells and 0.909 for the 1,000 genes with the highest
-held-out variance. The dashed line marks a ratio of one.</p>
+<p><strong>Figure 1.</strong> Each box summarizes per-gene ratios of
+fitted residual variance to observed expression variance across the
+69,583 held-out cells. The median ratio is 0.983 for the 9,222 genes
+detected in at least 1% of cells and 0.909 for the 1,000 genes with the
+highest held-out variance. The dashed line marks a ratio of one.</p>
 </div>
 </div>
-<div id="r2b" class="section level3">
-<h3>Figure R2B. T-cell markers and transcription factors</h3>
+<div id="marker-variance" class="section level3">
+<h3>Figure 2. T-cell markers and transcription factors</h3>
 <p>We repeated the variance comparison for a prespecified set of T-cell
 markers and transcription factors. We kept genes detected in at least 1%
 of held-out cells and computed each ratio using expression variance from
 the corresponding cohort.</p>
-<pre class="r"><code>markers &lt;- c(&#39;Cd3e&#39;,&#39;Cd3d&#39;,&#39;Cd3g&#39;,&#39;Cd2&#39;,&#39;Cd5&#39;,&#39;Cd28&#39;,&#39;Thy1&#39;,&#39;Cd4&#39;,&#39;Cd8a&#39;,&#39;Cd8b1&#39;,&#39;Il2ra&#39;,&#39;Ctla4&#39;,&#39;Izumo1r&#39;,
- &#39;Sell&#39;,&#39;Ccr7&#39;,&#39;Il7r&#39;,&#39;Cd44&#39;,&#39;Cd69&#39;,&#39;Klrg1&#39;,&#39;Pdcd1&#39;,&#39;Icos&#39;,&#39;Cxcr5&#39;,&#39;Klrb1c&#39;,&#39;Gzma&#39;,&#39;Gzmb&#39;,&#39;Gzmk&#39;,&#39;Ifng&#39;,&#39;Il17a&#39;,&#39;Il4&#39;,&#39;Nkg7&#39;)
-tfs &lt;- c(&#39;Tcf7&#39;,&#39;Lef1&#39;,&#39;Bcl11b&#39;,&#39;Gata3&#39;,&#39;Tbx21&#39;,&#39;Eomes&#39;,&#39;Rorc&#39;,&#39;Foxp3&#39;,&#39;Bcl6&#39;,&#39;Zbtb16&#39;,&#39;Zbtb7b&#39;,&#39;Runx3&#39;,
- &#39;Id2&#39;,&#39;Id3&#39;,&#39;Prdm1&#39;,&#39;Tox&#39;,&#39;Ikzf2&#39;,&#39;Batf&#39;,&#39;Irf4&#39;,&#39;Maf&#39;,&#39;Sox13&#39;,&#39;Klf2&#39;,&#39;Satb1&#39;,&#39;Ets1&#39;)
-stopifnot(!anyDuplicated(c(markers,tfs)),all(c(markers,tfs) %in% g$gene))
-groups &lt;- c(&#39;Marker genes&#39;,&#39;Transcription factors&#39;)
-m &lt;- g[match(c(markers,tfs),g$gene),]
-m$group &lt;- rep(groups,c(length(markers),length(tfs)))
-m$label &lt;- ifelse(m$gene==&#39;Izumo1r&#39;,&#39;FR4 (Izumo1r)&#39;,m$gene)
-m$included &lt;- m$detected
-excluded &lt;- m$gene[!m$included]
-m &lt;- m[m$included,]
-fits &lt;- c(&#39;Training fit\n(training data)&#39;,&#39;Projection\n(IGT97-104)&#39;)
-long &lt;- rbind(data.frame(gene=m$gene,label=m$label,group=m$group,fit=fits[1],ratio=m$training_ratio),
- data.frame(gene=m$gene,label=m$label,group=m$group,fit=fits[2],ratio=m$ratio))
-long$fit &lt;- factor(long$fit,levels=fits)
-long$panel &lt;- factor(long$group,levels=groups,
- labels=sprintf(&#39;%s (n = %d)&#39;,groups,as.vector(table(factor(m$group,levels=groups)))))
-stopifnot(all(is.finite(long$ratio)),max(long$ratio)&lt;=1.2)
-caption &lt;- paste0(&#39;Training fit: published fit on &#39;,format(run$training_n,big.mark=&#39;,&#39;),
- &#39; cells (80 batches); fitted residuals_sd^2 / centered sample variance of its input (Figure R1, K=0).\n&#39;,
- &#39;Projection: the same &#39;,run$n_factors,&#39; gene loadings fixed, refit on the &#39;,format(run$n_cells,big.mark=&#39;,&#39;),
- &#39; IGT97-104 cells; residual / test-data variance as in panel A.\n&#39;,
- &#39;Genes detected in &lt;1% of test cells excluded (&#39;,paste(excluded,collapse=&#39;, &#39;),
- &#39;). TCR constant-region genes are not among the &#39;,format(run$n_genes,big.mark=&#39;,&#39;),&#39; model genes.\n&#39;,
- &#39;Boxes: median/IQR (whiskers 1.5 x IQR); points: genes. Ratios are descriptive, not an exact EBMF PVE decomposition.&#39;)
-p &lt;- ggplot(long,aes(fit,ratio))+geom_hline(yintercept=1,linetype=2,color=&#39;#555555&#39;)+
- geom_boxplot(aes(fill=fit),width=.4,outlier.shape=NA,alpha=.55)+
- geom_line(aes(group=gene),color=&#39;#7F868C&#39;,linewidth=.3,alpha=.7)+
- geom_point(size=1.5,alpha=.85)+
- ggrepel::geom_text_repel(data=long[long$fit==fits[2],],aes(label=label),size=2.6,direction=&#39;y&#39;,
-  nudge_x=.45,hjust=0,segment.size=.2,segment.color=&#39;#9AA0A6&#39;,min.segment.length=0,box.padding=.12,
-  max.overlaps=Inf,max.time=Inf,seed=1)+
- facet_wrap(~panel)+
- scale_fill_manual(values=c(&#39;#A0A5AB&#39;,&#39;#286DA8&#39;))+
- scale_x_discrete(expand=expansion(add=c(.5,1)))+
- scale_y_continuous(breaks=seq(0,1.2,.2),limits=c(0,1.2),expand=expansion(mult=c(.01,.02)))+
- labs(title=&#39;Variance remaining for classic T-cell marker genes and transcription factors&#39;,
-  subtitle=&#39;Residual variance / gene variance in the data each fit is evaluated on; lines join the same gene&#39;,
-  x=NULL,y=&#39;Residual variance / data variance&#39;,caption=caption)+
- theme_bw(base_size=12)+theme(legend.position=&#39;none&#39;,panel.grid.minor=element_blank(),
-  plot.title=element_text(face=&#39;bold&#39;),plot.caption=element_text(hjust=0,size=9),strip.text=element_text(size=11))
-ggsave(file.path(assets, &quot;r2b.pdf&quot;),p,width=11,height=8)</code></pre>
-<p><a href="assets/DataIntegration/r2b.pdf"><img
-src="assets/DataIntegration/r2b.png"
+<pre class="r"><code>markers &lt;- c(&quot;Cd3e&quot;, &quot;Cd3d&quot;, &quot;Cd3g&quot;, &quot;Cd2&quot;, &quot;Cd5&quot;, &quot;Cd28&quot;, &quot;Thy1&quot;, &quot;Cd4&quot;, &quot;Cd8a&quot;, &quot;Cd8b1&quot;,
+             &quot;Il2ra&quot;, &quot;Ctla4&quot;, &quot;Izumo1r&quot;, &quot;Sell&quot;, &quot;Ccr7&quot;, &quot;Il7r&quot;, &quot;Cd44&quot;, &quot;Cd69&quot;, &quot;Klrg1&quot;,
+             &quot;Pdcd1&quot;, &quot;Icos&quot;, &quot;Cxcr5&quot;, &quot;Klrb1c&quot;, &quot;Gzma&quot;, &quot;Gzmb&quot;, &quot;Gzmk&quot;, &quot;Ifng&quot;, &quot;Il17a&quot;, &quot;Il4&quot;, &quot;Nkg7&quot;)
+tfs &lt;- c(&quot;Tcf7&quot;, &quot;Lef1&quot;, &quot;Bcl11b&quot;, &quot;Gata3&quot;, &quot;Tbx21&quot;, &quot;Eomes&quot;, &quot;Rorc&quot;, &quot;Foxp3&quot;, &quot;Bcl6&quot;, &quot;Zbtb16&quot;,
+         &quot;Zbtb7b&quot;, &quot;Runx3&quot;, &quot;Id2&quot;, &quot;Id3&quot;, &quot;Prdm1&quot;, &quot;Tox&quot;, &quot;Ikzf2&quot;, &quot;Batf&quot;, &quot;Irf4&quot;, &quot;Maf&quot;,
+         &quot;Sox13&quot;, &quot;Klf2&quot;, &quot;Satb1&quot;, &quot;Ets1&quot;)
+selected &lt;- subset(genes, detected &amp; gene %in% c(markers, tfs))
+selected$group &lt;- ifelse(selected$gene %in% markers, &quot;T-cell markers&quot;, &quot;Transcription factors&quot;)
+paired &lt;- rbind(transform(selected, fit = &quot;Training&quot;, ratio = training_ratio),
+                transform(selected, fit = &quot;Held-out&quot;, ratio = heldout_ratio))
+paired$fit &lt;- factor(paired$fit, levels = c(&quot;Training&quot;, &quot;Held-out&quot;))
+p &lt;- ggplot(paired, aes(fit, ratio)) +
+  geom_hline(yintercept = 1, colour = &quot;#77868B&quot;, linetype = 2, linewidth = 0.45) +
+  geom_boxplot(aes(fill = fit), width = 0.32, alpha = 0.4, outlier.shape = NA) +
+  geom_line(aes(group = gene), colour = &quot;#929EA3&quot;, linewidth = 0.32) +
+  geom_point(aes(colour = fit), size = 1.5) +
+  geom_text_repel(data = subset(paired, fit == &quot;Held-out&quot;), aes(label = gene),
+                  direction = &quot;y&quot;, nudge_x = 0.30, hjust = 0, min.segment.length = 0,
+                  max.overlaps = Inf, max.time = Inf, seed = 1, size = 2.7,
+                  box.padding = 0.09, segment.size = 0.2, colour = ink) +
+  facet_wrap(~group) + scale_x_discrete(expand = expansion(add = c(0.4, 0.9))) +
+  scale_fill_manual(values = cohort_colors) + scale_colour_manual(values = cohort_colors) +
+  labs(x = NULL, y = &quot;Residual variance / expression variance&quot;) +
+  figure_theme + theme(legend.position = &quot;none&quot;)
+ggsave(file.path(assets, &quot;marker-variance.pdf&quot;), p, width = 8.4, height = 6.0, device = cairo_pdf)</code></pre>
+<p><a href="assets/DataIntegration/marker-variance.pdf"><img
+src="assets/DataIntegration/marker-variance.png"
 alt="Paired training and held-out residual variance ratios for 29 T-cell markers and 23 transcription factors" /></a></p>
 <div class="figcaption">
-<p><strong>R2B.</strong> Boxplots summarize residual-to-expression
+<p><strong>Figure 2.</strong> Boxplots summarize residual-to-expression
 variance ratios for 29 T-cell markers (left) and 23 transcription
 factors (right). Each line connects the same gene in the training fit
 and held-out projection. A lower ratio means less residual variance
 relative to that gene’s observed variance.</p>
 </div>
 </div>
-<div id="r2c" class="section level3">
-<h3>Figure R2C. Lineage-associated GP loadings in held-out cells</h3>
-<p>To see where the six lineage-associated GPs from Figure 3B were
-active, we sampled equal numbers of cells from seven annotated T-cell
-lineages and the non-T group. Within each group we ordered cells by
-cluster, dominant GP and its loading.</p>
-<pre class="r"><code># The selected sample contains the original 407 cells per group, in display
-# order (lineage, cluster, dominant GP, then decreasing dominant loading).
-sample &lt;- read.csv(file.path(inputs, &quot;structure-sample.csv.gz&quot;))
-sel &lt;- read.csv(file.path(inputs, &quot;lineage_gp_selection.csv&quot;))
-A &lt;- as.matrix(sample[sel$gp])
-rownames(A) &lt;- as.character(seq_len(nrow(A)))
-A &lt;- sweep(A, 2, apply(A, 2, max), &quot;/&quot;)
-groups &lt;- factor(sample$level1, levels = unique(sample$level1))
-n &lt;- as.integer(table(groups)[1])
-stopifnot(all(table(groups) == n))
-ord &lt;- seq_len(nrow(A))
-colnames(A) &lt;- sprintf(&#39;%s (%s)&#39;,sel$gp,sel$lineage)
-p &lt;- structure_plot(A,topics=colnames(A),grouping=groups,loadings_order=ord,gap=20,
- colors=sel$color,ggplot_call=rasterized_structure_plot_call)+
- labs(title=&#39;Lineage-defining GPs (Figure 3B) in projected IGT97-104 cells&#39;,
-  subtitle=sprintf(&#39;%d randomly sampled cells per lineage (%s of %s projected cells)&#39;,n,
-   format(nrow(A),big.mark=&#39;,&#39;),format(run$n_cells,big.mark=&#39;,&#39;)),
-  y=&#39;Max-normalized GP loading&#39;,fill=&#39;&#39;,
-  caption=paste0(&#39;Cell loadings from the fixed-F projection, fitted on all IGT97-104 cells. DP (2 cells), thymocyte and unclear excluded; nonT retained.\n&#39;,
-   &#39;Each GP divided by its maximum over the sampled cells; stacks are not row-normalized and can exceed 1.\n&#39;,
-   &#39;Within lineage: ordered by annotated cluster, then dominant GP and its loading. Sampling seed 20260914.\n&#39;,
-   &#39;Projection: &#39;,status,&#39;.&#39;))+
- theme(legend.position=&#39;bottom&#39;,legend.margin=margin(b=8),axis.text.x=element_text(size=11),
-  plot.title=element_text(face=&#39;bold&#39;),plot.caption=element_text(size=9,hjust=0))+
- guides(fill=guide_legend(nrow=1))
-ggsave(file.path(assets, &quot;r2c.pdf&quot;),p,width=14,height=6.3)</code></pre>
-<p><a href="assets/DataIntegration/r2c.pdf"><img
-src="assets/DataIntegration/r2c.png"
+<div id="lineage-loadings" class="section level3">
+<h3>Figure 3. Lineage-associated GP loadings in held-out cells</h3>
+<p>To see where six GPs selected for their lineage associations in
+training were active, we sampled equal numbers of cells from seven
+annotated T-cell lineages and the non-T group. Within each group we
+ordered cells by cluster, dominant GP and its loading.</p>
+<pre class="r"><code># The sampled cells are stored in display order (lineage, cluster, dominant GP and loading).
+cells &lt;- read.csv(file.path(inputs, &quot;structure-sample.csv.gz&quot;))
+programs &lt;- read.csv(file.path(inputs, &quot;lineage_gp_selection.csv&quot;))
+loadings &lt;- as.matrix(cells[programs$gp])
+rownames(loadings) &lt;- seq_len(nrow(loadings))
+loadings &lt;- sweep(loadings, 2, apply(loadings, 2, max), &quot;/&quot;)
+colnames(loadings) &lt;- sprintf(&quot;%s (%s)&quot;, programs$gp, programs$lineage)
+lineage &lt;- factor(cells$level1, levels = unique(cells$level1))
+p &lt;- structure_plot(loadings, topics = colnames(loadings), grouping = lineage,
+                    loadings_order = seq_len(nrow(cells)), gap = 30, colors = programs$color,
+                    ggplot_call = rasterized_structure_plot_call) +
+  labs(x = &quot;Held-out cells grouped by lineage&quot;, y = &quot;Max-normalized GP loading&quot;, fill = NULL) +
+  figure_theme + theme(legend.position = &quot;bottom&quot;, legend.text = element_text(size = 9)) +
+  guides(fill = guide_legend(nrow = 1))
+ggsave(file.path(assets, &quot;lineage-loadings.pdf&quot;), p, width = 9, height = 3.7, device = cairo_pdf)</code></pre>
+<p><a href="assets/DataIntegration/lineage-loadings.pdf"><img
+src="assets/DataIntegration/lineage-loadings.png"
 alt="Six lineage-associated GP loadings in 3,256 held-out cells grouped by annotated lineage" /></a></p>
 <div class="figcaption">
-<p><strong>R2C.</strong> Each bar is one of 3,256 held-out cells (407
-per group). The six colors show six GP loadings, each divided by its
-maximum across the displayed cells. Segment heights therefore show
+<p><strong>Figure 3.</strong> Each bar is one of 3,256 held-out cells
+(407 per group). The six colors show six GP loadings, each divided by
+its maximum across the displayed cells. Segment heights therefore show
 relative activity for each GP, and the total height can exceed one.</p>
 </div>
 </div>
-<div id="r2d" class="section level3">
-<h3>Figure R2D. Cluster AUC in held-out batches</h3>
+<div id="cluster-auc" class="section level3">
+<h3>Figure 4. Cluster AUC in held-out batches</h3>
 <p>For each GP, we chose the cluster with the highest one-vs-rest
 training AUC among 63 shared clusters (at least 100 training and 50
 held-out cells per cluster). We then scored the same GP–cluster pair in
 58,457 held-out T cells, excluding thymocytes, non-T and unclear labels,
 and NOD pancreas samples. Higher loading predicts cluster membership in
 both cohorts.</p>
-<pre class="r"><code>cut &lt;- 0.8
-res &lt;- read.csv(file.path(inputs, &quot;heldout-auc.csv&quot;))
-x &lt;- subset(res, dimension == &quot;cluster&quot; &amp; training_max_auc &gt;= cut)
-x$zero &lt;- x$test_nonzero_fraction==0
-x$text &lt;- sprintf(&#39;%s (%s)&#39;,x$gp,x$training_category)
-act &lt;- x[!x$zero,]
-p &lt;- ggplot(x,aes(training_max_auc,test_auc_same_category))+
- geom_abline(slope=1,intercept=0,linetype=2,color=&#39;#555555&#39;)+
- geom_hline(yintercept=cut,linetype=&#39;dotted&#39;,color=&#39;#999999&#39;)+
- geom_point(data=act,color=&#39;#286DA8&#39;,size=2,alpha=.85)+
- geom_point(data=x[x$zero,],color=&#39;#7F868C&#39;,shape=4,size=2)+
- geom_text_repel(aes(label=text),color=&#39;#333333&#39;,size=2.4,min.segment.length=0,seed=1,max.overlaps=Inf,max.time=Inf,
-  segment.size=.2,segment.alpha=.6,box.padding=.25,point.padding=.1)+
- scale_x_continuous(limits=c(cut,1))+
- labs(title=&#39;Cluster-predictive GPs in projected IGT97-104 cells&#39;,
-  subtitle=sprintf(&#39;%d GPs with training max AUC &gt;= %.1f over %d level-2 clusters shared by both data sets\nMedian AUC %.3f (training) vs %.3f (test); %d of %d at or above %.1f in test&#39;,
-   nrow(x),cut,x$n_shared_categories[1],median(act$training_max_auc),median(act$test_auc_same_category),
-   sum(act$test_auc_same_category&gt;=cut),nrow(act),cut),
-  x=&#39;Training max AUC (best cluster)&#39;,y=&#39;Test AUC for the same GP and cluster&#39;,
-  caption=sprintf(&#39;Label: GP (cluster with the highest training AUC).\nCrosses: %d GPs zero in every test cell (AUC 0.5 by construction); medians exclude them.&#39;,sum(x$zero)))+
- theme_bw(base_size=12)+theme(panel.grid.minor=element_blank(),
-  plot.title=element_text(face=&#39;bold&#39;),plot.caption=element_text(hjust=0,size=9))
-ggsave(file.path(assets, &quot;r2d.pdf&quot;),p,width=9,height=9)</code></pre>
-<p><a href="assets/DataIntegration/r2d.pdf"><img
-src="assets/DataIntegration/r2d.png"
+<pre class="r"><code>aucs &lt;- read.csv(file.path(inputs, &quot;heldout-auc.csv&quot;))
+clusters &lt;- subset(aucs, dimension == &quot;cluster&quot; &amp; training_max_auc &gt;= 0.8)
+clusters$zero &lt;- clusters$test_nonzero_fraction == 0
+p &lt;- ggplot(clusters, aes(training_max_auc, test_auc_same_category)) +
+  geom_abline(slope = 1, intercept = 0, colour = &quot;#77868B&quot;, linetype = 2) +
+  geom_hline(yintercept = 0.8, colour = &quot;#A7B1B5&quot;, linetype = 3) +
+  geom_point(data = subset(clusters, !zero), colour = teal, size = 2) +
+  geom_point(data = subset(clusters, zero), colour = ink, shape = 4, size = 2.4) +
+  geom_text_repel(aes(label = paste(gp, training_category)), size = 2.65, colour = ink,
+                  seed = 1, max.overlaps = Inf, max.time = Inf, max.iter = 30000,
+                  min.segment.length = 0, segment.size = 0.2, segment.colour = &quot;#99A7A9&quot;,
+                  box.padding = 0.24, point.padding = 0.12) +
+  scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
+  scale_y_continuous(breaks = seq(0.5, 1, 0.1), limits = c(0.47, 1.035)) +
+  labs(x = &quot;Training AUC&quot;, y = &quot;Held-out AUC for the same cluster&quot;) + figure_theme
+ggsave(file.path(assets, &quot;cluster-auc.pdf&quot;), p, width = 8.5, height = 6.8, device = cairo_pdf)</code></pre>
+<p><a href="assets/DataIntegration/cluster-auc.pdf"><img
+src="assets/DataIntegration/cluster-auc.png"
 alt="Training versus held-out AUC for 67 GPs, each labeled with its training-selected cluster" /></a></p>
 <div class="figcaption">
-<p><strong>R2D.</strong> Each point compares training AUC (x) and
+<p><strong>Figure 4.</strong> Each point compares training AUC (x) and
 held-out AUC (y) for one of 67 GPs with training AUC ≥ 0.8. The diagonal
-marks equal AUC. Crosses mark three GPs with all-zero held-out loadings
-(AUC 0.5). Median held-out AUC is 0.948 across all 67 GPs and 0.950
-among the 64 with nonzero loadings.</p>
+marks equal AUC and the dotted line marks a held-out AUC of 0.8. Crosses
+mark three GPs with all-zero held-out loadings (AUC 0.5). Median
+held-out AUC is 0.948 across all 67 GPs and 0.950 among the 64 with
+nonzero loadings.</p>
 </div>
 </div>
-<div id="r2e" class="section level3">
-<h3>Figure R2E. Fraction of gene expression variance explained</h3>
+<div id="explained-variance" class="section level3">
+<h3>Figure 5. Fraction of gene expression variance explained</h3>
 <p>We reconstructed expression from the loadings and all 200 gene
 vectors. For each gene, we divided the across-cell variance of its
 reconstruction residuals by its observed expression variance and
 subtracted that ratio from one. We included one external cohort to
 compare the same measure across datasets.</p>
-<pre class="r"><code>d &lt;- read.csv(file.path(inputs, &quot;reconstruction.csv.gz&quot;))
-d$ratio &lt;- d$centred_resid_var / d$data_var
-d$dataset &lt;- factor(d$dataset, unique(d$dataset))
-tests &lt;- setdiff(levels(d$dataset), &#39;Training (IGT1-96)&#39;)
-common &lt;- Reduce(intersect, split(d$gene, d$dataset))
-det &lt;- Reduce(intersect, lapply(tests, function(s) d$gene[d$dataset == s &amp; d$detect &gt;= .01]))
-# Top 1,000 genes by training data variance among the genes present in every dataset.
-trv &lt;- d[d$dataset == &#39;Training (IGT1-96)&#39; &amp; d$gene %in% common, ]
-top &lt;- head(trv$gene[order(-trv$data_var)], 1000)
-dcol &lt;- setNames(c(&quot;#6b6b6b&quot;, &quot;#2a78d6&quot;, &quot;#eb6834&quot;), levels(d$dataset))
-sets &lt;- list(top = top, detected = intersect(det, common))
-g2 &lt;- rbind(data.frame(d[d$gene %in% sets$top, ], set = sprintf(&#39;Top %d genes by training variance&#39;, length(sets$top))),
-            data.frame(d[d$gene %in% sets$detected, ], set = sprintf(&#39;%d genes detected in &gt;= 1%% of cells in every test dataset&#39;, length(sets$detected))))
-g2$set &lt;- factor(g2$set, unique(g2$set))
-fl &lt;- 1e-3
-g2$explained &lt;- 1 - g2$ratio
-g2$y &lt;- pmax(g2$explained, fl)
-ne &lt;- do.call(rbind, lapply(split(g2, list(g2$dataset, g2$set), drop = TRUE), function(x) data.frame(
-  dataset = x$dataset[1], set = x$set[1], median = median(x$explained), n_ge_0.3 = sum(x$explained &gt;= .3),
-  n_ge_0.1 = sum(x$explained &gt;= .1), n_floor = sum(x$explained &lt;= fl), n = nrow(x))))
-pe &lt;- ggplot(g2, aes(dataset, y, colour = dataset)) +
-  geom_hline(yintercept = c(.1, .3), colour = &#39;grey80&#39;, linewidth = .3) +
-  geom_boxplot(width = .55, outlier.size = .35) +
-  geom_text(data = ne, aes(y = 1.6, label = sprintf(&#39;&gt;= 0.3: %d\n&gt;= 0.1: %d&#39;, n_ge_0.3, n_ge_0.1)), size = 2.5,
-            colour = &#39;grey20&#39;, lineheight = .9) +
-  geom_text(data = ne, aes(y = fl * .62, label = sprintf(&#39;&lt;= 0.001: %d&#39;, n_floor)), size = 2.5, colour = &#39;grey35&#39;) +
-  geom_text(data = ne, aes(y = median, label = sprintf(&#39;%.3f&#39;, median)), nudge_x = .38, hjust = 0, size = 2.5, colour = &#39;grey20&#39;) +
-  facet_wrap(~set, ncol = 2) + scale_x_discrete(expand = expansion(add = c(.6, 1))) +
-  scale_y_log10(breaks = c(.001, .003, .01, .03, .1, .3, 1), labels = c(&#39;&lt;= 0.001&#39;, &#39;0.003&#39;, &#39;0.01&#39;, &#39;0.03&#39;, &#39;0.1&#39;, &#39;0.3&#39;, &#39;1&#39;)) +
-  coord_cartesian(ylim = c(fl * .5, 2.2)) + scale_colour_manual(values = dcol, guide = &#39;none&#39;) +
-  labs(x = NULL, y = &#39;Fraction of variance explained by the GPs (log scale)&#39;,
-       subtitle = paste0(&#39;Fixed-F EBMF on original counts (training: the GP fit). 1 - var(Y - LF\&#39;) / var(Y) per gene;\n&#39;,
-                         &#39;counts of genes explained &gt;= 0.3 and &gt;= 0.1 above each box; median to the right&#39;)) +
-  theme_minimal(base_size = 9) + theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 20, hjust = 1))
-ggsave(file.path(assets, &quot;r2e.pdf&quot;), pe, width = 7.5, height = 4.8)</code></pre>
-<p><a href="assets/DataIntegration/r2e.pdf"><img
-src="assets/DataIntegration/r2e.png"
+<pre class="r"><code>moments &lt;- read.csv(file.path(inputs, &quot;reconstruction.csv.gz&quot;))
+by_dataset &lt;- split(moments, moments$dataset)
+common_genes &lt;- Reduce(intersect, lapply(by_dataset, function(d) d$gene))
+training &lt;- subset(moments, dataset == &quot;Training (IGT1-96)&quot; &amp; gene %in% common_genes)
+top_genes &lt;- head(training$gene[order(-training$data_var)], 1000)
+test_sets &lt;- by_dataset[c(&quot;Held-out IGT97-104&quot;, &quot;External GSE234317&quot;)]
+detected_genes &lt;- Reduce(intersect, lapply(test_sets, function(d) d$gene[d$detect &gt;= 0.01]))
+sets &lt;- c(&quot;Top 1,000 by training variance&quot;, &quot;Detected in both test cohorts&quot;)
+plot_data &lt;- rbind(transform(subset(moments, gene %in% top_genes), set = sets[1]),
+                   transform(subset(moments, gene %in% intersect(detected_genes, common_genes)), set = sets[2]))
+plot_data$set &lt;- factor(plot_data$set, levels = sets)
+plot_data$cohort &lt;- factor(plot_data$dataset,
+                           levels = c(&quot;Training (IGT1-96)&quot;, &quot;Held-out IGT97-104&quot;, &quot;External GSE234317&quot;),
+                           labels = c(&quot;Training&quot;, &quot;Held-out&quot;, &quot;External&quot;))
+plot_data$explained &lt;- with(plot_data, 1 - centred_resid_var / data_var)
+medians &lt;- aggregate(explained ~ cohort + set, plot_data, median)
+p &lt;- ggplot(plot_data, aes(cohort, pmax(explained, 0.001))) +
+  geom_boxplot(aes(fill = cohort), alpha = 0.55, width = 0.38,
+               outlier.size = 0.55, outlier.alpha = 0.4) +
+  geom_text(data = medians, aes(y = explained, label = sprintf(&quot;%.1f%%&quot;, 100 * explained)),
+            nudge_x = 0.23, hjust = 0, size = 3.0, colour = ink) +
+  facet_wrap(~set) + scale_fill_manual(values = cohort_colors) +
+  scale_x_discrete(expand = expansion(add = c(0.45, 0.74))) +
+  scale_y_log10(breaks = c(0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1),
+                labels = c(&quot;≤0.1%&quot;, &quot;0.3%&quot;, &quot;1%&quot;, &quot;3%&quot;, &quot;10%&quot;, &quot;30%&quot;, &quot;100%&quot;)) +
+  labs(x = NULL, y = &quot;Expression variance explained per gene&quot;) +
+  figure_theme + theme(legend.position = &quot;none&quot;)
+ggsave(file.path(assets, &quot;explained-variance.pdf&quot;), p, width = 8.5, height = 4.1, device = cairo_pdf)</code></pre>
+<p><a href="assets/DataIntegration/explained-variance.pdf"><img
+src="assets/DataIntegration/explained-variance.png"
 alt="Gene-wise fraction of expression variance explained in training, held-out cells and the GSE234317 comparison cohort" /></a></p>
 <div class="figcaption">
-<p><strong>R2E.</strong> Boxes show the fraction of expression variance
-explained per gene. Among the top 1,000 genes by training variance
-(left), the median is 12.8% in training, 9.7% in IGT97–104 and 1.7% in
-the external meninges dataset GSE234317. The right panel includes 8,298
-genes detected in at least 1% of cells in both test datasets. Values ≤
-0.001 share the bottom position on the log scale.</p>
+<p><strong>Figure 5.</strong> Boxes show the fraction of expression
+variance explained per gene. Among the top 1,000 genes by training
+variance (left), the median is 12.8% in training, 9.7% in IGT97–104 and
+1.7% in the external meninges dataset GSE234317. The right panel shows
+8,298 genes detected in at least 1% of cells in both test cohorts.
+Labels give the median for each box. Values at or below 0.1% share the
+bottom position on the log scale.</p>
 </div>
 </div>
 <div id="gene-variance" class="section level3">
-<h3>Gene-specific residual variance across fits</h3>
+<h3>Figure 6. Gene-specific residual variance across fits</h3>
 <p>To check whether genes with high residual variance in training also
 had high residual variance after projection, we matched the two fitted
 variances by gene and plotted them on log scales.</p>
@@ -988,14 +979,14 @@ variances by gene and plotted them on log scales.</p>
 src="assets/DataIntegration/gene-variance.png"
 alt="Training versus held-out fitted residual variances for 19,805 genes" /></a></p>
 <div class="figcaption">
-<p><strong>Gene-specific residual variance.</strong> The x-axis shows
-training residual variance and the y-axis shows held-out residual
-variance for 19,805 genes. Darker hexagons contain more genes. The
-diagonal marks equal variance (Spearman ρ = 0.986).</p>
+<p><strong>Figure 6.</strong> The x-axis shows training residual
+variance and the y-axis shows held-out residual variance for 19,805
+genes. Darker hexagons contain more genes. The diagonal marks equal
+variance (Spearman ρ = 0.986).</p>
 </div>
 </div>
 <div id="held-out-auc" class="section level3">
-<h3>Lineage AUC in held-out batches</h3>
+<h3>Figure 7. Lineage AUC in held-out batches</h3>
 <p>We repeated the one-vs-rest analysis at the broader lineage level
 using the same held-out T cells. For each GP, we chose its best training
 lineage among those with at least 1,000 training and 50 held-out cells,
@@ -1072,7 +1063,7 @@ def figure_lineage_auc():
 src="assets/DataIntegration/heldout-auc.png"
 alt="Training versus held-out lineage AUC for seven GPs" /></a></p>
 <div class="figcaption">
-<p><strong>Lineage AUC.</strong> Each point is one of seven GPs, labeled
+<p><strong>Figure 7.</strong> Each point is one of seven GPs, labeled
 with its training-selected lineage. The axes show training and held-out
 AUC for that same lineage. Median held-out AUC is 0.949.</p>
 </div>
@@ -1108,7 +1099,7 @@ fit &lt;- flash_factors_fix(fit, 1L, which_dim = &quot;factors&quot;)
 fit &lt;- flash_set_conv_crit(fit, flash_conv_crit_elbo_diff, tol = 1e-6)
 fit &lt;- flash_backfit(fit, maxiter = 3L, extrapolate = TRUE, warmstart = TRUE)</code></pre>
 <div id="external-auc" class="section level3">
-<h3>Figure 3. Cluster AUC across 17 external studies</h3>
+<h3>Figure 8. Cluster AUC across 17 external studies</h3>
 <p>For each GP, we chose its highest-AUC training cluster among clusters
 with at least 100 training and 20 pooled external cells. We retained
 pairs with training AUC ≥ 0.8 and compared their external AUCs with and
@@ -1160,7 +1151,7 @@ def figure_external_auc():
 src="assets/DataIntegration/external-auc.png"
 alt="Training versus external AUC for the same 65 GP–cluster pairs, pooled and within studies" /></a></p>
 <div class="figcaption">
-<p><strong>Figure 3.</strong> Each point compares training AUC (x) with
+<p><strong>Figure 8.</strong> Each point compares training AUC (x) with
 external AUC (y) for one of 65 GP–cluster pairs in 317,809 T cells.
 <strong>A.</strong> Pooled AUC compares target and other cells across
 all 17 studies (median 0.839). <strong>B.</strong> Within-study AUC uses
