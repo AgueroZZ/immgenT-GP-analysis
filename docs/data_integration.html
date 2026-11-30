@@ -528,15 +528,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreee65a453b8a252c6fcc4933d238f87bf495ebf43etargetblanke65a453a">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreef2491a9fd54680d6ed92c94b0dabf9c4c690c50btargetblankf2491a9a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/e65a453b8a252c6fcc4933d238f87bf495ebf43e" target="_blank">e65a453</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/f2491a9fd54680d6ed92c94b0dabf9c4c690c50b" target="_blank">f2491a9</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreee65a453b8a252c6fcc4933d238f87bf495ebf43etargetblanke65a453a"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreef2491a9fd54680d6ed92c94b0dabf9c4c690c50btargetblankf2491a9a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -546,7 +546,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/e65a453b8a252c6fcc4933d238f87bf495ebf43e" target="_blank">e65a453</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/f2491a9fd54680d6ed92c94b0dabf9c4c690c50b" target="_blank">f2491a9</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -612,6 +612,41 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/f2491a9fd54680d6ed92c94b0dabf9c4c690c50b/analysis/data_integration.Rmd" target="_blank">f2491a9</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Place explained expression variance directly after the two residual
+ratio figures
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/53f0d3f16f7c987646afaa6596ffe7682fc265bf/docs/data_integration.html" target="_blank">53f0d3f</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Publish training comparison for integration Figure 1
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -905,80 +940,12 @@ to 0.717 in held-out cells for markers, and from 0.761 to 0.762 for
 transcription factors.</p>
 </div>
 </div>
-<div id="lineage-loadings" class="section level3">
-<h3>Figure 3. Lineage-associated GP loadings in held-out cells</h3>
-<p>To see where six GPs selected for their lineage associations in
-training were active, we sampled equal numbers of cells from seven
-annotated T-cell lineages and the non-T group. Within each group we
-ordered cells by cluster, dominant GP and its loading.</p>
-<pre class="r"><code># The sampled cells are stored in display order (lineage, cluster, dominant GP and loading).
-cells &lt;- read.csv(file.path(inputs, &quot;structure-sample.csv.gz&quot;))
-programs &lt;- read.csv(file.path(inputs, &quot;lineage_gp_selection.csv&quot;))
-loadings &lt;- as.matrix(cells[programs$gp])
-rownames(loadings) &lt;- seq_len(nrow(loadings))
-loadings &lt;- sweep(loadings, 2, apply(loadings, 2, max), &quot;/&quot;)
-colnames(loadings) &lt;- sprintf(&quot;%s (%s)&quot;, programs$gp, programs$lineage)
-lineage &lt;- factor(cells$level1, levels = unique(cells$level1))
-p &lt;- structure_plot(loadings, topics = colnames(loadings), grouping = lineage,
-                    loadings_order = seq_len(nrow(cells)), gap = 30, colors = programs$color,
-                    ggplot_call = rasterized_structure_plot_call) +
-  labs(x = &quot;Held-out cells grouped by lineage&quot;, y = &quot;Max-normalized GP loading&quot;, fill = NULL) +
-  figure_theme + theme(legend.position = &quot;bottom&quot;, legend.text = element_text(size = 9)) +
-  guides(fill = guide_legend(nrow = 1))
-ggsave(file.path(assets, &quot;lineage-loadings.pdf&quot;), p, width = 9, height = 3.7, device = cairo_pdf)</code></pre>
-<p><a href="assets/DataIntegration/lineage-loadings.pdf"><img
-src="assets/DataIntegration/lineage-loadings.png"
-alt="Six lineage-associated GP loadings in 3,256 held-out cells grouped by annotated lineage" /></a></p>
-<div class="figcaption">
-<p><strong>Figure 3.</strong> Each bar is one of 3,256 held-out cells
-(407 per group). The six colors show six GP loadings, each divided by
-its maximum across the displayed cells. Segment heights therefore show
-relative activity for each GP, and the total height can exceed one.</p>
-</div>
-</div>
-<div id="cluster-auc" class="section level3">
-<h3>Figure 4. Cluster AUC in held-out batches</h3>
-<p>For each GP, we chose the cluster with the highest one-vs-rest
-training AUC among 63 shared clusters (at least 100 training and 50
-held-out cells per cluster). We then scored the same GP–cluster pair in
-58,457 held-out T cells, excluding thymocytes, non-T and unclear labels,
-and NOD pancreas samples. Higher loading predicts cluster membership in
-both cohorts.</p>
-<pre class="r"><code>aucs &lt;- read.csv(file.path(inputs, &quot;heldout-auc.csv&quot;))
-clusters &lt;- subset(aucs, dimension == &quot;cluster&quot; &amp; training_max_auc &gt;= 0.8)
-clusters$zero &lt;- clusters$test_nonzero_fraction == 0
-p &lt;- ggplot(clusters, aes(training_max_auc, test_auc_same_category)) +
-  geom_abline(slope = 1, intercept = 0, colour = &quot;#77868B&quot;, linetype = 2) +
-  geom_hline(yintercept = 0.8, colour = &quot;#A7B1B5&quot;, linetype = 3) +
-  geom_point(data = subset(clusters, !zero), colour = teal, size = 2) +
-  geom_point(data = subset(clusters, zero), colour = ink, shape = 4, size = 2.4) +
-  geom_text_repel(aes(label = paste(gp, training_category)), size = 2.65, colour = ink,
-                  seed = 1, max.overlaps = Inf, max.time = Inf, max.iter = 30000,
-                  min.segment.length = 0, segment.size = 0.2, segment.colour = &quot;#99A7A9&quot;,
-                  box.padding = 0.24, point.padding = 0.12) +
-  scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
-  scale_y_continuous(breaks = seq(0.5, 1, 0.1), limits = c(0.47, 1.035)) +
-  labs(x = &quot;Training AUC&quot;, y = &quot;Held-out AUC for the same cluster&quot;) + figure_theme
-ggsave(file.path(assets, &quot;cluster-auc.pdf&quot;), p, width = 8.5, height = 6.8, device = cairo_pdf)</code></pre>
-<p><a href="assets/DataIntegration/cluster-auc.pdf"><img
-src="assets/DataIntegration/cluster-auc.png"
-alt="Training versus held-out AUC for 67 GPs, each labeled with its training-selected cluster" /></a></p>
-<div class="figcaption">
-<p><strong>Figure 4.</strong> Each point compares training AUC (x) and
-held-out AUC (y) for one of 67 GPs with training AUC ≥ 0.8. The diagonal
-marks equal AUC and the dotted line marks a held-out AUC of 0.8. Crosses
-mark three GPs with all-zero held-out loadings (AUC 0.5). Median
-held-out AUC is 0.948 across all 67 GPs and 0.950 among the 64 with
-nonzero loadings.</p>
-</div>
-</div>
 <div id="explained-variance" class="section level3">
-<h3>Figure 5. Fraction of gene expression variance explained</h3>
-<p>We reconstructed expression from the loadings and all 200 gene
-vectors. For each gene, we divided the across-cell variance of its
-reconstruction residuals by its observed expression variance and
-subtracted that ratio from one. We included one external cohort to
-compare the same measure across datasets.</p>
+<h3>Figure 3. Fraction of gene expression variance explained</h3>
+<p>For each gene, we subtracted the residual variance ratio in Figures 1
+and 2 from one to obtain the fraction of expression variance explained.
+We compared training, held-out and external cells using gene sets shared
+across all three cohorts.</p>
 <pre class="r"><code>moments &lt;- read.csv(file.path(inputs, &quot;reconstruction.csv.gz&quot;))
 by_dataset &lt;- split(moments, moments$dataset)
 common_genes &lt;- Reduce(intersect, lapply(by_dataset, function(d) d$gene))
@@ -1011,13 +978,80 @@ ggsave(file.path(assets, &quot;explained-variance.pdf&quot;), p, width = 8.5, he
 src="assets/DataIntegration/explained-variance.png"
 alt="Gene-wise fraction of expression variance explained in training, held-out cells and the GSE234317 comparison cohort" /></a></p>
 <div class="figcaption">
-<p><strong>Figure 5.</strong> Boxes show the fraction of expression
+<p><strong>Figure 3.</strong> Boxes show the fraction of expression
 variance explained per gene. Among the top 1,000 genes by training
 variance (left), the median is 12.8% in training, 9.7% in IGT97–104 and
 1.7% in the external meninges dataset GSE234317. The right panel shows
 8,298 genes detected in at least 1% of cells in both test cohorts.
 Labels give the median for each box. Values at or below 0.1% share the
 bottom position on the log scale.</p>
+</div>
+</div>
+<div id="lineage-loadings" class="section level3">
+<h3>Figure 4. Lineage-associated GP loadings in held-out cells</h3>
+<p>To see where six GPs selected for their lineage associations in
+training were active, we sampled equal numbers of cells from seven
+annotated T-cell lineages and the non-T group. Within each group we
+ordered cells by cluster, dominant GP and its loading.</p>
+<pre class="r"><code># The sampled cells are stored in display order (lineage, cluster, dominant GP and loading).
+cells &lt;- read.csv(file.path(inputs, &quot;structure-sample.csv.gz&quot;))
+programs &lt;- read.csv(file.path(inputs, &quot;lineage_gp_selection.csv&quot;))
+loadings &lt;- as.matrix(cells[programs$gp])
+rownames(loadings) &lt;- seq_len(nrow(loadings))
+loadings &lt;- sweep(loadings, 2, apply(loadings, 2, max), &quot;/&quot;)
+colnames(loadings) &lt;- sprintf(&quot;%s (%s)&quot;, programs$gp, programs$lineage)
+lineage &lt;- factor(cells$level1, levels = unique(cells$level1))
+p &lt;- structure_plot(loadings, topics = colnames(loadings), grouping = lineage,
+                    loadings_order = seq_len(nrow(cells)), gap = 30, colors = programs$color,
+                    ggplot_call = rasterized_structure_plot_call) +
+  labs(x = &quot;Held-out cells grouped by lineage&quot;, y = &quot;Max-normalized GP loading&quot;, fill = NULL) +
+  figure_theme + theme(legend.position = &quot;bottom&quot;, legend.text = element_text(size = 9)) +
+  guides(fill = guide_legend(nrow = 1))
+ggsave(file.path(assets, &quot;lineage-loadings.pdf&quot;), p, width = 9, height = 3.7, device = cairo_pdf)</code></pre>
+<p><a href="assets/DataIntegration/lineage-loadings.pdf"><img
+src="assets/DataIntegration/lineage-loadings.png"
+alt="Six lineage-associated GP loadings in 3,256 held-out cells grouped by annotated lineage" /></a></p>
+<div class="figcaption">
+<p><strong>Figure 4.</strong> Each bar is one of 3,256 held-out cells
+(407 per group). The six colors show six GP loadings, each divided by
+its maximum across the displayed cells. Segment heights therefore show
+relative activity for each GP, and the total height can exceed one.</p>
+</div>
+</div>
+<div id="cluster-auc" class="section level3">
+<h3>Figure 5. Cluster AUC in held-out batches</h3>
+<p>For each GP, we chose the cluster with the highest one-vs-rest
+training AUC among 63 shared clusters (at least 100 training and 50
+held-out cells per cluster). We then scored the same GP–cluster pair in
+58,457 held-out T cells, excluding thymocytes, non-T and unclear labels,
+and NOD pancreas samples. Higher loading predicts cluster membership in
+both cohorts.</p>
+<pre class="r"><code>aucs &lt;- read.csv(file.path(inputs, &quot;heldout-auc.csv&quot;))
+clusters &lt;- subset(aucs, dimension == &quot;cluster&quot; &amp; training_max_auc &gt;= 0.8)
+clusters$zero &lt;- clusters$test_nonzero_fraction == 0
+p &lt;- ggplot(clusters, aes(training_max_auc, test_auc_same_category)) +
+  geom_abline(slope = 1, intercept = 0, colour = &quot;#77868B&quot;, linetype = 2) +
+  geom_hline(yintercept = 0.8, colour = &quot;#A7B1B5&quot;, linetype = 3) +
+  geom_point(data = subset(clusters, !zero), colour = teal, size = 2) +
+  geom_point(data = subset(clusters, zero), colour = ink, shape = 4, size = 2.4) +
+  geom_text_repel(aes(label = paste(gp, training_category)), size = 2.65, colour = ink,
+                  seed = 1, max.overlaps = Inf, max.time = Inf, max.iter = 30000,
+                  min.segment.length = 0, segment.size = 0.2, segment.colour = &quot;#99A7A9&quot;,
+                  box.padding = 0.24, point.padding = 0.12) +
+  scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
+  scale_y_continuous(breaks = seq(0.5, 1, 0.1), limits = c(0.47, 1.035)) +
+  labs(x = &quot;Training AUC&quot;, y = &quot;Held-out AUC for the same cluster&quot;) + figure_theme
+ggsave(file.path(assets, &quot;cluster-auc.pdf&quot;), p, width = 8.5, height = 6.8, device = cairo_pdf)</code></pre>
+<p><a href="assets/DataIntegration/cluster-auc.pdf"><img
+src="assets/DataIntegration/cluster-auc.png"
+alt="Training versus held-out AUC for 67 GPs, each labeled with its training-selected cluster" /></a></p>
+<div class="figcaption">
+<p><strong>Figure 5.</strong> Each point compares training AUC (x) and
+held-out AUC (y) for one of 67 GPs with training AUC ≥ 0.8. The diagonal
+marks equal AUC and the dotted line marks a held-out AUC of 0.8. Crosses
+mark three GPs with all-zero held-out loadings (AUC 0.5). Median
+held-out AUC is 0.948 across all 67 GPs and 0.950 among the 64 with
+nonzero loadings.</p>
 </div>
 </div>
 <div id="gene-variance" class="section level3">
