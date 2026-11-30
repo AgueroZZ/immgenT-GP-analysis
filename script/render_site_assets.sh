@@ -23,6 +23,19 @@ DENSITY=${DENSITY:-72}
 SRC="figures/final-selected"
 DST="analysis/assets"
 
+# Refresh this companion page independently of the manuscript panels.
+if [[ ${1:-} == data-integration ]]; then
+  panels="$DST/DataIntegration"
+  for base in r2a r2b r2c r2d r2e gene-variance heldout-auc external-auc; do
+    magick -density "${DENSITY_INTEGRATION:-160}" "$panels/$base.pdf[0]" \
+      -background white -alpha remove -alpha off -strip \
+      -define png:exclude-chunk=date,time "$panels/$base.png"
+  done
+  mkdir -p docs/assets/DataIntegration
+  rsync -a --include='*.png' --include='*.pdf' --exclude='*' "$panels/" docs/assets/DataIntegration/
+  exit 0
+fi
+
 # Panels deliberately NOT on the site:
 #   Figure 1/1B, Figure 7/7a  -- hand-drawn schematics, no code, not shown
 #   Figure 8/8A, 8C-8G        -- out of scope (Figma + Matplotlib, no source)

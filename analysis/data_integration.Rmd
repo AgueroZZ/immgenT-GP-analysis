@@ -1,0 +1,199 @@
+---
+title: "Data integration"
+author: "Ziang Zhang"
+output:
+  workflowr::wflow_html:
+    includes:
+      in_header: _noindex.html
+---
+
+```{r doc-code, include=FALSE}
+source("../code/R/doc_code.R")
+r_script <- "../script/data_integration.R"
+py_script <- "../script/data_integration.py"
+```
+
+We projected held-out ImmGen-T cells and external T cells onto the same reference gene programs (GPs). For both projections, we normalized counts as in the original training fit. We divided each gene’s UMI count by the cell’s total RNA UMIs across all measured genes, multiplied by 3,021 (the rounded mean total RNA UMI count per training cell), and applied `log1p`. Both EBMF projections used the training fit’s lower bound on the residual standard deviation (`noise_floor_sd`).
+
+The code above each figure comes from the scripts that generated it. From the repository root, run `Rscript script/data_integration.R` for R2A–R2E and `python3 script/data_integration.py` for the three additional scatter plots. The scripts read the figure inputs prepared from the internal projection runs. [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R) · [Python script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.py)
+
+## 1. Validation of GPs in held-out ImmGen-T batches {#held-out}
+
+To test whether the 200 GPs learned from 80 training batches within IGT1–96 transfer to new batches, we projected 69,583 cells from eight held-out batches (IGT97–104). We compared gene-specific residual variances across datasets and tested whether the GPs identified the same lineages and clusters.
+
+**Method A · Joint projection.** We projected all 200 GPs jointly using all 19,805 model genes, holding the training gene-weight matrix *F* fixed. We initialized the cell loadings using nonnegative least squares (NNLS), then updated the loadings and gene-specific residual variances over 200 iterations of empirical Bayes matrix factorization (EBMF) backfitting. The fit reached the iteration limit before meeting the convergence criterion.
+
+```{r method-a, eval=FALSE}
+# Y is the normalized cell-by-gene matrix, in the gene order of the training F.
+gram <- crossprod(F)
+cross <- Y %*% F
+L0 <- pmax(t(qr.solve(F, t(Y))), 0)
+for (sweep_id in seq_len(100L)) {
+  before <- L0
+  for (k in seq_len(ncol(F))) {
+    L0[, k] <- pmax(0, L0[, k] + (cross[, k] - L0 %*% gram[, k]) / gram[k, k])
+  }
+  if (max(abs(L0 - before)) < 1e-7) break
+}
+
+library(flashier)
+fit <- flash_init(Y, S = noise_floor_sd, var_type = 2L)
+fit <- flash_factors_init(fit, list(L0, F),
+                          ebnm_fn = c(ebnm_point_exponential, ebnm_point_laplace))
+fit <- flash_factors_fix(fit, kset = seq_len(ncol(F)), which_dim = "factors")
+fit <- flash_backfit(fit, maxiter = 200L, tol = length(Y) * sqrt(.Machine$double.eps),
+                     extrapolate = TRUE, warmstart = TRUE)
+```
+
+### Figure R2A. Residual variance in held-out cells {#r2a}
+
+How much does each gene still vary across held-out cells after joint projection? We compared the fitted residual variance with the observed variance of log-normalized expression, first across detected genes and then among highly variable genes.
+
+```{r r2a-code, code=code_for(r_script, c("^", "doc:r2a")), eval=FALSE}
+```
+
+[![Held-out residual-to-expression variance ratios for detected genes and the 1,000 most variable genes](assets/DataIntegration/r2a.png)](assets/DataIntegration/r2a.pdf)
+
+::: {.figcaption}
+**R2A.** Each box summarizes per-gene ratios of fitted residual variance to observed expression variance across the 69,583 held-out cells. The median ratio is 0.983 for the 9,222 genes detected in at least 1% of cells and 0.909 for the 1,000 genes with the highest held-out variance. The dashed line marks a ratio of one.
+:::
+
+### Figure R2B. T-cell markers and transcription factors {#r2b}
+
+We repeated the variance comparison for a prespecified set of T-cell markers and transcription factors. We kept genes detected in at least 1% of held-out cells and computed each ratio using expression variance from the corresponding cohort.
+
+```{r r2b-code, code=code_for(r_script, "doc:r2b"), eval=FALSE}
+```
+
+[![Paired training and held-out residual variance ratios for 29 T-cell markers and 23 transcription factors](assets/DataIntegration/r2b.png)](assets/DataIntegration/r2b.pdf)
+
+::: {.figcaption}
+**R2B.** Boxplots summarize residual-to-expression variance ratios for 29 T-cell markers (left) and 23 transcription factors (right). Each line connects the same gene in the training fit and held-out projection. A lower ratio means less residual variance relative to that gene’s observed variance.
+:::
+
+### Figure R2C. Lineage-associated GP loadings in held-out cells {#r2c}
+
+To see where the six lineage-associated GPs from Figure 3B were active, we sampled equal numbers of cells from seven annotated T-cell lineages and the non-T group. Within each group we ordered cells by cluster, dominant GP and its loading.
+
+```{r r2c-code, code=code_for(r_script, "doc:r2c"), eval=FALSE}
+```
+
+[![Six lineage-associated GP loadings in 3,256 held-out cells grouped by annotated lineage](assets/DataIntegration/r2c.png)](assets/DataIntegration/r2c.pdf)
+
+::: {.figcaption}
+**R2C.** Each bar is one of 3,256 held-out cells (407 per group). The six colors show six GP loadings, each divided by its maximum across the displayed cells. Segment heights therefore show relative activity for each GP, and the total height can exceed one.
+:::
+
+### Figure R2D. Cluster AUC in held-out batches {#r2d}
+
+For each GP, we chose the cluster with the highest one-vs-rest training AUC among 63 shared clusters (at least 100 training and 50 held-out cells per cluster). We then scored the same GP–cluster pair in 58,457 held-out T cells, excluding thymocytes, non-T and unclear labels, and NOD pancreas samples. Higher loading predicts cluster membership in both cohorts.
+
+```{r r2d-code, code=code_for(r_script, "doc:r2d"), eval=FALSE}
+```
+
+[![Training versus held-out AUC for 67 GPs, each labeled with its training-selected cluster](assets/DataIntegration/r2d.png)](assets/DataIntegration/r2d.pdf)
+
+::: {.figcaption}
+**R2D.** Each point compares training AUC (x) and held-out AUC (y) for one of 67 GPs with training AUC ≥ 0.8. The diagonal marks equal AUC. Crosses mark three GPs with all-zero held-out loadings (AUC 0.5). Median held-out AUC is 0.948 across all 67 GPs and 0.950 among the 64 with nonzero loadings.
+:::
+
+### Figure R2E. Fraction of gene expression variance explained {#r2e}
+
+We reconstructed expression from the loadings and all 200 gene vectors. For each gene, we divided the across-cell variance of its reconstruction residuals by its observed expression variance and subtracted that ratio from one. We included one external cohort to compare the same measure across datasets.
+
+```{r r2e-code, code=code_for(r_script, "doc:r2e"), eval=FALSE}
+```
+
+[![Gene-wise fraction of expression variance explained in training, held-out cells and the GSE234317 comparison cohort](assets/DataIntegration/r2e.png)](assets/DataIntegration/r2e.pdf)
+
+::: {.figcaption}
+**R2E.** Boxes show the fraction of expression variance explained per gene. Among the top 1,000 genes by training variance (left), the median is 12.8% in training, 9.7% in IGT97–104 and 1.7% in the external meninges dataset GSE234317. The right panel includes 8,298 genes detected in at least 1% of cells in both test datasets. Values ≤ 0.001 share the bottom position on the log scale.
+:::
+
+### Gene-specific residual variance across fits {#gene-variance}
+
+To check whether genes with high residual variance in training also had high residual variance after projection, we matched the two fitted variances by gene and plotted them on log scales.
+
+```{python gene-variance-code, code=code_for(py_script, "doc:variance"), eval=FALSE}
+```
+
+[![Training versus held-out fitted residual variances for 19,805 genes](assets/DataIntegration/gene-variance.png)](assets/DataIntegration/gene-variance.pdf)
+
+::: {.figcaption}
+**Gene-specific residual variance.** The x-axis shows training residual variance and the y-axis shows held-out residual variance for 19,805 genes. Darker hexagons contain more genes. The diagonal marks equal variance (Spearman ρ = 0.986).
+:::
+
+### Lineage AUC in held-out batches {#held-out-auc}
+
+We repeated the one-vs-rest analysis at the broader lineage level using the same held-out T cells. For each GP, we chose its best training lineage among those with at least 1,000 training and 50 held-out cells, then kept GPs with training AUC ≥ 0.8.
+
+```{python held-out-auc-code, code=code_for(py_script, c("doc:auc-panel", "doc:lineage")), eval=FALSE}
+```
+
+[![Training versus held-out lineage AUC for seven GPs](assets/DataIntegration/heldout-auc.png)](assets/DataIntegration/heldout-auc.pdf)
+
+::: {.figcaption}
+**Lineage AUC.** Each point is one of seven GPs, labeled with its training-selected lineage. The axes show training and held-out AUC for that same lineage. Median held-out AUC is 0.949.
+:::
+
+## 2. Projection into external T-RBI datasets {#external}
+
+We asked whether a GP that identifies a cluster in ImmGen-T also scores that cluster highly across 17 independent T-RBI studies. T-RBI supplied the scANVI-predicted cluster labels, which we mapped to the ImmGen-T names.
+
+**Method B · Single-GP up-signature projection.** For each GP, we selected genes with positive weights above 10% of its largest absolute training weight, then intersected this up-signature with the 8,737 model genes measured in every study. We pooled the cells, initialized their loadings by unweighted single-GP NNLS and ran up to three EBMF backfitting iterations. Each fit updated cell loadings and gene-specific residual variances while keeping that single GP’s gene weights fixed.
+
+```{r method-b, eval=FALSE}
+# Y contains the shared genes in the same order as shared_genes.
+# F contains the original training weights, before the shared-gene restriction.
+cutoff <- 0.1 * max(abs(F[, gp]))
+v <- F[shared_genes, gp]
+keep <- v > cutoff
+y <- Y[, keep, drop = FALSE]
+f <- matrix(v[keep], ncol = 1)
+l0 <- pmax(as.numeric(y %*% f) / sum(f^2), 0)
+
+fit <- flash_init(y, S = noise_floor_sd, var_type = 2L)
+fit <- flash_factors_init(fit, list(matrix(l0, ncol = 1), f),
+                          ebnm_fn = c(ebnm_point_exponential, ebnm_point_laplace))
+fit <- flash_factors_fix(fit, 1L, which_dim = "factors")
+fit <- flash_set_conv_crit(fit, flash_conv_crit_elbo_diff, tol = 1e-6)
+fit <- flash_backfit(fit, maxiter = 3L, extrapolate = TRUE, warmstart = TRUE)
+```
+
+### Figure 3. Cluster AUC across 17 external studies {#external-auc}
+
+For each GP, we chose its highest-AUC training cluster among clusters with at least 100 training and 20 pooled external cells. We retained pairs with training AUC ≥ 0.8 and compared their external AUCs with and without cross-study cell pairs.
+
+```{python external-auc-code, code=code_for(py_script, c("doc:auc-panel", "doc:external")), eval=FALSE}
+```
+
+[![Training versus external AUC for the same 65 GP–cluster pairs, pooled and within studies](assets/DataIntegration/external-auc.png)](assets/DataIntegration/external-auc.pdf)
+
+::: {.figcaption}
+**Figure 3.** Each point compares training AUC (x) with external AUC (y) for one of 65 GP–cluster pairs in 317,809 T cells. **A.** Pooled AUC compares target and other cells across all 17 studies (median 0.839). **B.** Within-study AUC uses the same fitted loadings and compares cells only within each study, weighting by the number of target–other cell pairs (median 0.838).
+:::
+
+<details>
+<summary>Projection method comparison</summary>
+
+Median cluster AUC for the training-selected targets in each cohort. Dashes indicate combinations without a completed fit.
+
+| Method | Genes | Held-out | Meninges | 17 pooled | 17 within-study |
+|:--|:--|--:|--:|--:|--:|
+| Joint NNLS | All | 0.727 | 0.562 | 0.712 | 0.659 |
+| Joint NNLS → EBMF | All | 0.948 | 0.581 | — | — |
+| Joint NNLS → EBMF | Detected | — | 0.672 | — | — |
+| Joint weighted NNLS | All | 0.935 | 0.771 | 0.710 | 0.680 |
+| Single-GP weighted NNLS | Up | 0.950 | 0.824 | 0.830 | 0.828 |
+| Single-GP weighted NNLS | Up/down | 0.886 | 0.650 | 0.779 | 0.778 |
+| Single-GP weighted NNLS | All | 0.789 | 0.585 | 0.677 | 0.688 |
+| Single-GP NNLS | Up | 0.935 | 0.845 | 0.797 | 0.795 |
+| Single-GP NNLS | Up/down | 0.783 | 0.581 | 0.751 | 0.717 |
+| Single-GP NNLS | All | 0.860 | 0.581 | 0.735 | 0.689 |
+| Single-GP NNLS → EBMF | Up | 0.960 | 0.808 | 0.839 | 0.838 |
+| Single-GP NNLS → EBMF | Up/down | 0.923 | 0.686 | 0.814 | 0.779 |
+| Single-GP NNLS → EBMF | All | 0.908 | 0.588 | 0.861 | 0.814 |
+
+Weighted NNLS uses inverse training residual variances. The meninges cohort is GSE234317.
+
+</details>
