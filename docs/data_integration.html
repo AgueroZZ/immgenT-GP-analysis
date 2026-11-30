@@ -528,15 +528,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree5d4e22f5a6620054071c576d0fa10c4f1f24ad9atargetblank5d4e22fa">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree6aa742c77d5502126a51048aac4e19456d95a51ftargetblank6aa742ca">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/5d4e22f5a6620054071c576d0fa10c4f1f24ad9a" target="_blank">5d4e22f</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/6aa742c77d5502126a51048aac4e19456d95a51f" target="_blank">6aa742c</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree5d4e22f5a6620054071c576d0fa10c4f1f24ad9atargetblank5d4e22fa"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree6aa742c77d5502126a51048aac4e19456d95a51ftargetblank6aa742ca"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -546,7 +546,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/5d4e22f5a6620054071c576d0fa10c4f1f24ad9a" target="_blank">5d4e22f</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/6aa742c77d5502126a51048aac4e19456d95a51f" target="_blank">6aa742c</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -612,6 +612,40 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/6aa742c77d5502126a51048aac4e19456d95a51f/analysis/data_integration.Rmd" target="_blank">6aa742c</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Label each external cluster AUC point with its GP and training target
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/ce53e0070b30c007e8c17c3b30b22ad2c9415622/docs/data_integration.html" target="_blank">ce53e00</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Publish paired external AUC figures for Methods A and B
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -1625,17 +1659,16 @@ external_auc_plot &lt;- function(data, metric, x_label, y_label) {
 }
 
 clusters &lt;- joint_auc(&quot;cluster&quot;, 100)
-clusters$label &lt;- clusters$gp
+clusters$label &lt;- paste(clusters$gp, clusters$target)
 p &lt;- external_auc_plot(clusters, &quot;external_auc&quot;, &quot;Training cluster AUC&quot;, &quot;Pooled external cluster AUC&quot;)
-ggsave(file.path(assets, &quot;external-joint-cluster.pdf&quot;), p, width = 8.5, height = 6.8, device = cairo_pdf)</code></pre>
+ggsave(file.path(assets, &quot;external-joint-cluster.pdf&quot;), p, width = 10, height = 8, device = cairo_pdf)</code></pre>
 <p><a href="assets/DataIntegration/external-joint-cluster.pdf"><img
 src="assets/DataIntegration/external-joint-cluster.png"
-alt="Training versus pooled external cluster AUC for 65 labeled GPs from the three-sweep joint projection" /></a></p>
+alt="Training versus pooled external cluster AUC for 65 labeled GP–cluster pairs from the three-sweep joint projection" /></a></p>
 <div class="figcaption">
-<p><strong>Figure 8.</strong> The median external AUC is 0.684 across 65
-GPs. Crosses mark the 21 GPs with all-zero external loadings. The
-remaining points show how well each GP ranks cells in its
-training-selected cluster.</p>
+<p><strong>Figure 8.</strong> Each label gives the GP and its
+training-selected cluster. The median external AUC is 0.684 across 65
+GPs. Crosses mark the 21 GPs with all-zero external loadings.</p>
 </div>
 </div>
 <div id="external-single-lineage" class="section level3">
@@ -1668,7 +1701,7 @@ stopifnot(nrow(external) == 65L, !anyDuplicated(external$gp), setequal(clusters$
           all(clusters$target == external$cluster[matched]),
           max(abs(clusters$training_auc - external$training_auc[matched])) &lt; 1e-10)
 external$all_zero &lt;- as.logical(external$all_zero)
-external$label &lt;- external$gp
+external$label &lt;- paste(external$gp, external$cluster)
 
 library(flashier)
 reference &lt;- readRDS(&quot;../immgenT-projection/inputs/projection_input.rds&quot;)
@@ -1739,18 +1772,19 @@ stopifnot(nrow(external) == 65L, !anyDuplicated(external$gp), setequal(clusters$
           all(clusters$target == external$cluster[matched]),
           max(abs(clusters$training_auc - external$training_auc[matched])) &lt; 1e-10)
 external$all_zero &lt;- as.logical(external$all_zero)
-external$label &lt;- external$gp
+external$label &lt;- paste(external$gp, external$cluster)
 
 pooled &lt;- external_auc_plot(external, &quot;external_auc&quot;, &quot;Training cluster AUC&quot;, &quot;Pooled external cluster AUC&quot;)
-ggsave(file.path(assets, &quot;external-auc.pdf&quot;), pooled, width = 8.5, height = 6.8, device = cairo_pdf)</code></pre>
+ggsave(file.path(assets, &quot;external-auc.pdf&quot;), pooled, width = 10, height = 8, device = cairo_pdf)</code></pre>
 <p><a href="assets/DataIntegration/external-auc.pdf"><img
 src="assets/DataIntegration/external-auc.png"
-alt="Training versus pooled external cluster AUC for 65 labeled GPs using single-GP up-signature projection" /></a></p>
+alt="Training versus pooled external cluster AUC for 65 labeled GP–cluster pairs using single-GP up-signature projection" /></a></p>
 <div class="figcaption">
-<p><strong>Figure 10.</strong> Median external AUC is 0.839 with Method
-B and 0.684 with joint projection. External AUC increased for 45 pairs
-and decreased for 20. Among the 21 GPs with all-zero loadings in Figure
-8, median external AUC is 0.800 with Method B.</p>
+<p><strong>Figure 10.</strong> Labels identify the same GP–cluster pairs
+as in Figure 8. Median external AUC is 0.839 with Method B and 0.684
+with joint projection. External AUC increased for 45 pairs and decreased
+for 20. Among the 21 GPs with all-zero loadings in Figure 8, median
+external AUC is 0.800 with Method B.</p>
 </div>
 <details>
 <summary>
