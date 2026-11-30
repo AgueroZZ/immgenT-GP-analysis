@@ -41,7 +41,7 @@ p <- ggplot(ratios, aes(set, ratio)) +
                                       format(nrow(detected), big.mark = ",")),
                               "Highest held-out variance\n1,000 genes")) +
   scale_y_continuous(breaks = seq(0, 1.2, 0.2)) +
-  labs(x = NULL, y = "Reconstruction residual variance / expression variance") + figure_theme
+  labs(x = NULL, y = expression(Var(Y - hat(Y)) / Var(Y))) + figure_theme
 ggsave(file.path(assets, "residual-ratio.pdf"), p, width = 6.6, height = 4.1, device = cairo_pdf)
 
 # --- doc:marker-variance ---
@@ -72,7 +72,7 @@ p <- ggplot(paired, aes(fit, ratio)) +
                   box.padding = 0.09, segment.size = 0.2, colour = ink) +
   facet_wrap(~group) + scale_x_discrete(expand = expansion(add = c(0.4, 0.9))) +
   scale_fill_manual(values = cohort_colors) + scale_colour_manual(values = cohort_colors) +
-  labs(x = NULL, y = "Reconstruction residual variance / expression variance") +
+  labs(x = NULL, y = expression(Var(Y - hat(Y)) / Var(Y))) +
   figure_theme + theme(legend.position = "none")
 ggsave(file.path(assets, "marker-variance.pdf"), p, width = 8.4, height = 6.0, device = cairo_pdf)
 
