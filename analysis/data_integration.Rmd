@@ -45,17 +45,17 @@ fit <- flash_backfit(fit, maxiter = 200L, tol = length(Y) * sqrt(.Machine$double
                      extrapolate = TRUE, warmstart = TRUE)
 ```
 
-### Figure 1. Reconstruction residual variance in held-out cells {#residual-ratio}
+### Figure 1. Reconstruction residual variance in training and held-out cells {#residual-ratio}
 
-We reconstructed expression using all 200 GPs ($\hat Y = \hat L\hat F^\top$). For each gene $j$, we calculated $\operatorname{Var}_i(Y_{ij}-\hat Y_{ij})/\operatorname{Var}_i(Y_{ij})$, taking both sample variances across held-out cells.
+We reconstructed expression using all 200 GPs ($\hat Y = \hat L\hat F^\top$). For each gene $j$, we calculated $\operatorname{Var}_i(Y_{ij}-\hat Y_{ij})/\operatorname{Var}_i(Y_{ij})$, taking both sample variances across cells within each cohort. We selected both gene sets in the held-out batches and compared the same genes in training.
 
 ```{r residual-ratio-code, code=code_for(r_script, c("^", "doc:residual-ratio")), eval=FALSE}
 ```
 
-[![Held-out reconstruction residual variance ratios for detected genes and the 1,000 most variable genes](assets/DataIntegration/residual-ratio.png)](assets/DataIntegration/residual-ratio.pdf)
+[![Training and held-out residual variance ratios for the same 9,222 detected genes and 1,000 highly variable genes](assets/DataIntegration/residual-ratio.png)](assets/DataIntegration/residual-ratio.pdf)
 
 ::: {.figcaption}
-**Figure 1.** Each box shows the fraction of expression variance remaining after reconstruction across 69,583 held-out cells. The median is 0.982 for the 9,222 genes detected in at least 1% of cells and 0.904 for the 1,000 genes with the highest held-out variance. The dashed line marks a ratio of one.
+**Figure 1.** Each box shows the fraction of expression variance remaining after reconstruction. For the 9,222 genes detected in at least 1% of held-out cells (left), the medians are 0.975 in training and 0.982 in held-out cells. For the 1,000 genes with the highest held-out expression variance (right), the medians are 0.875 and 0.904, respectively. The dashed line marks a ratio of one.
 :::
 
 ### Figure 2. T-cell markers and transcription factors {#marker-variance}

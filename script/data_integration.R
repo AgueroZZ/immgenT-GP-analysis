@@ -23,26 +23,33 @@ figure_theme <- theme_classic(base_size = 12) +
 # centred_resid_var is the sample variance across cells of Y[, j] - (L %*% t(F))[, j].
 moments <- read.csv(file.path(inputs, "reconstruction.csv.gz"))
 heldout <- subset(moments, dataset == "Held-out IGT97-104")
+training <- subset(moments, dataset == "Training (IGT1-96)")
 heldout$heldout_ratio <- with(heldout, ifelse(data_var > 0, centred_resid_var / data_var, NA_real_))
+training$training_ratio <- with(training, ifelse(data_var > 0, centred_resid_var / data_var, NA_real_))
+stopifnot(!anyDuplicated(training$gene), !anyDuplicated(heldout$gene))
+heldout$training_ratio <- training$training_ratio[match(heldout$gene, training$gene)]
 detected <- subset(heldout, detect >= 0.01)
 top <- head(heldout[order(-heldout$data_var, heldout$gene), ], 1000)
-ratios <- rbind(data.frame(set = "Detected genes", ratio = detected$heldout_ratio),
-                data.frame(set = "Highly variable genes", ratio = top$heldout_ratio))
-ratios$set <- factor(ratios$set, levels = c("Detected genes", "Highly variable genes"))
-medians <- aggregate(ratio ~ set, ratios, median)
+gene_sets <- rbind(transform(detected, set = "Detected in ≥1% of held-out cells"),
+                   transform(top, set = "Highest held-out expression variance"))
+stopifnot(all(is.finite(gene_sets$training_ratio)), all(is.finite(gene_sets$heldout_ratio)))
+ratios <- rbind(transform(gene_sets, fit = "Training", ratio = training_ratio),
+                transform(gene_sets, fit = "Held-out", ratio = heldout_ratio))
+ratios$fit <- factor(ratios$fit, levels = c("Training", "Held-out"))
+medians <- aggregate(ratio ~ set + fit, ratios, median)
 
-p <- ggplot(ratios, aes(set, ratio)) +
+p <- ggplot(ratios, aes(fit, ratio)) +
   geom_hline(yintercept = 1, colour = "#77868B", linetype = 2, linewidth = 0.45) +
-  geom_boxplot(width = 0.38, fill = "#C9E1DE", colour = teal,
+  geom_boxplot(aes(fill = fit), width = 0.38, colour = ink, alpha = 0.55,
                outlier.size = 0.6, outlier.alpha = 0.4) +
   geom_text(data = medians, aes(label = sprintf("%.3f", ratio)), nudge_x = 0.23,
-            hjust = 0, size = 3.6, colour = ink) +
-  scale_x_discrete(labels = c(sprintf("Detected in ≥1%% of cells\n%s genes",
-                                      format(nrow(detected), big.mark = ",")),
-                              "Highest held-out variance\n1,000 genes")) +
+            hjust = 0, size = 3.5, colour = ink) +
+  facet_wrap(~set) + scale_fill_manual(values = cohort_colors) +
+  scale_x_discrete(expand = expansion(add = c(0.45, 0.7))) +
   scale_y_continuous(breaks = seq(0, 1.2, 0.2)) +
-  labs(x = NULL, y = expression(Var(Y - hat(Y)) / Var(Y))) + figure_theme
-ggsave(file.path(assets, "residual-ratio.pdf"), p, width = 6.6, height = 4.1, device = cairo_pdf)
+  labs(x = NULL, y = expression(Var(Y - hat(Y)) / Var(Y))) +
+  figure_theme + theme(legend.position = "none")
+ggsave(file.path(assets, "residual-ratio.pdf"), p, width = 8.1, height = 4.1, device = cairo_pdf)
 
 # --- doc:marker-variance ---
 markers <- c("Cd3e", "Cd3d", "Cd3g", "Cd2", "Cd5", "Cd28", "Thy1", "Cd4", "Cd8a", "Cd8b1",
@@ -51,12 +58,7 @@ markers <- c("Cd3e", "Cd3d", "Cd3g", "Cd2", "Cd5", "Cd28", "Thy1", "Cd4", "Cd8a"
 tfs <- c("Tcf7", "Lef1", "Bcl11b", "Gata3", "Tbx21", "Eomes", "Rorc", "Foxp3", "Bcl6", "Zbtb16",
          "Zbtb7b", "Runx3", "Id2", "Id3", "Prdm1", "Tox", "Ikzf2", "Batf", "Irf4", "Maf",
          "Sox13", "Klf2", "Satb1", "Ets1")
-training <- subset(moments, dataset == "Training (IGT1-96)")
-training$training_ratio <- with(training, ifelse(data_var > 0, centred_resid_var / data_var, NA_real_))
-selected <- subset(detected, gene %in% c(markers, tfs), select = c(gene, heldout_ratio))
-stopifnot(!anyDuplicated(training$gene), !anyDuplicated(selected$gene))
-selected$training_ratio <- training$training_ratio[match(selected$gene, training$gene)]
-stopifnot(all(is.finite(selected$training_ratio)), all(is.finite(selected$heldout_ratio)))
+selected <- subset(detected, gene %in% c(markers, tfs))
 selected$group <- ifelse(selected$gene %in% markers, "T-cell markers", "Transcription factors")
 paired <- rbind(transform(selected, fit = "Training", ratio = training_ratio),
                 transform(selected, fit = "Held-out", ratio = heldout_ratio))
