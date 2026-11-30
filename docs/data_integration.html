@@ -528,15 +528,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree144b0923d68ed11800d76cd5eb3400d4c58e68dbtargetblank144b092a">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree16ea941cfc980cebc97d7189ca0b0ce37830c898targetblank16ea941a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/144b0923d68ed11800d76cd5eb3400d4c58e68db" target="_blank">144b092</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/16ea941cfc980cebc97d7189ca0b0ce37830c898" target="_blank">16ea941</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree144b0923d68ed11800d76cd5eb3400d4c58e68dbtargetblank144b092a"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree16ea941cfc980cebc97d7189ca0b0ce37830c898targetblank16ea941a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -546,7 +546,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/144b0923d68ed11800d76cd5eb3400d4c58e68db" target="_blank">144b092</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/16ea941cfc980cebc97d7189ca0b0ce37830c898" target="_blank">16ea941</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -612,6 +612,40 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/16ea941cfc980cebc97d7189ca0b0ce37830c898/analysis/data_integration.Rmd" target="_blank">16ea941</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Split external cluster AUC figures and label every gene program
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/230b8c1edf75d891b0c8720523e4a608b188d246/docs/data_integration.html" target="_blank">230b8c1</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Publish revised integration figures and study-level reconstruction
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -854,9 +888,8 @@ lower bound on the residual standard deviation
 (<code>noise_floor_sd</code>).</p>
 <p>Each figure has expandable plotting code. To redraw the figures from
 the internal projection results, run
-<code>Rscript script/data_integration.R</code> for Figures 1–3, 5 and 6
-and <code>python3 script/data_integration.py</code> for Figures 4 and 7.
-<a
+<code>Rscript script/data_integration.R</code> for Figures 1–3 and 5–8
+and <code>python3 script/data_integration.py</code> for Figure 4. <a
 href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R">R
 script</a> · <a
 href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.py">Python
@@ -904,7 +937,7 @@ class="math inline">\(\operatorname{Var}_i(Y_{ij}-\hat
 Y_{ij})/\operatorname{Var}_i(Y_{ij})\)</span>, taking both sample
 variances across cells within each cohort. We selected both gene sets in
 the held-out batches and compared the same genes in training.</p>
-<pre class="r"><code># Draw the held-out validation and external reconstruction figures from the fitted projection results.
+<pre class="r"><code># Draw the held-out validation and external integration figures from the fitted projection results.
 # Prepare the inputs from the repository root with:
 #   python3 script/data_integration.py --refresh-data
 library(ggplot2)
@@ -1321,7 +1354,7 @@ from its box.</p>
 </div>
 </div>
 <div id="external-auc" class="section level3">
-<h3>Figure 7. Cluster AUC across 17 external studies</h3>
+<h3>Figure 7. Pooled cluster AUC across 17 external studies</h3>
 <p><strong>Method B · Single-GP up-signature projection.</strong> For
 each GP, we selected genes with positive weights above 10% of its
 largest absolute training weight, then intersected this up-signature
@@ -1346,62 +1379,70 @@ fit &lt;- flash_factors_fix(fit, 1L, which_dim = &quot;factors&quot;)
 fit &lt;- flash_set_conv_crit(fit, flash_conv_crit_elbo_diff, tol = 1e-6)
 fit &lt;- flash_backfit(fit, maxiter = 3L, extrapolate = TRUE, warmstart = TRUE)</code></pre>
 <p>For each GP, we chose its highest-AUC training cluster among clusters
-with at least 100 training and 20 pooled external cells. We retained
-pairs with training AUC ≥ 0.8 and compared their external AUCs with and
-without cross-study cell pairs.</p>
-<pre class="python"><code>def auc_panel(ax, x, y, zero, letter, title, ylabel):
-    assert (
-        np.isfinite(x).all()
-        and np.isfinite(y).all()
-        and x.between(0.8, 1).all()
-        and y.between(0.35, 1).all()
-    )
-    ax.axhline(0.5, color=&quot;#b0b7bb&quot;, ls=&quot;:&quot;, lw=1)
-    ax.plot([0.79, 1.005], [0.79, 1.005], color=&quot;#70818a&quot;, ls=&quot;--&quot;, lw=1)
-    ax.scatter(
-        x[~zero], y[~zero], s=31, c=TEST, alpha=0.78, linewidths=0.35, edgecolors=&quot;white&quot;, zorder=3
-    )
-    if zero.any():
-        assert (y[zero] == 0.5).all()
-        ax.scatter(x[zero], y[zero], marker=&quot;x&quot;, s=38, c=INK, lw=1.3, zorder=4)
-    ax.set(xlim=(0.79, 1.008), ylim=(0.35, 1.025), xlabel=&quot;Training AUC&quot;, ylabel=ylabel)
-    ax.set_xticks([0.8, 0.85, 0.9, 0.95, 1.0])
-    ax.set_yticks([0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
-    heading(ax, letter, title)
-    ax.text(
-        1,
-        1.055,
-        f&quot;{len(y)} GPs  ·  Median {np.median(y):.3f}&quot;,
-        transform=ax.transAxes,
-        fontsize=8.5,
-        color=INK,
-        ha=&quot;right&quot;,
-        va=&quot;bottom&quot;,
-    )
+with at least 100 training and 20 pooled external cells. We retained GPs
+with training AUC ≥ 0.8 and calculated external AUC by pooling all
+317,809 cells across the 17 studies.</p>
+<pre class="r"><code>external &lt;- read.csv(file.path(inputs, &quot;external-auc.csv&quot;))
+stopifnot(nrow(external) == 65L, !anyDuplicated(external$gp))
+external_auc_plot &lt;- function(metric, axis_label) {
+  ggplot(external, aes(training_auc, .data[[metric]])) +
+    geom_abline(slope = 1, intercept = 0, colour = &quot;#77868B&quot;, linetype = 2) +
+    geom_hline(yintercept = 0.5, colour = &quot;#A7B1B5&quot;, linetype = 3) +
+    geom_point(colour = teal, size = 2) +
+    geom_text_repel(aes(label = gp), colour = ink, size = 3.3, seed = 1,
+                    max.overlaps = Inf, max.time = Inf, max.iter = 30000,
+                    box.padding = 0.3, point.padding = 0.22, min.segment.length = 0,
+                    segment.size = 0.25, segment.colour = &quot;#889A9F&quot;) +
+    scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
+    scale_y_continuous(breaks = seq(0.4, 1, 0.1), limits = c(0.35, 1.025)) +
+    labs(x = &quot;Training cluster AUC&quot;, y = axis_label) + figure_theme
+}
 
-def figure_external_auc():
-    e = pd.read_csv(INPUTS / &quot;external-auc.csv&quot;)
-    assert len(e) == 65 and e.gp.is_unique
-    fig, axes = plt.subplots(1, 2, figsize=(10.3, 4.0))
-    fig.subplots_adjust(left=0.09, right=0.98, top=0.85, bottom=0.175, wspace=0.30)
-    for ax, col, letter, title in zip(
-        axes,
-        [&quot;external_auc&quot;, &quot;within_study_auc&quot;],
-        &quot;AB&quot;,
-        [&quot;Pooled cells&quot;, &quot;Within-study cell pairs&quot;],
-    ):
-        auc_panel(ax, e.training_auc, e[col], e.all_zero, letter, title, &quot;External AUC&quot;)
-    finish(fig, &quot;external-auc&quot;)</code></pre>
+pooled &lt;- external_auc_plot(&quot;external_auc&quot;, &quot;Pooled external cluster AUC&quot;)
+ggsave(file.path(assets, &quot;external-auc.pdf&quot;), pooled, width = 8.5, height = 6.8, device = cairo_pdf)</code></pre>
 <p><a href="assets/DataIntegration/external-auc.pdf"><img
 src="assets/DataIntegration/external-auc.png"
-alt="Training versus external AUC for the same 65 GP–cluster pairs, pooled and within studies" /></a></p>
+alt="Training versus pooled external cluster AUC, with all 65 points labeled by GP" /></a></p>
 <div class="figcaption">
-<p><strong>Figure 7.</strong> Each point compares training AUC (x) with
-external AUC (y) for one of 65 GP–cluster pairs in 317,809 T cells.
-<strong>A.</strong> Pooled AUC compares target and other cells across
-all 17 studies (median 0.839). <strong>B.</strong> Within-study AUC uses
-the same fitted loadings and compares cells only within each study,
-weighting by the number of target–other cell pairs (median 0.838).</p>
+<p><strong>Figure 7.</strong> Each label identifies the GP scored
+against its training-selected cluster. The x-axis shows training AUC and
+the y-axis shows pooled external AUC (median 0.839 across 65 GPs). The
+diagonal marks equal AUC and the horizontal line marks chance (0.5).</p>
+</div>
+</div>
+<div id="external-auc-within-study" class="section level3">
+<h3>Figure 8. Within-study cluster AUC across 17 external studies</h3>
+<p>We used the same Method B loadings and the same 65 GP–cluster pairs
+as in Figure 7. For each GP, we compared target and other cells within
+each study, then averaged the study AUCs in proportion to the number of
+target–other cell pairs each study contributed.</p>
+<pre class="r"><code>external &lt;- read.csv(file.path(inputs, &quot;external-auc.csv&quot;))
+stopifnot(nrow(external) == 65L, !anyDuplicated(external$gp))
+external_auc_plot &lt;- function(metric, axis_label) {
+  ggplot(external, aes(training_auc, .data[[metric]])) +
+    geom_abline(slope = 1, intercept = 0, colour = &quot;#77868B&quot;, linetype = 2) +
+    geom_hline(yintercept = 0.5, colour = &quot;#A7B1B5&quot;, linetype = 3) +
+    geom_point(colour = teal, size = 2) +
+    geom_text_repel(aes(label = gp), colour = ink, size = 3.3, seed = 1,
+                    max.overlaps = Inf, max.time = Inf, max.iter = 30000,
+                    box.padding = 0.3, point.padding = 0.22, min.segment.length = 0,
+                    segment.size = 0.25, segment.colour = &quot;#889A9F&quot;) +
+    scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
+    scale_y_continuous(breaks = seq(0.4, 1, 0.1), limits = c(0.35, 1.025)) +
+    labs(x = &quot;Training cluster AUC&quot;, y = axis_label) + figure_theme
+}
+
+within_study &lt;- external_auc_plot(&quot;within_study_auc&quot;, &quot;Within-study external cluster AUC&quot;)
+ggsave(file.path(assets, &quot;external-auc-within-study.pdf&quot;), within_study,
+       width = 8.5, height = 6.8, device = cairo_pdf)</code></pre>
+<p><a href="assets/DataIntegration/external-auc-within-study.pdf"><img
+src="assets/DataIntegration/external-auc-within-study.png"
+alt="Training versus within-study external cluster AUC, with all 65 points labeled by GP" /></a></p>
+<div class="figcaption">
+<p><strong>Figure 8.</strong> Each point is labeled by GP. The x-axis
+shows training AUC for its selected cluster and the y-axis shows
+within-study external AUC (median 0.838 across 65 GPs). Axes and
+reference lines match Figure 7.</p>
 </div>
 <details>
 <summary>
