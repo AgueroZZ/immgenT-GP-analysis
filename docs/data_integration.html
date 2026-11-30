@@ -528,15 +528,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreef2491a9fd54680d6ed92c94b0dabf9c4c690c50btargetblankf2491a9a">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree3ced174c19107d85e683fb968ace7657626a8d67targetblank3ced174a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/f2491a9fd54680d6ed92c94b0dabf9c4c690c50b" target="_blank">f2491a9</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/3ced174c19107d85e683fb968ace7657626a8d67" target="_blank">3ced174</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreef2491a9fd54680d6ed92c94b0dabf9c4c690c50btargetblankf2491a9a"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree3ced174c19107d85e683fb968ace7657626a8d67targetblank3ced174a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -546,7 +546,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/f2491a9fd54680d6ed92c94b0dabf9c4c690c50b" target="_blank">f2491a9</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/3ced174c19107d85e683fb968ace7657626a8d67" target="_blank">3ced174</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -612,6 +612,40 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/3ced174c19107d85e683fb968ace7657626a8d67/analysis/data_integration.Rmd" target="_blank">3ced174</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Align held-out lineage loadings to the published training structure plot
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/23fbd1b665db89918003893e4730067a1d563b5b/docs/data_integration.html" target="_blank">23fbd1b</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Publish the revised integration figure order
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -839,8 +873,6 @@ the held-out batches and compared the same genes in training.</p>
 #   python3 script/data_integration.py --refresh-data
 library(ggplot2)
 library(ggrepel)
-library(fastTopics)
-source(&quot;code/R/structure_plot_panels.R&quot;)
 
 inputs &lt;- &quot;experiments/data_integration/site_inputs&quot;
 assets &lt;- &quot;analysis/assets/DataIntegration&quot;
@@ -988,34 +1020,105 @@ bottom position on the log scale.</p>
 </div>
 </div>
 <div id="lineage-loadings" class="section level3">
-<h3>Figure 4. Lineage-associated GP loadings in held-out cells</h3>
-<p>To see where six GPs selected for their lineage associations in
-training were active, we sampled equal numbers of cells from seven
-annotated T-cell lineages and the non-T group. Within each group we
-ordered cells by cluster, dominant GP and its loading.</p>
-<pre class="r"><code># The sampled cells are stored in display order (lineage, cluster, dominant GP and loading).
-cells &lt;- read.csv(file.path(inputs, &quot;structure-sample.csv.gz&quot;))
-programs &lt;- read.csv(file.path(inputs, &quot;lineage_gp_selection.csv&quot;))
-loadings &lt;- as.matrix(cells[programs$gp])
-rownames(loadings) &lt;- seq_len(nrow(loadings))
-loadings &lt;- sweep(loadings, 2, apply(loadings, 2, max), &quot;/&quot;)
-colnames(loadings) &lt;- sprintf(&quot;%s (%s)&quot;, programs$gp, programs$lineage)
-lineage &lt;- factor(cells$level1, levels = unique(cells$level1))
-p &lt;- structure_plot(loadings, topics = colnames(loadings), grouping = lineage,
-                    loadings_order = seq_len(nrow(cells)), gap = 30, colors = programs$color,
-                    ggplot_call = rasterized_structure_plot_call) +
-  labs(x = &quot;Held-out cells grouped by lineage&quot;, y = &quot;Max-normalized GP loading&quot;, fill = NULL) +
-  figure_theme + theme(legend.position = &quot;bottom&quot;, legend.text = element_text(size = 9)) +
+<h3>Figure 4. Lineage-associated GP loadings in training and held-out
+cells</h3>
+<p>We reproduced the training structure plot from manuscript Figure 3B
+and aligned the held-out projection beneath it. Within each lineage, we
+ordered held-out cells by the position of their closest displayed
+training cell, using Euclidean distance across the six GP loadings. <a
+href="Figure3.html#fig3b">Manuscript Figure 3B</a> · <a
+href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/figure3b_bar_order.py">Training
+bar order code</a></p>
+<pre class="r"><code>programs &lt;- read.csv(file.path(inputs, &quot;lineage_gp_selection.csv&quot;))
+train &lt;- readRDS(&quot;data/L_pm_filtered.rds&quot;)
+colnames(train) &lt;- sub(&quot;^K&quot;, &quot;GP&quot;, colnames(train))
+train &lt;- train[, programs$gp, drop = FALSE]
+meta &lt;- readRDS(&quot;experiments/external_query/meta/training_cell_meta.rds&quot;)
+lineage &lt;- meta[rownames(train), &quot;annotation_level1&quot;]
+stopifnot(!anyNA(lineage), is.factor(lineage))
+# Repeat the sampling from manuscript Figure 3B.
+set.seed(1234)
+common &lt;- which(lineage %in% c(&quot;CD4&quot;, &quot;CD8&quot;))
+pool &lt;- sort(c(sample(common, 100000), which(!lineage %in% c(&quot;CD4&quot;, &quot;CD8&quot;, &quot;thymocyte&quot;, &quot;DP&quot;))))
+sampled &lt;- pool[sample.int(length(pool), 10000)]
+topics &lt;- colnames(train)[order(colMeans(train[pool, , drop = FALSE]))]
+colors &lt;- setNames(programs$color, programs$gp)[topics]
+lineages &lt;- c(&quot;CD8&quot;, &quot;CD4&quot;, &quot;Treg&quot;, &quot;gdT&quot;, &quot;CD8aa&quot;, &quot;Tz&quot;, &quot;DN&quot;)
+
+# Recover the fixed training display order from the manuscript PDF. A new t-SNE
+# run can reorder cells even with the same seed on a different software build.
+sample_file &lt;- tempfile(fileext = &quot;.csv&quot;)
+write.csv(data.frame(lineage = lineage[sampled], train[sampled, , drop = FALSE]),
+          sample_file, row.names = FALSE)
+order_output &lt;- system2(&quot;python3&quot;, c(&quot;script/figure3b_bar_order.py&quot;, shQuote(sample_file)), stdout = TRUE)
+unlink(sample_file)
+stopifnot(is.null(attr(order_output, &quot;status&quot;)))
+bar_order &lt;- as.integer(order_output)
+stopifnot(identical(sort(bar_order), seq_along(sampled)))
+ref_values &lt;- train[sampled[bar_order], topics, drop = FALSE]
+ref_lineage &lt;- factor(lineage[sampled[bar_order]], levels = lineages)
+ref_x &lt;- seq_along(ref_lineage) + 40 * (as.integer(ref_lineage) - 1)
+ticks &lt;- as.numeric(tapply(ref_x, ref_lineage, mean))
+
+held &lt;- read.csv(&quot;experiments/data_integration/data/lineage_gp_loadings.csv&quot;)
+held &lt;- subset(held, level1 %in% lineages)
+# Sort each held-out lineage by its closest training profile on the six raw loadings.
+# Give its bars the same total width as the corresponding training block.
+held_blocks &lt;- lapply(lineages, function(group) {
+  ix &lt;- which(ref_lineage == group)
+  values &lt;- as.matrix(held[held$level1 == group, topics, drop = FALSE])
+  nearest &lt;- RANN::nn2(ref_values[ix, , drop = FALSE], values, k = 1)
+  values &lt;- values[order(nearest$nn.idx[, 1], nearest$nn.dists[, 1]), , drop = FALSE]
+  width &lt;- length(ix) / nrow(values)
+  x &lt;- min(ref_x[ix]) - 0.5 + (seq_len(nrow(values)) - 0.5) * width
+  list(values = values, x = x, width = width)
+})
+
+# Stack the six raw loadings in the manuscript legend order, on one common y-axis.
+rectangles &lt;- function(values, x, width, cohort) {
+  bottom &lt;- numeric(nrow(values))
+  layers &lt;- vector(&quot;list&quot;, length(topics))
+  for (i in rev(seq_along(topics))) {
+    top &lt;- bottom + values[, topics[i]]
+    layers[[i]] &lt;- data.frame(xmin = x - width / 2, xmax = x + width / 2,
+                              ymin = bottom, ymax = top, topic = topics[i], cohort = cohort)
+    bottom &lt;- top
+  }
+  do.call(rbind, layers)
+}
+panels &lt;- rbind(rectangles(ref_values, ref_x, 1, &quot;Training&quot;),
+                do.call(rbind, lapply(held_blocks, function(b)
+                  rectangles(b$values, b$x, b$width, &quot;Held-out&quot;))))
+panels$cohort &lt;- factor(panels$cohort, levels = c(&quot;Training&quot;, &quot;Held-out&quot;))
+# Use the training detail range in both rows and flag bars that extend beyond it.
+display_max &lt;- 1.5
+overflow &lt;- subset(panels, topic == topics[1] &amp; ymax &gt; display_max)
+p &lt;- ggplot(panels, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = topic)) +
+  ggrastr::rasterise(geom_rect(colour = NA), dpi = 320) +
+  geom_point(data = overflow, aes(x = (xmin + xmax) / 2, y = display_max),
+             inherit.aes = FALSE, shape = 17, size = 1.4, colour = ink) +
+  coord_cartesian(ylim = c(0, display_max + 0.035)) +
+  facet_grid(cohort ~ ., switch = &quot;y&quot;) +
+  scale_fill_manual(values = colors, breaks = topics) +
+  scale_x_continuous(breaks = ticks, labels = lineages, expand = c(0, 0)) +
+  scale_y_continuous(breaks = seq(0, display_max, 0.5), expand = c(0, 0)) +
+  labs(x = NULL, y = &quot;GP loading&quot;, fill = NULL) + figure_theme +
+  theme(legend.position = &quot;bottom&quot;, strip.placement = &quot;outside&quot;,
+        panel.spacing.y = grid::unit(0.35, &quot;cm&quot;)) +
   guides(fill = guide_legend(nrow = 1))
-ggsave(file.path(assets, &quot;lineage-loadings.pdf&quot;), p, width = 9, height = 3.7, device = cairo_pdf)</code></pre>
+ggsave(file.path(assets, &quot;lineage-loadings.pdf&quot;), p, width = 9, height = 6, device = cairo_pdf)</code></pre>
 <p><a href="assets/DataIntegration/lineage-loadings.pdf"><img
 src="assets/DataIntegration/lineage-loadings.png"
-alt="Six lineage-associated GP loadings in 3,256 held-out cells grouped by annotated lineage" /></a></p>
+alt="Stacked training and held-out structure plots of six GPs across the same seven T-cell lineages" /></a></p>
 <div class="figcaption">
-<p><strong>Figure 4.</strong> Each bar is one of 3,256 held-out cells
-(407 per group). The six colors show six GP loadings, each divided by
-its maximum across the displayed cells. Segment heights therefore show
-relative activity for each GP, and the total height can exceed one.</p>
+<p><strong>Figure 4.</strong> Each bar is one cell. The upper row shows
+the 10,000 training cells displayed in manuscript Figure 3B. The lower
+row shows all 67,113 held-out cells in those seven lineages. Colors and
+segment heights show the six GPs and their raw loadings on a shared
+scale. Each lineage has the same width in both rows for alignment, with
+widths set by the training sample. Triangles mark the 12 held-out cells
+whose summed loading exceeds the display limit of 1.5 (maximum
+9.73).</p>
 </div>
 </div>
 <div id="cluster-auc" class="section level3">
