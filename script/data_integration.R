@@ -193,24 +193,27 @@ stopifnot(nrow(Y)==nrow(cells), nrow(L)==nrow(Y), identical(colnames(L),colnames
 groups <- split(seq_len(nrow(L)),cells$dataset)
 coverage <- read.csv(file.path(root, "study_coverage.csv"))
 stopifnot(length(groups)==17,all(lengths(groups)[coverage$study]==coverage$evaluated_cells))
-stats <- lapply(names(groups), function(study) {
-    ix <- groups[[study]]
-    X <- Y[ix,,drop=FALSE]
-    loadings <- L[ix,,drop=FALSE]
-    parts <- lapply(split(seq_along(genes),ceiling(seq_along(genes)/96)),function(j){
-        x <- as.matrix(X[,j,drop=FALSE])
-        resid <- x - tcrossprod(loadings,F[j,,drop=FALSE])
-        data.frame(dataset=study,gene=genes[j],detect=colMeans(x>0),
-                   data_var=matrixStats::colVars(x),centred_resid_var=matrixStats::colVars(resid))
-    })
-    message(study," ",length(ix))
-    do.call(rbind,parts)
+gene_blocks <- split(seq_along(genes), ceiling(seq_along(genes) / 96))
+study_moments <- lapply(names(groups), function(study) {
+  study_rows <- groups[[study]]
+  expression <- Y[study_rows, , drop = FALSE]
+  loadings <- L[study_rows, , drop = FALSE]
+  blocks <- lapply(gene_blocks, function(j) {
+    observed <- as.matrix(expression[, j, drop = FALSE])
+    residual <- observed - tcrossprod(loadings, F[j, , drop = FALSE])
+    data.frame(dataset = study, gene = genes[j], detect = colMeans(observed > 0),
+               data_var = matrixStats::colVars(observed),
+               centred_resid_var = matrixStats::colVars(residual))
+  })
+  message(study, " ", length(study_rows))
+  do.call(rbind, blocks)
 })
+
 ref <- read.csv("experiments/data_integration/site_inputs/reconstruction.csv.gz")
 ref <- subset(ref,gene %in% genes & dataset %in% c("Training (IGT1-96)","Held-out IGT97-104"))
 ref$dataset <- sub("Training \\(IGT1-96\\)","Training",ref$dataset)
 ref$dataset <- sub("Held-out IGT97-104","Held-out",ref$dataset)
-cohorts <- rbind(ref,do.call(rbind,stats)[names(ref)])
+cohorts <- rbind(ref,do.call(rbind,study_moments)[names(ref)])
 cohorts$explained <- with(cohorts,ifelse(data_var>0,1-centred_resid_var/data_var,NA_real_))
 train <- subset(cohorts,dataset=="Training")
 top <- head(train$gene[order(-train$data_var,train$gene)],1000)
@@ -227,6 +230,6 @@ p <- ggplot(z,aes(pmax(0.001,explained),dataset,fill=type))+
      scale_fill_manual(values=c(Training="#8C9CA8","Held-out"="#17756F",External="#C1DAD7"))+
      facet_wrap(~set,nrow=1)+labs(x="Gene expression variance explained (within each cohort)",y=NULL,
        title="Reconstruction across 17 external T-cell studies",
-       subtitle="External cells share a 200-GP fit on 8,737 genes (3 EBMF sweeps); each row is evaluated separately.")+
+       subtitle="External cells share a 200-GP fit on 8,737 genes (3 EBMF sweeps). Each row is evaluated separately.")+
      theme_minimal(base_size=11)+theme(legend.position="none",panel.grid.major.y=element_blank(),panel.grid.minor=element_blank(),strip.text=element_text(face="bold"))
-ggsave(file.path(assets, "explained-variance.pdf"), p, width = 10, height = 7.3, bg = "white")
+ggsave(file.path(assets, "explained-variance.pdf"), p, width = 10, height = 7.3, bg = "white", device = cairo_pdf)
