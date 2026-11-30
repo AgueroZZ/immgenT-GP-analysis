@@ -147,10 +147,10 @@ We repeated the comparison across the 87 clusters with at least 100 training and
 ```{r external-joint-cluster-code, code=code_for(r_script, c("doc:external-joint-scores", "doc:external-auc-panel", "doc:external-joint-cluster")), eval=FALSE}
 ```
 
-[![Training versus pooled external cluster AUC for 65 labeled GPs from the three-sweep joint projection](assets/DataIntegration/external-joint-cluster.png)](assets/DataIntegration/external-joint-cluster.pdf)
+[![Training versus pooled external cluster AUC for 65 labeled GP–cluster pairs from the three-sweep joint projection](assets/DataIntegration/external-joint-cluster.png)](assets/DataIntegration/external-joint-cluster.pdf)
 
 ::: {.figcaption}
-**Figure 8.** The median external AUC is 0.684 across 65 GPs. Crosses mark the 21 GPs with all-zero external loadings. The remaining points show how well each GP ranks cells in its training-selected cluster.
+**Figure 8.** Each label gives the GP and its training-selected cluster. The median external AUC is 0.684 across 65 GPs. Crosses mark the 21 GPs with all-zero external loadings.
 :::
 
 ### Figure 9. Pooled external lineage AUC with Method B {#external-single-lineage}
@@ -173,10 +173,10 @@ We applied the same single-GP up-signature projection to the 65 GP–cluster pai
 ```{r external-single-cluster-code, code=code_for(r_script, c("doc:external-auc-panel", "doc:external-single-data", "doc:external-pooled")), eval=FALSE}
 ```
 
-[![Training versus pooled external cluster AUC for 65 labeled GPs using single-GP up-signature projection](assets/DataIntegration/external-auc.png)](assets/DataIntegration/external-auc.pdf)
+[![Training versus pooled external cluster AUC for 65 labeled GP–cluster pairs using single-GP up-signature projection](assets/DataIntegration/external-auc.png)](assets/DataIntegration/external-auc.pdf)
 
 ::: {.figcaption}
-**Figure 10.** Median external AUC is 0.839 with Method B and 0.684 with joint projection. External AUC increased for 45 pairs and decreased for 20. Among the 21 GPs with all-zero loadings in Figure 8, median external AUC is 0.800 with Method B.
+**Figure 10.** Labels identify the same GP–cluster pairs as in Figure 8. Median external AUC is 0.839 with Method B and 0.684 with joint projection. External AUC increased for 45 pairs and decreased for 20. Among the 21 GPs with all-zero loadings in Figure 8, median external AUC is 0.800 with Method B.
 :::
 
 <details>

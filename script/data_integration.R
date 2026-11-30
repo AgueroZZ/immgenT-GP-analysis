@@ -297,9 +297,9 @@ ggsave(file.path(assets, "external-joint-lineage.pdf"), p, width = 7, height = 4
 
 # --- doc:external-joint-cluster ---
 clusters <- joint_auc("cluster", 100)
-clusters$label <- clusters$gp
+clusters$label <- paste(clusters$gp, clusters$target)
 p <- external_auc_plot(clusters, "external_auc", "Training cluster AUC", "Pooled external cluster AUC")
-ggsave(file.path(assets, "external-joint-cluster.pdf"), p, width = 8.5, height = 6.8, device = cairo_pdf)
+ggsave(file.path(assets, "external-joint-cluster.pdf"), p, width = 10, height = 8, device = cairo_pdf)
 
 # --- doc:external-single-data ---
 external <- read.csv(file.path(inputs, "external-auc.csv"))
@@ -308,7 +308,7 @@ stopifnot(nrow(external) == 65L, !anyDuplicated(external$gp), setequal(clusters$
           all(clusters$target == external$cluster[matched]),
           max(abs(clusters$training_auc - external$training_auc[matched])) < 1e-10)
 external$all_zero <- as.logical(external$all_zero)
-external$label <- external$gp
+external$label <- paste(external$gp, external$cluster)
 
 # --- doc:external-single-lineage ---
 library(flashier)
@@ -347,4 +347,4 @@ ggsave(file.path(assets, "external-single-lineage.pdf"), p, width = 7, height = 
 
 # --- doc:external-pooled ---
 pooled <- external_auc_plot(external, "external_auc", "Training cluster AUC", "Pooled external cluster AUC")
-ggsave(file.path(assets, "external-auc.pdf"), pooled, width = 8.5, height = 6.8, device = cairo_pdf)
+ggsave(file.path(assets, "external-auc.pdf"), pooled, width = 10, height = 8, device = cairo_pdf)
