@@ -396,7 +396,7 @@ class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span>
 <div class="tab-content">
 <div id="summary" class="tab-pane fade in active">
 <p>
-<strong>Last updated:</strong> 2026-11-28
+<strong>Last updated:</strong> 2026-11-30
 </p>
 <p>
 <strong>Checks:</strong> <span
@@ -527,15 +527,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreebe34e889ba2fa3376f4fb5ede9bf4844e94c7171targetblankbe34e88a">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree3051ef3e874d510fc8d08968501de1ba935c8625targetblank3051ef3a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/be34e889ba2fa3376f4fb5ede9bf4844e94c7171" target="_blank">be34e88</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/3051ef3e874d510fc8d08968501de1ba935c8625" target="_blank">3051ef3</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreebe34e889ba2fa3376f4fb5ede9bf4844e94c7171targetblankbe34e88a"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree3051ef3e874d510fc8d08968501de1ba935c8625targetblank3051ef3a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -545,7 +545,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/be34e889ba2fa3376f4fb5ede9bf4844e94c7171" target="_blank">be34e88</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/3051ef3e874d510fc8d08968501de1ba935c8625" target="_blank">3051ef3</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -604,6 +604,40 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/3051ef3e874d510fc8d08968501de1ba935c8625/analysis/regulatory_analysis.Rmd" target="_blank">3051ef3</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Show the plotting code for each regulatory analysis panel
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/5adf189ca0250612d7f7b0f3cd6fa93707df8dde/docs/regulatory_analysis.html" target="_blank">5adf189</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-28
+</td>
+<td>
+Publish the Regulatory analysis page title
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -802,6 +836,29 @@ Bring ChIP-seq and TRRUST together on the regulatory analysis page
 are enriched for genes bound by a transcription factor (TF), and which
 of those associations also have support from curated TF activation
 targets.</p>
+<p>Select <strong>Show</strong> above each panel to expand its plotting
+code. To redraw all three panels from the internal ChIP-seq and TRRUST
+enrichment tables, run <code>Rscript script/regulatory_analysis.R</code>
+from the repository root. <a
+href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/regulatory_analysis.R">Full
+plotting script</a></p>
+<p><strong>Plotting setup</strong></p>
+<pre class="r"><code>library(data.table)
+library(ggplot2)
+library(patchwork)
+
+results &lt;- &quot;experiments/R4_tf_enrichment/results&quot;
+assets &lt;- Sys.getenv(&quot;REGULATORY_ASSET_DIR&quot;, &quot;analysis/assets&quot;)
+for (folder in c(&quot;ChipSeq&quot;, &quot;TRRUST&quot;)) {
+  dir.create(file.path(assets, folder), recursive = TRUE, showWarnings = FALSE)
+}
+
+CLAMP &lt;- 4
+HIGHLIGHT_GPS &lt;- c(56, 36, 13, 35, 171, 68)
+HIGHLIGHT_TFS &lt;- c(&quot;Foxp3&quot;, &quot;Gata3&quot;, &quot;Stat3&quot;, &quot;Stat5a&quot;, &quot;Stat5b&quot;)
+HIGHLIGHT_COLOUR &lt;- &quot;#2a78d6&quot;
+TF_OUTLINE &lt;- &quot;#00766c&quot;
+EDGE_GREY &lt;- &quot;#8d8c88&quot;</code></pre>
 <div id="chip-seq-analysis" class="section level2">
 <h2>1. ChIP-seq analysis</h2>
 <p><strong>Experiments and target genes.</strong> We selected 1,303
@@ -843,6 +900,119 @@ expected &lt;- sum(vapply(bins, function(i) {
 adjusted_fold &lt;- sum(in_signature &amp; bound) / expected</code></pre>
 <div id="positive" class="section level3">
 <h3>(a) Positive GP signatures</h3>
+<pre class="r"><code># Each row is one ChIP experiment tested against one GP signature.
+# q_strat is the BH-adjusted p-value within the signature direction.
+srx &lt;- fread(file.path(results, &quot;all_F_chip_per_srx_by_direction&quot;, &quot;enrichment_all.tsv&quot;),
+             select = c(&quot;set&quot;, &quot;sequence_specific&quot;, &quot;antigen&quot;, &quot;signature&quot;, &quot;q_strat&quot;,
+                        &quot;p_strat&quot;, &quot;overlap&quot;, &quot;fold_enrichment_strat&quot;))
+srx &lt;- srx[set == &quot;gp&quot; &amp; sequence_specific == TRUE]
+srx[, tf := sub(&quot;\\|.*$&quot;, &quot;&quot;, antigen)]
+srx[, pass := q_strat &lt; 0.05 &amp; overlap &gt;= 5]
+setorder(srx, tf, signature, -pass, q_strat, p_strat, -fold_enrichment_strat)
+cells &lt;- srx[, .(n_srx = .N, n_pass = sum(pass), pass = any(pass),
+                 fold_adj = first(fold_enrichment_strat)), by = .(tf, signature)]
+cells[, log2_fold := ifelse(pass, pmin(log2(fold_adj), CLAMP), NA_real_)]
+cells[, gp := as.integer(sub(&quot;GP(\\d+)_.*&quot;, &quot;\\1&quot;, signature))]
+cells[, direction := sub(&quot;.*_&quot;, &quot;&quot;, signature)]
+cells[, pass_bin := cut(n_pass, c(0, 1, 3, 9, Inf), labels = c(&quot;1&quot;, &quot;2-3&quot;, &quot;4-9&quot;, &quot;≥10&quot;))]
+
+make_layout &lt;- function(dir_name) {
+  d &lt;- cells[direction == dir_name]
+  d &lt;- d[tf %in% d[pass == TRUE, tf] &amp; gp %in% d[pass == TRUE, gp]]
+  # Rows: TFs by number of passing GPs, most first; columns: GPs by number of
+  # passing TFs, most first. Ties: larger summed log2 fold of passing cells.
+  tf_rank &lt;- d[, .(n = sum(pass), s = sum(log2_fold, na.rm = TRUE)), by = tf][order(-n, -s)]
+  gp_rank &lt;- d[, .(n = sum(pass), s = sum(log2_fold, na.rm = TRUE)), by = gp][order(-n, -s)]
+  row_order &lt;- tf_rank$tf
+  col_order &lt;- as.character(gp_rank$gp)
+  row_labels &lt;- sprintf(&quot;%s (%d)&quot;, row_order, d$n_srx[match(row_order, d$tf)])
+  list(d = d, dir_name = dir_name, row_order = row_order, col_order = col_order,
+       row_labels = row_labels, is_hl = col_order %in% as.character(HIGHLIGHT_GPS))
+}
+
+position &lt;- function(x, L) {
+  x[, tf_label := factor(L$row_labels[match(tf, L$row_order)], levels = rev(L$row_labels))]
+  x[, gp := factor(gp, levels = L$col_order)]
+  x
+}
+
+common_layers &lt;- function(L) {
+  marked_rows &lt;- which(rev(L$row_order) %in% HIGHLIGHT_TFS)
+  list(
+    geom_rect(data = data.table(x = which(L$is_hl)),
+              aes(xmin = x - 0.5, xmax = x + 0.5, ymin = 0.5,
+                  ymax = length(L$row_order) + 0.5),
+              inherit.aes = FALSE, fill = NA, colour = HIGHLIGHT_COLOUR, linewidth = 0.7),
+    geom_rect(data = data.table(y = marked_rows),
+              aes(ymin = y - 0.5, ymax = y + 0.5),
+              xmin = 0.5, xmax = length(L$col_order) + 0.5,
+              inherit.aes = FALSE, fill = NA, colour = TF_OUTLINE, linewidth = 0.75),
+    scale_x_discrete(labels = function(x) ifelse(x %in% as.character(HIGHLIGHT_GPS),
+                                                 paste0(&quot;GP&quot;, x), x), drop = FALSE),
+    scale_y_discrete(drop = FALSE, labels = function(labels) {
+      as.expression(lapply(labels, function(label) {
+        if (sub(&quot; .*&quot;, &quot;&quot;, label) %in% HIGHLIGHT_TFS) bquote(bold(.(label))) else label
+      }))
+    }),
+    theme_minimal(base_size = 8),
+    theme(
+      axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5,
+                                 size = ifelse(L$is_hl, 6.5, 4.5),
+                                 colour = ifelse(L$is_hl, HIGHLIGHT_COLOUR, &quot;#5f5e5a&quot;),
+                                 face = ifelse(L$is_hl, &quot;bold&quot;, &quot;plain&quot;)),
+      axis.text.y = element_text(size = 6),
+      panel.grid = element_blank(),
+      plot.title = element_text(face = &quot;bold&quot;, size = 9),
+      plot.tag = element_text(face = &quot;bold&quot;, size = 12),
+      plot.background = element_rect(fill = &quot;#fcfcfb&quot;, colour = NA)
+    )
+  )
+}
+
+chip_panel &lt;- function(L, tag) {
+  d &lt;- position(copy(L$d), L)
+  ggplot(d, aes(gp, tf_label, fill = log2_fold)) +
+    geom_tile(colour = &quot;#e4e2dd&quot;, linewidth = 0.15) +
+    geom_point(data = d[pass == TRUE], aes(size = pass_bin), colour = &quot;#1a1a19&quot;) +
+    scale_fill_gradient(
+      low = &quot;#f6d3cf&quot;, high = &quot;#a4262c&quot;, limits = c(0, CLAMP), breaks = 0:4,
+      labels = function(b) 2^b, na.value = &quot;#fcfcfb&quot;,
+      name = &quot;ChIP: adjusted fold,\nbest experiment\n(passing cells)&quot;
+    ) +
+    scale_size_manual(values = c(&quot;1&quot; = 0.5, &quot;2-3&quot; = 0.9, &quot;4-9&quot; = 1.4, &quot;≥10&quot; = 2),
+                      drop = FALSE, name = &quot;Passing ChIP\nexperiments&quot;) +
+    guides(size = guide_legend(order = 1), fill = guide_colourbar(order = 2)) +
+    labs(tag = tag, x = sprintf(&quot;GP (%s signature), by number of enriched TFs&quot;, L$dir_name),
+         y = &quot;TF (T-cell ChIP-seq samples), by number of enriched GPs&quot;,
+         title = sprintf(&quot;ChIP-seq binding, %s signatures: %d TFs x %d GPs with a significant pair&quot;,
+                         L$dir_name, length(L$row_order), length(L$col_order))) +
+    common_layers(L)
+}
+
+chip_annotation &lt;- plot_annotation(
+  title = &quot;TF-binding enrichment in GP signatures (best ChIP-seq experiment per TF x GP)&quot;,
+  subtitle = paste0(
+    &quot;Universe: all 19,805 genes in F; each T-cell ChIP-seq sample (SRX) tested separately &quot;,
+    &quot;by ORA stratified on mean expression (20 bins); BH within each signature direction.\n&quot;,
+    &quot;Coloured cells (with dots): best experiment q &lt; 0.05 and overlap ≥ 5; blank: no passing &quot;,
+    &quot;experiment. Expression-matched random signatures gave no passing cell.\n&quot;,
+    &quot;Teal boxes mark &quot;, paste(HIGHLIGHT_TFS, collapse = &quot;, &quot;), &quot;. Blue boxes mark selected GPs.&quot;
+  ),
+  theme = theme(plot.title = element_text(face = &quot;bold&quot;, size = 11),
+                plot.subtitle = element_text(colour = &quot;#5f5e5a&quot;, size = 8),
+                plot.background = element_rect(fill = &quot;#fcfcfb&quot;, colour = NA))
+)
+
+save_heatmap &lt;- function(layout, tag, filename) {
+  p &lt;- chip_panel(layout, tag) + chip_annotation
+  height &lt;- 2.5 + 0.13 * length(layout$row_order)
+  base &lt;- file.path(assets, &quot;ChipSeq&quot;, filename)
+  ggsave(paste0(base, &quot;.pdf&quot;), p, width = 26, height = height, device = cairo_pdf)
+  ggsave(paste0(base, &quot;.png&quot;), p, width = 26, height = height, dpi = 150)
+}
+
+positive &lt;- make_layout(&quot;up&quot;)
+save_heatmap(positive, &quot;A&quot;, &quot;positive&quot;)</code></pre>
 <p><a href="assets/ChipSeq/positive.pdf"><img
 src="assets/ChipSeq/positive.png"
 alt="TF binding enrichment in positive GP signatures" /></a></p>
@@ -861,6 +1031,119 @@ genes versus 30.33 expected, giving a 1.81-fold enrichment.</p>
 </div>
 <div id="negative" class="section level3">
 <h3>(b) Negative GP signatures</h3>
+<pre class="r"><code># Each row is one ChIP experiment tested against one GP signature.
+# q_strat is the BH-adjusted p-value within the signature direction.
+srx &lt;- fread(file.path(results, &quot;all_F_chip_per_srx_by_direction&quot;, &quot;enrichment_all.tsv&quot;),
+             select = c(&quot;set&quot;, &quot;sequence_specific&quot;, &quot;antigen&quot;, &quot;signature&quot;, &quot;q_strat&quot;,
+                        &quot;p_strat&quot;, &quot;overlap&quot;, &quot;fold_enrichment_strat&quot;))
+srx &lt;- srx[set == &quot;gp&quot; &amp; sequence_specific == TRUE]
+srx[, tf := sub(&quot;\\|.*$&quot;, &quot;&quot;, antigen)]
+srx[, pass := q_strat &lt; 0.05 &amp; overlap &gt;= 5]
+setorder(srx, tf, signature, -pass, q_strat, p_strat, -fold_enrichment_strat)
+cells &lt;- srx[, .(n_srx = .N, n_pass = sum(pass), pass = any(pass),
+                 fold_adj = first(fold_enrichment_strat)), by = .(tf, signature)]
+cells[, log2_fold := ifelse(pass, pmin(log2(fold_adj), CLAMP), NA_real_)]
+cells[, gp := as.integer(sub(&quot;GP(\\d+)_.*&quot;, &quot;\\1&quot;, signature))]
+cells[, direction := sub(&quot;.*_&quot;, &quot;&quot;, signature)]
+cells[, pass_bin := cut(n_pass, c(0, 1, 3, 9, Inf), labels = c(&quot;1&quot;, &quot;2-3&quot;, &quot;4-9&quot;, &quot;≥10&quot;))]
+
+make_layout &lt;- function(dir_name) {
+  d &lt;- cells[direction == dir_name]
+  d &lt;- d[tf %in% d[pass == TRUE, tf] &amp; gp %in% d[pass == TRUE, gp]]
+  # Rows: TFs by number of passing GPs, most first; columns: GPs by number of
+  # passing TFs, most first. Ties: larger summed log2 fold of passing cells.
+  tf_rank &lt;- d[, .(n = sum(pass), s = sum(log2_fold, na.rm = TRUE)), by = tf][order(-n, -s)]
+  gp_rank &lt;- d[, .(n = sum(pass), s = sum(log2_fold, na.rm = TRUE)), by = gp][order(-n, -s)]
+  row_order &lt;- tf_rank$tf
+  col_order &lt;- as.character(gp_rank$gp)
+  row_labels &lt;- sprintf(&quot;%s (%d)&quot;, row_order, d$n_srx[match(row_order, d$tf)])
+  list(d = d, dir_name = dir_name, row_order = row_order, col_order = col_order,
+       row_labels = row_labels, is_hl = col_order %in% as.character(HIGHLIGHT_GPS))
+}
+
+position &lt;- function(x, L) {
+  x[, tf_label := factor(L$row_labels[match(tf, L$row_order)], levels = rev(L$row_labels))]
+  x[, gp := factor(gp, levels = L$col_order)]
+  x
+}
+
+common_layers &lt;- function(L) {
+  marked_rows &lt;- which(rev(L$row_order) %in% HIGHLIGHT_TFS)
+  list(
+    geom_rect(data = data.table(x = which(L$is_hl)),
+              aes(xmin = x - 0.5, xmax = x + 0.5, ymin = 0.5,
+                  ymax = length(L$row_order) + 0.5),
+              inherit.aes = FALSE, fill = NA, colour = HIGHLIGHT_COLOUR, linewidth = 0.7),
+    geom_rect(data = data.table(y = marked_rows),
+              aes(ymin = y - 0.5, ymax = y + 0.5),
+              xmin = 0.5, xmax = length(L$col_order) + 0.5,
+              inherit.aes = FALSE, fill = NA, colour = TF_OUTLINE, linewidth = 0.75),
+    scale_x_discrete(labels = function(x) ifelse(x %in% as.character(HIGHLIGHT_GPS),
+                                                 paste0(&quot;GP&quot;, x), x), drop = FALSE),
+    scale_y_discrete(drop = FALSE, labels = function(labels) {
+      as.expression(lapply(labels, function(label) {
+        if (sub(&quot; .*&quot;, &quot;&quot;, label) %in% HIGHLIGHT_TFS) bquote(bold(.(label))) else label
+      }))
+    }),
+    theme_minimal(base_size = 8),
+    theme(
+      axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5,
+                                 size = ifelse(L$is_hl, 6.5, 4.5),
+                                 colour = ifelse(L$is_hl, HIGHLIGHT_COLOUR, &quot;#5f5e5a&quot;),
+                                 face = ifelse(L$is_hl, &quot;bold&quot;, &quot;plain&quot;)),
+      axis.text.y = element_text(size = 6),
+      panel.grid = element_blank(),
+      plot.title = element_text(face = &quot;bold&quot;, size = 9),
+      plot.tag = element_text(face = &quot;bold&quot;, size = 12),
+      plot.background = element_rect(fill = &quot;#fcfcfb&quot;, colour = NA)
+    )
+  )
+}
+
+chip_panel &lt;- function(L, tag) {
+  d &lt;- position(copy(L$d), L)
+  ggplot(d, aes(gp, tf_label, fill = log2_fold)) +
+    geom_tile(colour = &quot;#e4e2dd&quot;, linewidth = 0.15) +
+    geom_point(data = d[pass == TRUE], aes(size = pass_bin), colour = &quot;#1a1a19&quot;) +
+    scale_fill_gradient(
+      low = &quot;#f6d3cf&quot;, high = &quot;#a4262c&quot;, limits = c(0, CLAMP), breaks = 0:4,
+      labels = function(b) 2^b, na.value = &quot;#fcfcfb&quot;,
+      name = &quot;ChIP: adjusted fold,\nbest experiment\n(passing cells)&quot;
+    ) +
+    scale_size_manual(values = c(&quot;1&quot; = 0.5, &quot;2-3&quot; = 0.9, &quot;4-9&quot; = 1.4, &quot;≥10&quot; = 2),
+                      drop = FALSE, name = &quot;Passing ChIP\nexperiments&quot;) +
+    guides(size = guide_legend(order = 1), fill = guide_colourbar(order = 2)) +
+    labs(tag = tag, x = sprintf(&quot;GP (%s signature), by number of enriched TFs&quot;, L$dir_name),
+         y = &quot;TF (T-cell ChIP-seq samples), by number of enriched GPs&quot;,
+         title = sprintf(&quot;ChIP-seq binding, %s signatures: %d TFs x %d GPs with a significant pair&quot;,
+                         L$dir_name, length(L$row_order), length(L$col_order))) +
+    common_layers(L)
+}
+
+chip_annotation &lt;- plot_annotation(
+  title = &quot;TF-binding enrichment in GP signatures (best ChIP-seq experiment per TF x GP)&quot;,
+  subtitle = paste0(
+    &quot;Universe: all 19,805 genes in F; each T-cell ChIP-seq sample (SRX) tested separately &quot;,
+    &quot;by ORA stratified on mean expression (20 bins); BH within each signature direction.\n&quot;,
+    &quot;Coloured cells (with dots): best experiment q &lt; 0.05 and overlap ≥ 5; blank: no passing &quot;,
+    &quot;experiment. Expression-matched random signatures gave no passing cell.\n&quot;,
+    &quot;Teal boxes mark &quot;, paste(HIGHLIGHT_TFS, collapse = &quot;, &quot;), &quot;. Blue boxes mark selected GPs.&quot;
+  ),
+  theme = theme(plot.title = element_text(face = &quot;bold&quot;, size = 11),
+                plot.subtitle = element_text(colour = &quot;#5f5e5a&quot;, size = 8),
+                plot.background = element_rect(fill = &quot;#fcfcfb&quot;, colour = NA))
+)
+
+save_heatmap &lt;- function(layout, tag, filename) {
+  p &lt;- chip_panel(layout, tag) + chip_annotation
+  height &lt;- 2.5 + 0.13 * length(layout$row_order)
+  base &lt;- file.path(assets, &quot;ChipSeq&quot;, filename)
+  ggsave(paste0(base, &quot;.pdf&quot;), p, width = 26, height = height, device = cairo_pdf)
+  ggsave(paste0(base, &quot;.png&quot;), p, width = 26, height = height, dpi = 150)
+}
+
+negative &lt;- make_layout(&quot;down&quot;)
+save_heatmap(negative, &quot;B&quot;, &quot;negative&quot;)</code></pre>
 <p><a href="assets/ChipSeq/negative.pdf"><img
 src="assets/ChipSeq/negative.png"
 alt="TF binding enrichment in negative GP signatures" /></a></p>
@@ -898,6 +1181,122 @@ exact upper-tail probability for pairs with an approximate <em>p</em>
 <strong>unadjusted TRRUST <em>p</em> &lt; 0.05</strong>.</p>
 <div id="activation-network" class="section level3">
 <h3>(c) ChIP-seq binding and TRRUST activation targets</h3>
+<pre class="r"><code># Each row is one ChIP experiment tested against one GP signature.
+# q_strat is the BH-adjusted p-value within the signature direction.
+srx &lt;- fread(file.path(results, &quot;all_F_chip_per_srx_by_direction&quot;, &quot;enrichment_all.tsv&quot;),
+             select = c(&quot;set&quot;, &quot;sequence_specific&quot;, &quot;antigen&quot;, &quot;signature&quot;, &quot;q_strat&quot;,
+                        &quot;p_strat&quot;, &quot;overlap&quot;, &quot;fold_enrichment_strat&quot;))
+srx &lt;- srx[set == &quot;gp&quot; &amp; sequence_specific == TRUE]
+srx[, tf := sub(&quot;\\|.*$&quot;, &quot;&quot;, antigen)]
+srx[, pass := q_strat &lt; 0.05 &amp; overlap &gt;= 5]
+setorder(srx, tf, signature, -pass, q_strat, p_strat, -fold_enrichment_strat)
+cells &lt;- srx[, .(n_srx = .N, n_pass = sum(pass), pass = any(pass),
+                 fold_adj = first(fold_enrichment_strat)), by = .(tf, signature)]
+cells[, log2_fold := ifelse(pass, pmin(log2(fold_adj), CLAMP), NA_real_)]
+cells[, gp := as.integer(sub(&quot;GP(\\d+)_.*&quot;, &quot;\\1&quot;, signature))]
+cells[, direction := sub(&quot;.*_&quot;, &quot;&quot;, signature)]
+cells[, pass_bin := cut(n_pass, c(0, 1, 3, 9, Inf), labels = c(&quot;1&quot;, &quot;2-3&quot;, &quot;4-9&quot;, &quot;≥10&quot;))]
+
+# Each candidate is a passing cell in panel A with a tested TRRUST activation set.
+activation &lt;- fread(file.path(results, &quot;all_F_trrust_signed&quot;, &quot;enrichment_all.tsv&quot;),
+                    select = c(&quot;set&quot;, &quot;signature&quot;, &quot;antigen&quot;, &quot;p_strat&quot;))
+activation &lt;- activation[set == &quot;gp&quot; &amp; endsWith(antigen, &quot;|act&quot;) &amp; endsWith(signature, &quot;_up&quot;)]
+activation[, tf := sub(&quot;\\|act$&quot;, &quot;&quot;, antigen)]
+pairs &lt;- merge(cells[pass == TRUE &amp; direction == &quot;up&quot;, .(tf, signature, chip_fold = fold_adj, n_srx)],
+               activation[, .(tf, signature, p_strat)], by = c(&quot;tf&quot;, &quot;signature&quot;))
+edges &lt;- pairs[p_strat &lt; 0.05]
+edges[, gp := sub(&quot;_up$&quot;, &quot;&quot;, signature)]
+
+# Group GPs by number of links. Within the one-TF group, put TFs linked
+# to at most two GPs first, then group the remaining GPs by their sole TF.
+tf_degree &lt;- edges[, .(N = .N), by = tf]
+gp_degree &lt;- edges[, .(N = .N, tfs = paste(sort(tf), collapse = &quot;+&quot;)), by = gp]
+gp_degree[, sole_tf_degree := tf_degree$N[match(tfs, tf_degree$tf)]]
+gp_degree[, hub := N == 1 &amp; sole_tf_degree &gt; 2]
+gp_degree[, hub_rank := fifelse(hub, -sole_tf_degree, 0L)]
+gp_degree[, gp_number := as.integer(sub(&quot;GP&quot;, &quot;&quot;, gp))]
+setorder(gp_degree, N, hub, hub_rank, tfs, gp_number)
+gp_degree[, pos := .I]
+span &lt;- max(nrow(tf_degree), nrow(gp_degree)) - 1
+gp_degree[, y := rev(seq(0, span, length.out = .N))]
+tf_nodes &lt;- edges[gp_degree, on = &quot;gp&quot;][, .(bary = mean(pos), N = .N, n_srx = first(n_srx)), by = tf]
+setorder(tf_nodes, bary, -N, tf)
+tf_nodes[, y := rev(seq(0, span, length.out = .N))]
+tf_nodes[, label := sprintf(&quot;%s (%d)&quot;, tf, n_srx)]
+gp_nodes &lt;- copy(gp_degree)
+setorder(gp_nodes, gp)
+setorder(tf_nodes, tf)
+ann &lt;- fread(&quot;curation/GP_manual_annotations.csv&quot;)
+short_note &lt;- function(x) {
+  x &lt;- trimws(sub(&quot;[;,(].*$&quot;, &quot;&quot;, x))
+  x &lt;- sub(&quot; program$&quot;, &quot;&quot;, x)
+  ifelse(nchar(x) &gt; 34, paste0(substr(x, 1, 33), &quot;...&quot;), x)
+}
+note &lt;- short_note(ann$Comments[match(gp_nodes$gp, ann$GP)])
+gp_nodes[, label := ifelse(nzchar(note) &amp; !is.na(note), paste0(gp, &quot;  &quot;, note), gp)]
+gp_nodes[, highlight := gp_number %in% HIGHLIGHT_GPS]
+edges[, y0 := tf_nodes$y[match(tf, tf_nodes$tf)]]
+edges[, y1 := gp_nodes$y[match(gp, gp_nodes$gp)]]
+edges[, highlight := gp_nodes$highlight[match(gp, gp_nodes$gp)]]
+setorder(edges, highlight)
+groups &lt;- gp_degree[N &gt; 1, .(y_top = max(y), y_bottom = min(y), label = sprintf(&quot;%d TFs&quot;, N[1])), by = N]
+groups[, y_mid := (y_top + y_bottom) / 2]
+dividers &lt;- groups[-1, .(y = y_top + 0.5)]
+blocks &lt;- gp_degree[, .(top = max(y) + .32, bottom = min(y) - .32, count = .N), by = .(single = N == 1L)]
+setorder(blocks, single)
+blocks[, label := sprintf(&quot;%s\n%d GPs&quot;, fifelse(single, &quot;One supported TF&quot;, &quot;Multiple supported TFs&quot;), count)]
+boundary &lt;- gp_degree[N == 1L, min(y)] - .5
+
+network &lt;- ggplot() +
+  labs(tag = &quot;C&quot;) +
+  geom_curve(data = edges, aes(x = 0, y = y0, xend = 1, yend = y1,
+                           linewidth = log2(chip_fold), colour = highlight),
+             curvature = 0.08, alpha = 0.6, lineend = &quot;round&quot;) +
+  geom_point(data = tf_nodes, aes(x = 0, y = y, size = N), colour = &quot;#1a1a19&quot;) +
+  geom_point(data = gp_nodes, aes(x = 1, y = y, size = N),
+             colour = ifelse(gp_nodes$highlight, HIGHLIGHT_COLOUR, &quot;#5f5e5a&quot;)) +
+  geom_text(data = tf_nodes, aes(x = -0.03, y = y, label = label), hjust = 1, size = 3) +
+  geom_text(data = gp_nodes, aes(x = 1.03, y = y, label = label), hjust = 0, size = 2.7,
+            colour = ifelse(gp_nodes$highlight, HIGHLIGHT_COLOUR, &quot;#1a1a19&quot;),
+            fontface = ifelse(gp_nodes$highlight, &quot;bold&quot;, &quot;plain&quot;)) +
+  scale_colour_manual(values = c(`FALSE` = EDGE_GREY, `TRUE` = HIGHLIGHT_COLOUR),
+                      labels = c(`FALSE` = &quot;other GPs&quot;, `TRUE` = &quot;manuscript TF-related GPs&quot;),
+                      name = &quot;Edge into&quot;) +
+  scale_linewidth(range = c(0.3, 2), name = &quot;ChIP best\nadjusted fold&quot;,
+                  breaks = log2(c(1.5, 2, 4, 8, 16)), labels = c(1.5, 2, 4, 8, 16)) +
+  scale_size(range = c(1.5, 5), name = &quot;Edges per node&quot;) +
+  guides(size = guide_legend(order = 1), colour = guide_legend(order = 2),
+         linewidth = guide_legend(order = 3)) +
+  geom_segment(data = dividers, aes(x = 0.97, xend = 1.95, y = y, yend = y),
+               colour = &quot;#c9c8c3&quot;, linewidth = 0.4, linetype = &quot;dashed&quot;) +
+  geom_segment(data = groups, aes(x = 1.80, xend = 1.80, y = y_top + 0.3, yend = y_bottom - 0.3),
+               colour = &quot;#5f5e5a&quot;, linewidth = 0.6) +
+  geom_text(data = groups, aes(x = 1.83, y = y_mid, label = label), hjust = 0, size = 3,
+            fontface = &quot;bold&quot;, colour = &quot;#5f5e5a&quot;) +
+  geom_segment(aes(x = .97, xend = 2.06, y = boundary, yend = boundary),
+               colour = &quot;#737a7d&quot;, linewidth = .6, linetype = &quot;dashed&quot;) +
+  geom_segment(data = blocks, aes(x = 2.02, xend = 2.02, y = top, yend = bottom),
+               linewidth = .8, colour = &quot;#37434a&quot;) +
+  geom_text(data = blocks, aes(x = 2.06, y = (top + bottom)/2, label = label),
+            hjust = 0, fontface = &quot;bold&quot;, colour = &quot;#27343c&quot;, size = 3.35, lineheight = 1.12) +
+  scale_x_continuous(limits = c(-.28, 2.54)) +
+  labs(title = &quot;TF–GP pairs supported by ChIP-seq binding and TRRUST activation targets&quot;,
+       subtitle = sprintf(paste0(&quot;Expression-stratified TRRUST enrichment, unadjusted p &lt; 0.05.   &quot;,
+                                 &quot;%d edges   ·   %d TFs   ·   %d positive GP signatures.\n&quot;,
+                                 &quot;TF labels give the number of T-cell ChIP experiments in parentheses. &quot;,
+                                 &quot;GPs are grouped by the number of supported TFs.&quot;),
+                          nrow(edges), nrow(tf_nodes), nrow(gp_nodes))) +
+  theme_void(base_size = 9) +
+  theme(plot.title = element_text(face = &quot;bold&quot;, size = 13),
+        plot.tag = element_text(face = &quot;bold&quot;, size = 12),
+        plot.subtitle = element_text(colour = &quot;#5f5e5a&quot;, size = 9, lineheight = 1.1),
+        legend.position = &quot;right&quot;,
+        plot.background = element_rect(fill = &quot;#fcfcfb&quot;, colour = NA),
+        plot.margin = margin(10, 10, 10, 10))
+
+base &lt;- file.path(assets, &quot;TRRUST&quot;, &quot;activation-network&quot;)
+ggsave(paste0(base, &quot;.pdf&quot;), network, width = 12.6, height = 11.5, device = cairo_pdf)
+ggsave(paste0(base, &quot;.png&quot;), network, width = 12.6, height = 11.5, dpi = 180)</code></pre>
 <p><a href="assets/TRRUST/activation-network.pdf"><img
 src="assets/TRRUST/activation-network.png"
 alt="Bipartite network of 21 TFs and 43 positive GP signatures, grouped by the number of supported TFs per GP" /></a></p>
