@@ -528,15 +528,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree3b17acc4d58390e45239af0f4b59dab6cf6e6006targetblank3b17acca">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree9dca1dfcf900818019a26a5031490bb088ad3f94targetblank9dca1dfa">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/3b17acc4d58390e45239af0f4b59dab6cf6e6006" target="_blank">3b17acc</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/9dca1dfcf900818019a26a5031490bb088ad3f94" target="_blank">9dca1df</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree3b17acc4d58390e45239af0f4b59dab6cf6e6006targetblank3b17acca"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree9dca1dfcf900818019a26a5031490bb088ad3f94targetblank9dca1dfa"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -546,7 +546,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/3b17acc4d58390e45239af0f4b59dab6cf6e6006" target="_blank">3b17acc</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/9dca1dfcf900818019a26a5031490bb088ad3f94" target="_blank">9dca1df</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -612,6 +612,40 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/9dca1dfcf900818019a26a5031490bb088ad3f94/analysis/data_integration.Rmd" target="_blank">9dca1df</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Restore external lineage and cluster AUC scatterplots
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/a073a1c041166fc090db564ff6e586af37a3c257/docs/data_integration.html" target="_blank">a073a1c</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Publish integration page with figures 1 through 6
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -956,7 +990,7 @@ lower bound on the residual standard deviation
 (<code>noise_floor_sd</code>).</p>
 <p>Each figure has expandable plotting code. To redraw the figures from
 the internal projection results, run
-<code>Rscript script/data_integration.R</code> for Figures 1–3, 5 and 6
+<code>Rscript script/data_integration.R</code> for Figures 1–3 and 5–8
 and <code>python3 script/data_integration.py</code> for Figure 4. <a
 href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R">R
 script</a> · <a
@@ -1333,8 +1367,10 @@ nonzero loadings.</p>
 </div>
 <div id="external" class="section level2">
 <h2>2. Projection into external T-RBI datasets</h2>
-<p>We evaluated how much gene expression variance the 200 GPs explained
-within each of 17 T-RBI studies, using 317,809 external T cells.</p>
+<p>We evaluated 317,809 T cells from 17 T-RBI studies. We measured how
+much expression variance the joint projection explained within each
+study, then tested how well the projected GP loadings distinguished
+T-RBI lineages and clusters in the pooled cells.</p>
 <div id="explained-variance" class="section level3">
 <h3>Figure 6. Fraction of gene expression variance explained across 17
 external studies</h3>
@@ -1416,6 +1452,154 @@ panel shows the 6,229 genes detected in at least 1% of cells in every
 external study and in the held-out cohort. Values at or below 0.1% share
 the leftmost position. Genes with zero variance in a cohort are omitted
 from its box.</p>
+</div>
+</div>
+<div id="external-joint-lineage" class="section level3">
+<h3>Figure 7. Pooled external lineage AUC with joint projection</h3>
+<p>We used the joint loadings from Figure 6. This external variant of
+Method A initializes each GP independently and runs three joint EBMF
+sweeps on 8,737 shared genes. Section 1 uses joint NNLS initialization
+and 200 sweeps. Among the eight lineages with at least 1,000 training
+and 20 external cells, we selected each GP’s highest-AUC training
+lineage and evaluated that same lineage in the pooled external
+cells.</p>
+<pre class="r"><code># Use the external fit and cell order from Figure 6.
+meta_file &lt;- &quot;experiments/external_query/meta/trbi_17studies_metadata.csv.gz&quot;
+labels &lt;- data.table::fread(cmd = paste(&quot;gzip -dc&quot;, meta_file),
+                           select = c(&quot;cell&quot;, &quot;dataset&quot;, &quot;level1_final&quot;))
+ix &lt;- match(cells$cell, labels$cell)
+stopifnot(!anyDuplicated(labels$cell), !anyDuplicated(cells$cell), !anyNA(ix),
+          identical(cells$dataset, labels$dataset[ix]), nrow(fit$trace) == 3L,
+          nrow(fit$L) == nrow(cells), nrow(cells) == 317809L)
+cells$lineage &lt;- labels$level1_final[ix]
+cells$lineage[cells$lineage == &quot;nonconv&quot;] &lt;- &quot;Tz&quot;
+stopifnot(!anyNA(cells$lineage), !anyNA(cells$cluster))
+training_dir &lt;- &quot;experiments/auc_transfer/data&quot;
+counts &lt;- read.csv(file.path(training_dir, &quot;training_category_counts.csv&quot;))
+
+joint_auc &lt;- function(dimension, min_training) {
+  training &lt;- read.csv(file.path(training_dir, paste0(&quot;training_auc_&quot;, dimension, &quot;_up.csv&quot;)),
+                       row.names = 1)
+  query_label &lt;- cells[[dimension]]
+  query_counts &lt;- table(query_label)
+  eligible &lt;- intersect(counts$category[counts$dimension == dimension &amp; counts$Freq &gt;= min_training],
+                        names(query_counts)[query_counts &gt;= 20])
+  training &lt;- as.matrix(training[rownames(training) %in% eligible, , drop = FALSE])
+  best &lt;- apply(training, 2, which.max)
+  pairs &lt;- data.frame(gp = colnames(training), target = rownames(training)[best],
+                      training_auc = training[cbind(best, seq_along(best))])
+  pairs &lt;- subset(pairs, training_auc &gt;= 0.8)
+  pairs$external_auc &lt;- NA_real_
+  pairs$all_zero &lt;- FALSE
+  for (j in seq_len(nrow(pairs))) {
+    x &lt;- fit$L[, pairs$gp[j]]
+    target &lt;- query_label == pairs$target[j]
+    n &lt;- as.double(sum(target))
+    pairs$external_auc[j] &lt;- (sum(rank(x)[target]) - n * (n + 1) / 2) / (n * (length(x) - n))
+    pairs$all_zero[j] &lt;- all(x == 0)
+  }
+  pairs
+}
+
+external_auc_plot &lt;- function(data, metric, x_label, y_label) {
+  ggplot(data, aes(training_auc, .data[[metric]])) +
+    geom_abline(slope = 1, intercept = 0, colour = &quot;#77868B&quot;, linetype = 2) +
+    geom_hline(yintercept = 0.5, colour = &quot;#A7B1B5&quot;, linetype = 3) +
+    geom_point(data = subset(data, !all_zero), colour = teal, size = 2) +
+    geom_point(data = subset(data, all_zero), colour = ink, shape = 4, size = 2.4) +
+    geom_text_repel(aes(label = label), colour = ink, size = 3.3, seed = 1,
+                    max.overlaps = Inf, max.time = Inf, max.iter = 30000,
+                    box.padding = 0.3, point.padding = 0.22, min.segment.length = 0,
+                    segment.size = 0.25, segment.colour = &quot;#889A9F&quot;) +
+    scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
+    scale_y_continuous(breaks = seq(0.3, 1, 0.1), limits = c(0.29, 1.025)) +
+    labs(x = x_label, y = y_label) + figure_theme
+}
+
+lineages &lt;- joint_auc(&quot;lineage&quot;, 1000)
+lineages$label &lt;- paste(lineages$gp, lineages$target)
+p &lt;- external_auc_plot(lineages, &quot;external_auc&quot;, &quot;Training lineage AUC&quot;, &quot;Pooled external lineage AUC&quot;)
+ggsave(file.path(assets, &quot;external-joint-lineage.pdf&quot;), p, width = 7, height = 4.8, device = cairo_pdf)</code></pre>
+<p><a href="assets/DataIntegration/external-joint-lineage.pdf"><img
+src="assets/DataIntegration/external-joint-lineage.png"
+alt="Training versus pooled external AUC for seven GP–lineage pairs from the three-sweep joint projection" /></a></p>
+<div class="figcaption">
+<p><strong>Figure 7.</strong> Each point represents a GP and its
+training-selected lineage (training AUC ≥ 0.8). The median external AUC
+is 0.707 across seven GPs. The cross marks GP29, whose external loadings
+are all zero (AUC 0.5). The diagonal marks equal AUC.</p>
+</div>
+</div>
+<div id="external-joint-cluster" class="section level3">
+<h3>Figure 8. Pooled external cluster AUC with joint projection</h3>
+<p>We repeated the comparison across the 87 clusters with at least 100
+training and 20 external cells. We selected each GP’s best cluster by
+training AUC and retained pairs with training AUC ≥ 0.8.</p>
+<pre class="r"><code># Use the external fit and cell order from Figure 6.
+meta_file &lt;- &quot;experiments/external_query/meta/trbi_17studies_metadata.csv.gz&quot;
+labels &lt;- data.table::fread(cmd = paste(&quot;gzip -dc&quot;, meta_file),
+                           select = c(&quot;cell&quot;, &quot;dataset&quot;, &quot;level1_final&quot;))
+ix &lt;- match(cells$cell, labels$cell)
+stopifnot(!anyDuplicated(labels$cell), !anyDuplicated(cells$cell), !anyNA(ix),
+          identical(cells$dataset, labels$dataset[ix]), nrow(fit$trace) == 3L,
+          nrow(fit$L) == nrow(cells), nrow(cells) == 317809L)
+cells$lineage &lt;- labels$level1_final[ix]
+cells$lineage[cells$lineage == &quot;nonconv&quot;] &lt;- &quot;Tz&quot;
+stopifnot(!anyNA(cells$lineage), !anyNA(cells$cluster))
+training_dir &lt;- &quot;experiments/auc_transfer/data&quot;
+counts &lt;- read.csv(file.path(training_dir, &quot;training_category_counts.csv&quot;))
+
+joint_auc &lt;- function(dimension, min_training) {
+  training &lt;- read.csv(file.path(training_dir, paste0(&quot;training_auc_&quot;, dimension, &quot;_up.csv&quot;)),
+                       row.names = 1)
+  query_label &lt;- cells[[dimension]]
+  query_counts &lt;- table(query_label)
+  eligible &lt;- intersect(counts$category[counts$dimension == dimension &amp; counts$Freq &gt;= min_training],
+                        names(query_counts)[query_counts &gt;= 20])
+  training &lt;- as.matrix(training[rownames(training) %in% eligible, , drop = FALSE])
+  best &lt;- apply(training, 2, which.max)
+  pairs &lt;- data.frame(gp = colnames(training), target = rownames(training)[best],
+                      training_auc = training[cbind(best, seq_along(best))])
+  pairs &lt;- subset(pairs, training_auc &gt;= 0.8)
+  pairs$external_auc &lt;- NA_real_
+  pairs$all_zero &lt;- FALSE
+  for (j in seq_len(nrow(pairs))) {
+    x &lt;- fit$L[, pairs$gp[j]]
+    target &lt;- query_label == pairs$target[j]
+    n &lt;- as.double(sum(target))
+    pairs$external_auc[j] &lt;- (sum(rank(x)[target]) - n * (n + 1) / 2) / (n * (length(x) - n))
+    pairs$all_zero[j] &lt;- all(x == 0)
+  }
+  pairs
+}
+
+external_auc_plot &lt;- function(data, metric, x_label, y_label) {
+  ggplot(data, aes(training_auc, .data[[metric]])) +
+    geom_abline(slope = 1, intercept = 0, colour = &quot;#77868B&quot;, linetype = 2) +
+    geom_hline(yintercept = 0.5, colour = &quot;#A7B1B5&quot;, linetype = 3) +
+    geom_point(data = subset(data, !all_zero), colour = teal, size = 2) +
+    geom_point(data = subset(data, all_zero), colour = ink, shape = 4, size = 2.4) +
+    geom_text_repel(aes(label = label), colour = ink, size = 3.3, seed = 1,
+                    max.overlaps = Inf, max.time = Inf, max.iter = 30000,
+                    box.padding = 0.3, point.padding = 0.22, min.segment.length = 0,
+                    segment.size = 0.25, segment.colour = &quot;#889A9F&quot;) +
+    scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
+    scale_y_continuous(breaks = seq(0.3, 1, 0.1), limits = c(0.29, 1.025)) +
+    labs(x = x_label, y = y_label) + figure_theme
+}
+
+clusters &lt;- joint_auc(&quot;cluster&quot;, 100)
+clusters$label &lt;- clusters$gp
+p &lt;- external_auc_plot(clusters, &quot;external_auc&quot;, &quot;Training cluster AUC&quot;, &quot;Pooled external cluster AUC&quot;)
+ggsave(file.path(assets, &quot;external-joint-cluster.pdf&quot;), p, width = 8.5, height = 6.8, device = cairo_pdf)</code></pre>
+<p><a href="assets/DataIntegration/external-joint-cluster.pdf"><img
+src="assets/DataIntegration/external-joint-cluster.png"
+alt="Training versus pooled external cluster AUC for 65 labeled GPs from the three-sweep joint projection" /></a></p>
+<div class="figcaption">
+<p><strong>Figure 8.</strong> The median external AUC is 0.684 across 65
+GPs. Crosses mark the 21 GPs with all-zero external loadings. The
+remaining points show how well each GP ranks cells in its
+training-selected cluster.</p>
 </div>
 <details>
 <summary>
