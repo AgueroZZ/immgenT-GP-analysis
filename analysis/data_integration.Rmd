@@ -45,30 +45,30 @@ fit <- flash_backfit(fit, maxiter = 200L, tol = length(Y) * sqrt(.Machine$double
                      extrapolate = TRUE, warmstart = TRUE)
 ```
 
-### Figure 1. Residual variance in held-out cells {#residual-ratio}
+### Figure 1. Reconstruction residual variance in held-out cells {#residual-ratio}
 
-We compared each gene’s fitted residual variance with its observed expression variance. We used two gene sets to see how much variation remained after projection for detected genes and for the most variable genes.
+We reconstructed expression using all 200 GPs ($\hat Y = \hat L\hat F^\top$). For each gene $j$, we calculated $\operatorname{Var}_i(Y_{ij}-\hat Y_{ij})/\operatorname{Var}_i(Y_{ij})$, taking both sample variances across held-out cells.
 
 ```{r residual-ratio-code, code=code_for(r_script, c("^", "doc:residual-ratio")), eval=FALSE}
 ```
 
-[![Held-out residual-to-expression variance ratios for detected genes and the 1,000 most variable genes](assets/DataIntegration/residual-ratio.png)](assets/DataIntegration/residual-ratio.pdf)
+[![Held-out reconstruction residual variance ratios for detected genes and the 1,000 most variable genes](assets/DataIntegration/residual-ratio.png)](assets/DataIntegration/residual-ratio.pdf)
 
 ::: {.figcaption}
-**Figure 1.** Each box summarizes per-gene ratios of fitted residual variance to observed expression variance across the 69,583 held-out cells. The median ratio is 0.983 for the 9,222 genes detected in at least 1% of cells and 0.909 for the 1,000 genes with the highest held-out variance. The dashed line marks a ratio of one.
+**Figure 1.** Each box shows the fraction of expression variance remaining after reconstruction across 69,583 held-out cells. The median is 0.982 for the 9,222 genes detected in at least 1% of cells and 0.904 for the 1,000 genes with the highest held-out variance. The dashed line marks a ratio of one.
 :::
 
 ### Figure 2. T-cell markers and transcription factors {#marker-variance}
 
-We repeated the variance comparison for a prespecified set of T-cell markers and transcription factors. We kept genes detected in at least 1% of held-out cells and computed each ratio using expression variance from the corresponding cohort.
+We applied the same reconstruction residual variance ratio to prespecified T-cell markers and transcription factors detected in at least 1% of held-out cells. We calculated the ratio separately within training and held-out cells, then paired the values by gene.
 
 ```{r marker-variance-code, code=code_for(r_script, "doc:marker-variance"), eval=FALSE}
 ```
 
-[![Paired training and held-out residual variance ratios for 29 T-cell markers and 23 transcription factors](assets/DataIntegration/marker-variance.png)](assets/DataIntegration/marker-variance.pdf)
+[![Paired training and held-out reconstruction residual variance ratios for 29 T-cell markers and 23 transcription factors](assets/DataIntegration/marker-variance.png)](assets/DataIntegration/marker-variance.pdf)
 
 ::: {.figcaption}
-**Figure 2.** Boxplots summarize residual-to-expression variance ratios for 29 T-cell markers (left) and 23 transcription factors (right). Each line connects the same gene in the training fit and held-out projection. A lower ratio means less residual variance relative to that gene’s observed variance.
+**Figure 2.** Boxplots summarize reconstruction residual variance divided by observed expression variance for 29 T-cell markers (left) and 23 transcription factors (right). Each line connects the same gene across cohorts. The median ratio increases from 0.667 in training to 0.717 in held-out cells for markers, and from 0.761 to 0.762 for transcription factors.
 :::
 
 ### Figure 3. Lineage-associated GP loadings in held-out cells {#lineage-loadings}

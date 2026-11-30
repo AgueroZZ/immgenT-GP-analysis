@@ -20,12 +20,12 @@ figure_theme <- theme_classic(base_size = 12) +
         plot.margin = margin(8, 12, 8, 8))
 
 # --- doc:residual-ratio ---
-genes <- read.csv(file.path(inputs, "variance.csv.gz"))
-genes$detected <- genes$detection_fraction >= 0.01
-genes$heldout_ratio <- with(genes, ifelse(test_variance > 0, projection_variance / test_variance, NA_real_))
-genes$training_ratio <- with(genes, training_fit_variance / training_data_variance)
-detected <- genes[genes$detected, ]
-top <- head(genes[order(-genes$test_variance, genes$gene), ], 1000)
+# centred_resid_var is the sample variance across cells of Y[, j] - (L %*% t(F))[, j].
+moments <- read.csv(file.path(inputs, "reconstruction.csv.gz"))
+heldout <- subset(moments, dataset == "Held-out IGT97-104")
+heldout$heldout_ratio <- with(heldout, ifelse(data_var > 0, centred_resid_var / data_var, NA_real_))
+detected <- subset(heldout, detect >= 0.01)
+top <- head(heldout[order(-heldout$data_var, heldout$gene), ], 1000)
 ratios <- rbind(data.frame(set = "Detected genes", ratio = detected$heldout_ratio),
                 data.frame(set = "Highly variable genes", ratio = top$heldout_ratio))
 ratios$set <- factor(ratios$set, levels = c("Detected genes", "Highly variable genes"))
@@ -41,7 +41,7 @@ p <- ggplot(ratios, aes(set, ratio)) +
                                       format(nrow(detected), big.mark = ",")),
                               "Highest held-out variance\n1,000 genes")) +
   scale_y_continuous(breaks = seq(0, 1.2, 0.2)) +
-  labs(x = NULL, y = "Held-out residual variance / expression variance") + figure_theme
+  labs(x = NULL, y = "Reconstruction residual variance / expression variance") + figure_theme
 ggsave(file.path(assets, "residual-ratio.pdf"), p, width = 6.6, height = 4.1, device = cairo_pdf)
 
 # --- doc:marker-variance ---
@@ -51,7 +51,12 @@ markers <- c("Cd3e", "Cd3d", "Cd3g", "Cd2", "Cd5", "Cd28", "Thy1", "Cd4", "Cd8a"
 tfs <- c("Tcf7", "Lef1", "Bcl11b", "Gata3", "Tbx21", "Eomes", "Rorc", "Foxp3", "Bcl6", "Zbtb16",
          "Zbtb7b", "Runx3", "Id2", "Id3", "Prdm1", "Tox", "Ikzf2", "Batf", "Irf4", "Maf",
          "Sox13", "Klf2", "Satb1", "Ets1")
-selected <- subset(genes, detected & gene %in% c(markers, tfs))
+training <- subset(moments, dataset == "Training (IGT1-96)")
+training$training_ratio <- with(training, ifelse(data_var > 0, centred_resid_var / data_var, NA_real_))
+selected <- subset(detected, gene %in% c(markers, tfs), select = c(gene, heldout_ratio))
+stopifnot(!anyDuplicated(training$gene), !anyDuplicated(selected$gene))
+selected$training_ratio <- training$training_ratio[match(selected$gene, training$gene)]
+stopifnot(all(is.finite(selected$training_ratio)), all(is.finite(selected$heldout_ratio)))
 selected$group <- ifelse(selected$gene %in% markers, "T-cell markers", "Transcription factors")
 paired <- rbind(transform(selected, fit = "Training", ratio = training_ratio),
                 transform(selected, fit = "Held-out", ratio = heldout_ratio))
@@ -67,7 +72,7 @@ p <- ggplot(paired, aes(fit, ratio)) +
                   box.padding = 0.09, segment.size = 0.2, colour = ink) +
   facet_wrap(~group) + scale_x_discrete(expand = expansion(add = c(0.4, 0.9))) +
   scale_fill_manual(values = cohort_colors) + scale_colour_manual(values = cohort_colors) +
-  labs(x = NULL, y = "Residual variance / expression variance") +
+  labs(x = NULL, y = "Reconstruction residual variance / expression variance") +
   figure_theme + theme(legend.position = "none")
 ggsave(file.path(assets, "marker-variance.pdf"), p, width = 8.4, height = 6.0, device = cairo_pdf)
 
