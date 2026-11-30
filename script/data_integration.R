@@ -1,4 +1,4 @@
-# Draw the held-out validation and external reconstruction figures from the fitted projection results.
+# Draw the held-out validation and external integration figures from the fitted projection results.
 # Prepare the inputs from the repository root with:
 #   python3 script/data_integration.py --refresh-data
 library(ggplot2)
@@ -233,3 +233,29 @@ p <- ggplot(z,aes(pmax(0.001,explained),dataset,fill=type))+
        subtitle="External cells share a 200-GP fit on 8,737 genes (3 EBMF sweeps). Each row is evaluated separately.")+
      theme_minimal(base_size=11)+theme(legend.position="none",panel.grid.major.y=element_blank(),panel.grid.minor=element_blank(),strip.text=element_text(face="bold"))
 ggsave(file.path(assets, "explained-variance.pdf"), p, width = 10, height = 7.3, bg = "white", device = cairo_pdf)
+
+# --- doc:external-auc-panel ---
+external <- read.csv(file.path(inputs, "external-auc.csv"))
+stopifnot(nrow(external) == 65L, !anyDuplicated(external$gp))
+external_auc_plot <- function(metric, axis_label) {
+  ggplot(external, aes(training_auc, .data[[metric]])) +
+    geom_abline(slope = 1, intercept = 0, colour = "#77868B", linetype = 2) +
+    geom_hline(yintercept = 0.5, colour = "#A7B1B5", linetype = 3) +
+    geom_point(colour = teal, size = 2) +
+    geom_text_repel(aes(label = gp), colour = ink, size = 3.3, seed = 1,
+                    max.overlaps = Inf, max.time = Inf, max.iter = 30000,
+                    box.padding = 0.3, point.padding = 0.22, min.segment.length = 0,
+                    segment.size = 0.25, segment.colour = "#889A9F") +
+    scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
+    scale_y_continuous(breaks = seq(0.4, 1, 0.1), limits = c(0.35, 1.025)) +
+    labs(x = "Training cluster AUC", y = axis_label) + figure_theme
+}
+
+# --- doc:external-pooled ---
+pooled <- external_auc_plot("external_auc", "Pooled external cluster AUC")
+ggsave(file.path(assets, "external-auc.pdf"), pooled, width = 8.5, height = 6.8, device = cairo_pdf)
+
+# --- doc:external-within ---
+within_study <- external_auc_plot("within_study_auc", "Within-study external cluster AUC")
+ggsave(file.path(assets, "external-auc-within-study.pdf"), within_study,
+       width = 8.5, height = 6.8, device = cairo_pdf)

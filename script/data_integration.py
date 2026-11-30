@@ -1,7 +1,7 @@
 """Regenerate the data integration page figures from internal projection results.
 
-From the repository root, run python3 script/data_integration.py for Figures 4 and 7
-and Rscript script/data_integration.R for Figures 1–3, 5 and 6. Pass
+From the repository root, run python3 script/data_integration.py for Figure 4
+and Rscript script/data_integration.R for Figures 1–3 and 5–8. Pass
 --refresh-data to Python to update the plot inputs from completed experiments.
 """
 import argparse
@@ -151,22 +151,6 @@ def figure_lineage_auc():
     finish(fig, "heldout-auc")
 
 
-# --- doc:external ---
-def figure_external_auc():
-    e = pd.read_csv(INPUTS / "external-auc.csv")
-    assert len(e) == 65 and e.gp.is_unique
-    fig, axes = plt.subplots(1, 2, figsize=(10.3, 4.0))
-    fig.subplots_adjust(left=0.09, right=0.98, top=0.85, bottom=0.175, wspace=0.30)
-    for ax, col, letter, title in zip(
-        axes,
-        ["external_auc", "within_study_auc"],
-        "AB",
-        ["Pooled cells", "Within-study cell pairs"],
-    ):
-        auc_panel(ax, e.training_auc, e[col], e.all_zero, letter, title, "External AUC")
-    finish(fig, "external-auc")
-
-
 # --- doc:main ---
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -190,4 +174,3 @@ if __name__ == "__main__":
         }
     )
     figure_lineage_auc()
-    figure_external_auc()
