@@ -528,15 +528,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree9e01dbc99197daaffbc779fab1791738d69adcd8targetblank9e01dbca">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree1a33088e933457d41f6339e0673f9f23bf78db99targetblank1a33088a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/9e01dbc99197daaffbc779fab1791738d69adcd8" target="_blank">9e01dbc</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/1a33088e933457d41f6339e0673f9f23bf78db99" target="_blank">1a33088</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree9e01dbc99197daaffbc779fab1791738d69adcd8targetblank9e01dbca"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree1a33088e933457d41f6339e0673f9f23bf78db99targetblank1a33088a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -546,7 +546,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/9e01dbc99197daaffbc779fab1791738d69adcd8" target="_blank">9e01dbc</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/1a33088e933457d41f6339e0673f9f23bf78db99" target="_blank">1a33088</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -612,6 +612,41 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/fdc096caa8d955b3169375ab7c59acd89c12118a/analysis/data_integration.Rmd" target="_blank">fdc096c</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Measure gene-wise reconstruction residual variance in integration
+figures 1 and 2
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/e571bc118c3e6ea0939a750e1cd128149454d055/docs/data_integration.html" target="_blank">e571bc1</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Publish independently numbered data integration figures
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -720,11 +755,13 @@ fit &lt;- flash_factors_fix(fit, kset = seq_len(ncol(F)), which_dim = &quot;fact
 fit &lt;- flash_backfit(fit, maxiter = 200L, tol = length(Y) * sqrt(.Machine$double.eps),
                      extrapolate = TRUE, warmstart = TRUE)</code></pre>
 <div id="residual-ratio" class="section level3">
-<h3>Figure 1. Residual variance in held-out cells</h3>
-<p>We compared each gene’s fitted residual variance with its observed
-expression variance. We used two gene sets to see how much variation
-remained after projection for detected genes and for the most variable
-genes.</p>
+<h3>Figure 1. Reconstruction residual variance in held-out cells</h3>
+<p>We reconstructed expression using all 200 GPs (<span
+class="math inline">\(\hat Y = \hat L\hat F^\top\)</span>). For each
+gene <span class="math inline">\(j\)</span>, we calculated <span
+class="math inline">\(\operatorname{Var}_i(Y_{ij}-\hat
+Y_{ij})/\operatorname{Var}_i(Y_{ij})\)</span>, taking both sample
+variances across held-out cells.</p>
 <pre class="r"><code># Draw the five held-out validation figures from the fitted projection results.
 # Prepare the inputs from the repository root with:
 #   python3 script/data_integration.py --refresh-data
@@ -746,12 +783,12 @@ figure_theme &lt;- theme_classic(base_size = 12) +
         strip.text = element_text(face = &quot;bold&quot;, colour = ink),
         plot.margin = margin(8, 12, 8, 8))
 
-genes &lt;- read.csv(file.path(inputs, &quot;variance.csv.gz&quot;))
-genes$detected &lt;- genes$detection_fraction &gt;= 0.01
-genes$heldout_ratio &lt;- with(genes, ifelse(test_variance &gt; 0, projection_variance / test_variance, NA_real_))
-genes$training_ratio &lt;- with(genes, training_fit_variance / training_data_variance)
-detected &lt;- genes[genes$detected, ]
-top &lt;- head(genes[order(-genes$test_variance, genes$gene), ], 1000)
+# centred_resid_var is the sample variance across cells of Y[, j] - (L %*% t(F))[, j].
+moments &lt;- read.csv(file.path(inputs, &quot;reconstruction.csv.gz&quot;))
+heldout &lt;- subset(moments, dataset == &quot;Held-out IGT97-104&quot;)
+heldout$heldout_ratio &lt;- with(heldout, ifelse(data_var &gt; 0, centred_resid_var / data_var, NA_real_))
+detected &lt;- subset(heldout, detect &gt;= 0.01)
+top &lt;- head(heldout[order(-heldout$data_var, heldout$gene), ], 1000)
 ratios &lt;- rbind(data.frame(set = &quot;Detected genes&quot;, ratio = detected$heldout_ratio),
                 data.frame(set = &quot;Highly variable genes&quot;, ratio = top$heldout_ratio))
 ratios$set &lt;- factor(ratios$set, levels = c(&quot;Detected genes&quot;, &quot;Highly variable genes&quot;))
@@ -767,32 +804,37 @@ p &lt;- ggplot(ratios, aes(set, ratio)) +
                                       format(nrow(detected), big.mark = &quot;,&quot;)),
                               &quot;Highest held-out variance\n1,000 genes&quot;)) +
   scale_y_continuous(breaks = seq(0, 1.2, 0.2)) +
-  labs(x = NULL, y = &quot;Held-out residual variance / expression variance&quot;) + figure_theme
+  labs(x = NULL, y = expression(Var(Y - hat(Y)) / Var(Y))) + figure_theme
 ggsave(file.path(assets, &quot;residual-ratio.pdf&quot;), p, width = 6.6, height = 4.1, device = cairo_pdf)</code></pre>
 <p><a href="assets/DataIntegration/residual-ratio.pdf"><img
 src="assets/DataIntegration/residual-ratio.png"
-alt="Held-out residual-to-expression variance ratios for detected genes and the 1,000 most variable genes" /></a></p>
+alt="Held-out reconstruction residual variance ratios for detected genes and the 1,000 most variable genes" /></a></p>
 <div class="figcaption">
-<p><strong>Figure 1.</strong> Each box summarizes per-gene ratios of
-fitted residual variance to observed expression variance across the
-69,583 held-out cells. The median ratio is 0.983 for the 9,222 genes
-detected in at least 1% of cells and 0.909 for the 1,000 genes with the
-highest held-out variance. The dashed line marks a ratio of one.</p>
+<p><strong>Figure 1.</strong> Each box shows the fraction of expression
+variance remaining after reconstruction across 69,583 held-out cells.
+The median is 0.982 for the 9,222 genes detected in at least 1% of cells
+and 0.904 for the 1,000 genes with the highest held-out variance. The
+dashed line marks a ratio of one.</p>
 </div>
 </div>
 <div id="marker-variance" class="section level3">
 <h3>Figure 2. T-cell markers and transcription factors</h3>
-<p>We repeated the variance comparison for a prespecified set of T-cell
-markers and transcription factors. We kept genes detected in at least 1%
-of held-out cells and computed each ratio using expression variance from
-the corresponding cohort.</p>
+<p>We applied the same reconstruction residual variance ratio to
+prespecified T-cell markers and transcription factors detected in at
+least 1% of held-out cells. We calculated the ratio separately within
+training and held-out cells, then paired the values by gene.</p>
 <pre class="r"><code>markers &lt;- c(&quot;Cd3e&quot;, &quot;Cd3d&quot;, &quot;Cd3g&quot;, &quot;Cd2&quot;, &quot;Cd5&quot;, &quot;Cd28&quot;, &quot;Thy1&quot;, &quot;Cd4&quot;, &quot;Cd8a&quot;, &quot;Cd8b1&quot;,
              &quot;Il2ra&quot;, &quot;Ctla4&quot;, &quot;Izumo1r&quot;, &quot;Sell&quot;, &quot;Ccr7&quot;, &quot;Il7r&quot;, &quot;Cd44&quot;, &quot;Cd69&quot;, &quot;Klrg1&quot;,
              &quot;Pdcd1&quot;, &quot;Icos&quot;, &quot;Cxcr5&quot;, &quot;Klrb1c&quot;, &quot;Gzma&quot;, &quot;Gzmb&quot;, &quot;Gzmk&quot;, &quot;Ifng&quot;, &quot;Il17a&quot;, &quot;Il4&quot;, &quot;Nkg7&quot;)
 tfs &lt;- c(&quot;Tcf7&quot;, &quot;Lef1&quot;, &quot;Bcl11b&quot;, &quot;Gata3&quot;, &quot;Tbx21&quot;, &quot;Eomes&quot;, &quot;Rorc&quot;, &quot;Foxp3&quot;, &quot;Bcl6&quot;, &quot;Zbtb16&quot;,
          &quot;Zbtb7b&quot;, &quot;Runx3&quot;, &quot;Id2&quot;, &quot;Id3&quot;, &quot;Prdm1&quot;, &quot;Tox&quot;, &quot;Ikzf2&quot;, &quot;Batf&quot;, &quot;Irf4&quot;, &quot;Maf&quot;,
          &quot;Sox13&quot;, &quot;Klf2&quot;, &quot;Satb1&quot;, &quot;Ets1&quot;)
-selected &lt;- subset(genes, detected &amp; gene %in% c(markers, tfs))
+training &lt;- subset(moments, dataset == &quot;Training (IGT1-96)&quot;)
+training$training_ratio &lt;- with(training, ifelse(data_var &gt; 0, centred_resid_var / data_var, NA_real_))
+selected &lt;- subset(detected, gene %in% c(markers, tfs), select = c(gene, heldout_ratio))
+stopifnot(!anyDuplicated(training$gene), !anyDuplicated(selected$gene))
+selected$training_ratio &lt;- training$training_ratio[match(selected$gene, training$gene)]
+stopifnot(all(is.finite(selected$training_ratio)), all(is.finite(selected$heldout_ratio)))
 selected$group &lt;- ifelse(selected$gene %in% markers, &quot;T-cell markers&quot;, &quot;Transcription factors&quot;)
 paired &lt;- rbind(transform(selected, fit = &quot;Training&quot;, ratio = training_ratio),
                 transform(selected, fit = &quot;Held-out&quot;, ratio = heldout_ratio))
@@ -808,18 +850,19 @@ p &lt;- ggplot(paired, aes(fit, ratio)) +
                   box.padding = 0.09, segment.size = 0.2, colour = ink) +
   facet_wrap(~group) + scale_x_discrete(expand = expansion(add = c(0.4, 0.9))) +
   scale_fill_manual(values = cohort_colors) + scale_colour_manual(values = cohort_colors) +
-  labs(x = NULL, y = &quot;Residual variance / expression variance&quot;) +
+  labs(x = NULL, y = expression(Var(Y - hat(Y)) / Var(Y))) +
   figure_theme + theme(legend.position = &quot;none&quot;)
 ggsave(file.path(assets, &quot;marker-variance.pdf&quot;), p, width = 8.4, height = 6.0, device = cairo_pdf)</code></pre>
 <p><a href="assets/DataIntegration/marker-variance.pdf"><img
 src="assets/DataIntegration/marker-variance.png"
-alt="Paired training and held-out residual variance ratios for 29 T-cell markers and 23 transcription factors" /></a></p>
+alt="Paired training and held-out reconstruction residual variance ratios for 29 T-cell markers and 23 transcription factors" /></a></p>
 <div class="figcaption">
-<p><strong>Figure 2.</strong> Boxplots summarize residual-to-expression
-variance ratios for 29 T-cell markers (left) and 23 transcription
-factors (right). Each line connects the same gene in the training fit
-and held-out projection. A lower ratio means less residual variance
-relative to that gene’s observed variance.</p>
+<p><strong>Figure 2.</strong> Boxplots summarize reconstruction residual
+variance divided by observed expression variance for 29 T-cell markers
+(left) and 23 transcription factors (right). Each line connects the same
+gene across cohorts. The median ratio increases from 0.667 in training
+to 0.717 in held-out cells for markers, and from 0.761 to 0.762 for
+transcription factors.</p>
 </div>
 </div>
 <div id="lineage-loadings" class="section level3">
