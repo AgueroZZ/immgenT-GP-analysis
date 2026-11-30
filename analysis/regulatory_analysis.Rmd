@@ -7,9 +7,24 @@ output:
       in_header: _noindex.html
 ---
 
+```{r doc-code, include=FALSE}
+source("../code/R/doc_code.R")
+plot_script <- "../script/regulatory_analysis.R"
+```
+
 Across 200 ImmGen-T gene programs (GPs), we asked which signatures are
 enriched for genes bound by a transcription factor (TF), and which of those
 associations also have support from curated TF activation targets.
+
+Select **Show** above each panel to expand its plotting code. To redraw all
+three panels from the internal ChIP-seq and TRRUST enrichment tables, run
+`Rscript script/regulatory_analysis.R` from the repository root.
+[Full plotting script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/regulatory_analysis.R)
+
+**Plotting setup**
+
+```{r regulatory-setup, code=code_for(plot_script, "doc:setup"), eval=FALSE}
+```
 
 ## 1. ChIP-seq analysis {#chip-seq-analysis}
 
@@ -55,6 +70,9 @@ adjusted_fold <- sum(in_signature & bound) / expected
 
 ### (a) Positive GP signatures {#positive}
 
+```{r regulatory-a-code, code=code_for(plot_script, c("doc:chip-data", "doc:chip-layout", "doc:heatmap-style", "doc:chip-plot", "doc:heatmap-export", "doc:positive")), eval=FALSE}
+```
+
 [![TF binding enrichment in positive GP signatures](assets/ChipSeq/positive.png)](assets/ChipSeq/positive.pdf)
 
 ::: {.figcaption}
@@ -70,6 +88,9 @@ had 55 overlapping genes versus 30.33 expected, giving a 1.81-fold enrichment.
 :::
 
 ### (b) Negative GP signatures {#negative}
+
+```{r regulatory-b-code, code=code_for(plot_script, c("doc:chip-data", "doc:chip-layout", "doc:heatmap-style", "doc:chip-plot", "doc:heatmap-export", "doc:negative")), eval=FALSE}
+```
 
 [![TF binding enrichment in negative GP signatures](assets/ChipSeq/negative.png)](assets/ChipSeq/negative.pdf)
 
@@ -104,6 +125,9 @@ probability for pairs with an approximate *p* < 0.05. Among the 615
 ChIP-positive pairs, we drew an edge when the **unadjusted TRRUST *p* < 0.05**.
 
 ### (c) ChIP-seq binding and TRRUST activation targets {#activation-network}
+
+```{r regulatory-c-code, code=code_for(plot_script, c("doc:chip-data", "doc:network-data", "doc:network-layout", "doc:network-plot")), eval=FALSE}
+```
 
 [![Bipartite network of 21 TFs and 43 positive GP signatures, grouped by the number of supported TFs per GP](assets/TRRUST/activation-network.png)](assets/TRRUST/activation-network.pdf)
 
