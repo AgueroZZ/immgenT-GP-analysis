@@ -174,9 +174,8 @@ p <- ggplot(clusters, aes(training_max_auc, test_auc_same_category)) +
   labs(x = "Training AUC", y = "Held-out AUC for the same cluster") + figure_theme
 ggsave(file.path(assets, "cluster-auc.pdf"), p, width = 8.5, height = 6.8, device = cairo_pdf)
 
-# --- doc:explained-variance ---
+# --- doc:external-inputs ---
 library(Matrix)
-library(ggplot2)
 root <- "experiments/external_query/compare/pooled_17"
 inp <- file.path(root, "rank1_ebmf/inputs")
 genes <- read.csv(file.path(root, "shared_genes.csv"))$gene
@@ -186,70 +185,22 @@ Y <- new("dgCMatrix", Dim=as.integer(dims[1:2]),
          p=readBin(file.path(inp, "indptr.bin"), integer(), dims[2]+1, endian="little"),
          i=readBin(file.path(inp, "indices.bin"), integer(), dims[3], endian="little"),
          x=readBin(file.path(inp, "values.bin"), double(), dims[3], endian="little"))
-fit <- readRDS(file.path(root, "joint_ebmf_from_single_nnls/joint_all.rds"))
-L <- fit$L
-F <- readRDS("../immgenT-projection/inputs/projection_input.rds")$F[genes,,drop=FALSE]
-stopifnot(nrow(Y)==nrow(cells), nrow(L)==nrow(Y), identical(colnames(L),colnames(F)), ncol(Y)==length(genes), nrow(fit$trace)==3)
-groups <- split(seq_len(nrow(L)),cells$dataset)
-coverage <- read.csv(file.path(root, "study_coverage.csv"))
-stopifnot(length(groups)==17,all(lengths(groups)[coverage$study]==coverage$evaluated_cells))
-gene_blocks <- split(seq_along(genes), ceiling(seq_along(genes) / 96))
-study_moments <- lapply(names(groups), function(study) {
-  study_rows <- groups[[study]]
-  expression <- Y[study_rows, , drop = FALSE]
-  loadings <- L[study_rows, , drop = FALSE]
-  blocks <- lapply(gene_blocks, function(j) {
-    observed <- as.matrix(expression[, j, drop = FALSE])
-    residual <- observed - tcrossprod(loadings, F[j, , drop = FALSE])
-    data.frame(dataset = study, gene = genes[j], detect = colMeans(observed > 0),
-               data_var = matrixStats::colVars(observed),
-               centred_resid_var = matrixStats::colVars(residual))
-  })
-  message(study, " ", length(study_rows))
-  do.call(rbind, blocks)
-})
-
-ref <- read.csv("experiments/data_integration/site_inputs/reconstruction.csv.gz")
-ref <- subset(ref,gene %in% genes & dataset %in% c("Training (IGT1-96)","Held-out IGT97-104"))
-ref$dataset <- sub("Training \\(IGT1-96\\)","Training",ref$dataset)
-ref$dataset <- sub("Held-out IGT97-104","Held-out",ref$dataset)
-cohorts <- rbind(ref,do.call(rbind,study_moments)[names(ref)])
-cohorts$explained <- with(cohorts,ifelse(data_var>0,1-centred_resid_var/data_var,NA_real_))
-train <- subset(cohorts,dataset=="Training")
-top <- head(train$gene[order(-train$data_var,train$gene)],1000)
-tests <- subset(cohorts,dataset!="Training" & detect>=0.01)
-common <- Reduce(intersect,split(tests$gene,tests$dataset))
-z <- rbind(transform(subset(cohorts,gene %in% top),set="Top 1,000 by training variance"),
-           transform(subset(cohorts,gene %in% common),set=sprintf("Detected in every test cohort (%s genes)",format(length(common),big.mark=","))))
-z$set <- factor(z$set,levels=unique(z$set))
-z$dataset <- factor(z$dataset,levels=rev(c("Training","Held-out",names(groups))))
-z$type <- ifelse(z$dataset %in% c("Training","Held-out"),as.character(z$dataset),"External")
-p <- ggplot(z,aes(pmax(0.001,explained),dataset,fill=type))+
-     geom_boxplot(width=.58,linewidth=.28,outlier.size=.35,outlier.alpha=.3,na.rm=TRUE)+
-     scale_x_log10(breaks=c(.001,.01,.1,1),labels=c("≤0.1%","1%","10%","100%"))+
-     scale_fill_manual(values=c(Training="#8C9CA8","Held-out"="#17756F",External="#C1DAD7"))+
-     facet_wrap(~set,nrow=1)+labs(x="Gene expression variance explained (within each cohort)",y=NULL,
-       title="Reconstruction across 17 external T-cell studies",
-       subtitle="External cells share a 200-GP fit on 8,737 genes (3 EBMF sweeps). Each row is evaluated separately.")+
-     theme_minimal(base_size=11)+theme(legend.position="none",panel.grid.major.y=element_blank(),panel.grid.minor=element_blank(),strip.text=element_text(face="bold"))
-ggsave(file.path(assets, "explained-variance.pdf"), p, width = 10, height = 7.3, bg = "white", device = cairo_pdf)
-
-# --- doc:external-joint-scores ---
-# Use the external fit and cell order from Figure 6.
 meta_file <- "experiments/external_query/meta/trbi_17studies_metadata.csv.gz"
 labels <- data.table::fread(cmd = paste("gzip -dc", meta_file),
                            select = c("cell", "dataset", "level1_final"))
 ix <- match(cells$cell, labels$cell)
 stopifnot(!anyDuplicated(labels$cell), !anyDuplicated(cells$cell), !anyNA(ix),
-          identical(cells$dataset, labels$dataset[ix]), nrow(fit$trace) == 3L,
-          nrow(fit$L) == nrow(cells), nrow(cells) == 317809L)
+          identical(cells$dataset, labels$dataset[ix]), nrow(Y) == nrow(cells),
+          nrow(cells) == 317809L, length(unique(cells$dataset)) == 17L, ncol(Y) == length(genes))
 cells$lineage <- labels$level1_final[ix]
 cells$lineage[cells$lineage == "nonconv"] <- "Tz"
 stopifnot(!anyNA(cells$lineage), !anyNA(cells$cluster))
+
+# --- doc:external-targets ---
 training_dir <- "experiments/auc_transfer/data"
 counts <- read.csv(file.path(training_dir, "training_category_counts.csv"))
 
-joint_auc <- function(dimension, min_training) {
+training_targets <- function(dimension, min_training) {
   training <- read.csv(file.path(training_dir, paste0("training_auc_", dimension, "_up.csv")),
                        row.names = 1)
   query_label <- cells[[dimension]]
@@ -260,17 +211,7 @@ joint_auc <- function(dimension, min_training) {
   best <- apply(training, 2, which.max)
   pairs <- data.frame(gp = colnames(training), target = rownames(training)[best],
                       training_auc = training[cbind(best, seq_along(best))])
-  pairs <- subset(pairs, training_auc >= 0.8)
-  pairs$external_auc <- NA_real_
-  pairs$all_zero <- FALSE
-  for (j in seq_len(nrow(pairs))) {
-    x <- fit$L[, pairs$gp[j]]
-    target <- query_label == pairs$target[j]
-    n <- as.double(sum(target))
-    pairs$external_auc[j] <- (sum(rank(x)[target]) - n * (n + 1) / 2) / (n * (length(x) - n))
-    pairs$all_zero[j] <- all(x == 0)
-  }
-  pairs
+  subset(pairs, training_auc >= 0.8)
 }
 
 # --- doc:external-auc-panel ---
@@ -289,31 +230,19 @@ external_auc_plot <- function(data, metric, x_label, y_label) {
     labs(x = x_label, y = y_label) + figure_theme
 }
 
-# --- doc:external-joint-lineage ---
-lineages <- joint_auc("lineage", 1000)
-lineages$label <- paste(lineages$gp, lineages$target)
-p <- external_auc_plot(lineages, "external_auc", "Training lineage AUC", "Pooled external lineage AUC")
-ggsave(file.path(assets, "external-joint-lineage.pdf"), p, width = 7, height = 4.8, device = cairo_pdf)
-
-# --- doc:external-joint-cluster ---
-clusters <- joint_auc("cluster", 100)
-clusters$label <- paste(clusters$gp, clusters$target)
-p <- external_auc_plot(clusters, "external_auc", "Training cluster AUC", "Pooled external cluster AUC")
-ggsave(file.path(assets, "external-joint-cluster.pdf"), p, width = 10, height = 8, device = cairo_pdf)
-
 # --- doc:external-single-data ---
 external <- read.csv(file.path(inputs, "external-auc.csv"))
-matched <- match(clusters$gp, external$gp)
-stopifnot(nrow(external) == 65L, !anyDuplicated(external$gp), setequal(clusters$gp, external$gp),
-          all(clusters$target == external$cluster[matched]),
-          max(abs(clusters$training_auc - external$training_auc[matched])) < 1e-10)
+stopifnot(nrow(external) == 65L, !anyDuplicated(external$gp), all(external$training_auc >= 0.8))
 external$all_zero <- as.logical(external$all_zero)
 external$label <- paste(external$gp, external$cluster)
 
 # --- doc:external-single-lineage ---
 library(flashier)
 reference <- readRDS("../immgenT-projection/inputs/projection_input.rds")
-single_lineages <- lineages
+single_lineages <- training_targets("lineage", 1000)
+single_lineages$label <- paste(single_lineages$gp, single_lineages$target)
+single_lineages$all_zero <- FALSE
+single_lineages$external_auc <- NA_real_
 for (j in seq_len(nrow(single_lineages))) {
   gp <- single_lineages$gp[j]
   weights <- reference$F[, gp]

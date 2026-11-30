@@ -1,7 +1,7 @@
 """Regenerate the data integration page figures from internal projection results.
 
 From the repository root, run python3 script/data_integration.py for Figure 4
-and Rscript script/data_integration.R for Figures 1–3 and 5–10. Pass
+and Rscript script/data_integration.R for Figures 1–3 and 5–7. Pass
 --refresh-data to Python to update the plot inputs from completed experiments.
 """
 import argparse

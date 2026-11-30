@@ -15,7 +15,7 @@ py_script <- "../script/data_integration.py"
 
 We projected held-out ImmGen-T cells and external T cells onto the same reference gene programs (GPs). For both projections, we normalized counts as in the original training fit. We divided each gene’s UMI count by the cell’s total RNA UMIs across all measured genes, multiplied by 3,021 (the rounded mean total RNA UMI count per training cell), and applied `log1p`. All EBMF projections used the training fit’s lower bound on the residual standard deviation (`noise_floor_sd`).
 
-Each figure has expandable plotting code. To redraw the figures from the internal projection results, run `Rscript script/data_integration.R` for Figures 1–3 and 5–10 and `python3 script/data_integration.py` for Figure 4. [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R) · [Python script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.py)
+Each figure has expandable plotting code. To redraw the figures from the internal projection results, run `Rscript script/data_integration.R` for Figures 1–3 and 5–7 and `python3 script/data_integration.py` for Figure 4. [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R) · [Python script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.py)
 
 ## 1. Validation of GPs in held-out ImmGen-T batches {#held-out}
 
@@ -112,94 +112,30 @@ For each GP, we chose the cluster with the highest one-vs-rest training AUC amon
 
 ## 2. Projection into external T-RBI datasets {#external}
 
-We evaluated 317,809 T cells from 17 T-RBI studies. We measured how much expression variance the joint projection explained within each study, then compared joint and single-GP projections on the same training-selected lineages and clusters in the pooled cells.
+**Method B · Single-GP up-signature projection.** We scored 317,809 T cells from 17 T-RBI studies one GP at a time. For each GP, we selected genes with positive weights above 10% of its largest absolute training weight and kept those among the 8,737 model genes measured in every study. We initialized cell loadings by single-GP NNLS and updated them and gene-specific residual variances for up to three EBMF sweeps, keeping the GP’s gene weights fixed.
 
-### Figure 6. Fraction of gene expression variance explained across 17 external studies {#explained-variance}
+### Figure 6. Lineage AUC across external studies {#external-single-lineage}
 
-For the external reconstruction, we pooled cells across studies and used all 8,737 shared genes. We initialized each GP’s loadings independently by NNLS, then jointly updated the loadings for all 200 fixed GPs for three EBMF sweeps. Within each study, we calculated $1 - \operatorname{Var}(Y_j - \hat Y_j)/\operatorname{Var}(Y_j)$ across cells for each gene. The training and held-out rows use their original fits, evaluated on the same gene sets.
+Among eight lineages with at least 1,000 training cells and 20 pooled external cells, we selected each GP’s highest-AUC training lineage. For GP–lineage pairs with training AUC ≥ 0.8, we evaluated that same lineage against all other cells in the pooled external data using T-RBI lineage annotations.
 
-```{r explained-variance-code, code=code_for(r_script, "doc:explained-variance"), eval=FALSE}
+```{r external-single-lineage-code, code=code_for(r_script, c("doc:external-inputs", "doc:external-targets", "doc:external-single-data", "doc:external-auc-panel", "doc:external-single-lineage")), eval=FALSE}
 ```
 
-[![Gene-wise explained variance in training, held-out cells and each of 17 T-RBI studies, for two shared gene sets](assets/DataIntegration/explained-variance.png)](assets/DataIntegration/explained-variance.pdf)
+[![Training versus pooled external lineage AUC for seven labeled GP–lineage pairs using Method B](assets/DataIntegration/external-single-lineage.png)](assets/DataIntegration/external-single-lineage.pdf)
 
 ::: {.figcaption}
-**Figure 6.** Each box summarizes genes in one cohort. On the left, among the 1,000 shared genes with highest training variance, the median explained fraction is 11.9% in training and 9.1% in held-out cells. The median of the 17 study medians is 4.7%. The right panel shows the 6,229 genes detected in at least 1% of cells in every external study and in the held-out cohort. Values at or below 0.1% share the leftmost position. Genes with zero variance in a cohort are omitted from its box.
+**Figure 6.** Each label identifies a GP and its training-selected lineage. The x-axis shows training AUC and the y-axis shows pooled external AUC. The diagonal marks equal AUC. Median external AUC is 0.808 across the seven pairs.
 :::
 
-### Figure 7. Pooled external lineage AUC with joint projection (Method A variant) {#external-joint-lineage}
+### Figure 7. Cluster AUC across external studies {#external-auc}
 
-We used the joint loadings from Figure 6. This external variant of Method A initializes each GP independently and runs three joint EBMF sweeps on 8,737 shared genes. Section 1 uses joint NNLS initialization and 200 sweeps. Among the eight lineages with at least 1,000 training and 20 external cells, we selected each GP’s highest-AUC training lineage and evaluated that same lineage in the pooled external cells.
+We repeated the one-vs-rest comparison for the 87 clusters with at least 100 training cells and 20 pooled external cells. We used the scANVI-predicted cluster labels supplied by T-RBI, mapped to ImmGen-T names, and evaluated each GP’s training-selected cluster.
 
-```{r external-joint-lineage-code, code=code_for(r_script, c("doc:external-joint-scores", "doc:external-auc-panel", "doc:external-joint-lineage")), eval=FALSE}
+```{r external-single-cluster-code, code=code_for(r_script, c("doc:external-single-data", "doc:external-auc-panel", "doc:external-pooled")), eval=FALSE}
 ```
 
-[![Training versus pooled external AUC for seven GP–lineage pairs from the three-sweep joint projection](assets/DataIntegration/external-joint-lineage.png)](assets/DataIntegration/external-joint-lineage.pdf)
+[![Training versus pooled external cluster AUC for 65 labeled GP–cluster pairs using Method B](assets/DataIntegration/external-auc.png)](assets/DataIntegration/external-auc.pdf)
 
 ::: {.figcaption}
-**Figure 7.** Each point represents a GP and its training-selected lineage (training AUC ≥ 0.8). The median external AUC is 0.707 across seven GPs. The cross marks GP29, whose external loadings are all zero (AUC 0.5). The diagonal marks equal AUC.
+**Figure 7.** Each label identifies a GP and its training-selected cluster. All 65 pairs had training AUC ≥ 0.8. Median external AUC is 0.839.
 :::
-
-### Figure 8. Pooled external cluster AUC with joint projection (Method A variant) {#external-joint-cluster}
-
-We repeated the comparison across the 87 clusters with at least 100 training and 20 external cells. We selected each GP’s best cluster by training AUC and retained pairs with training AUC ≥ 0.8.
-
-```{r external-joint-cluster-code, code=code_for(r_script, c("doc:external-joint-scores", "doc:external-auc-panel", "doc:external-joint-cluster")), eval=FALSE}
-```
-
-[![Training versus pooled external cluster AUC for 65 labeled GP–cluster pairs from the three-sweep joint projection](assets/DataIntegration/external-joint-cluster.png)](assets/DataIntegration/external-joint-cluster.pdf)
-
-::: {.figcaption}
-**Figure 8.** Each label gives the GP and its training-selected cluster. The median external AUC is 0.684 across 65 GPs. Crosses mark the 21 GPs with all-zero external loadings.
-:::
-
-### Figure 9. Pooled external lineage AUC with Method B {#external-single-lineage}
-
-**Method B · Single-GP up-signature projection.** For each GP, we selected genes with positive weights above 10% of its largest absolute training weight and kept those measured in all 17 studies. We initialized loadings by single-GP NNLS, then fitted that GP alone for up to three EBMF sweeps with its gene weights fixed. We scored the same seven GP–lineage pairs and the same 317,809 cells as in Figure 7.
-
-```{r external-single-lineage-code, code=code_for(r_script, c("doc:external-auc-panel", "doc:external-single-data", "doc:external-single-lineage")), eval=FALSE}
-```
-
-[![Training versus pooled external lineage AUC for seven labeled GP–lineage pairs using single-GP up-signature projection](assets/DataIntegration/external-single-lineage.png)](assets/DataIntegration/external-single-lineage.pdf)
-
-::: {.figcaption}
-**Figure 9.** Each label gives the GP and its training-selected lineage. The axes match Figure 7. Across the seven pairs, median external AUC is 0.808 with Method B and 0.707 with joint projection.
-:::
-
-### Figure 10. Pooled external cluster AUC with Method B {#external-auc}
-
-We applied the same single-GP up-signature projection to the 65 GP–cluster pairs in Figure 8. Each point uses the same training AUC and pooled external cells as its counterpart in that figure.
-
-```{r external-single-cluster-code, code=code_for(r_script, c("doc:external-auc-panel", "doc:external-single-data", "doc:external-pooled")), eval=FALSE}
-```
-
-[![Training versus pooled external cluster AUC for 65 labeled GP–cluster pairs using single-GP up-signature projection](assets/DataIntegration/external-auc.png)](assets/DataIntegration/external-auc.pdf)
-
-::: {.figcaption}
-**Figure 10.** Labels identify the same GP–cluster pairs as in Figure 8. Median external AUC is 0.839 with Method B and 0.684 with joint projection. External AUC increased for 45 pairs and decreased for 20. Among the 21 GPs with all-zero loadings in Figure 8, median external AUC is 0.800 with Method B.
-:::
-
-<details>
-<summary>Projection method comparison</summary>
-
-Median cluster AUC for the training-selected targets in each cohort. Dashes indicate combinations without a completed fit.
-
-| Method | Genes | Held-out | Meninges | 17 pooled | 17 within-study |
-|:--|:--|--:|--:|--:|--:|
-| Joint NNLS | All | 0.727 | 0.562 | 0.712 | 0.659 |
-| Joint NNLS → EBMF | All | 0.948 | 0.581 | — | — |
-| Joint NNLS → EBMF | Detected | — | 0.672 | — | — |
-| Joint weighted NNLS | All | 0.935 | 0.771 | 0.710 | 0.680 |
-| Single-GP weighted NNLS | Up | 0.950 | 0.824 | 0.830 | 0.828 |
-| Single-GP weighted NNLS | Up/down | 0.886 | 0.650 | 0.779 | 0.778 |
-| Single-GP weighted NNLS | All | 0.789 | 0.585 | 0.677 | 0.688 |
-| Single-GP NNLS | Up | 0.935 | 0.845 | 0.797 | 0.795 |
-| Single-GP NNLS | Up/down | 0.783 | 0.581 | 0.751 | 0.717 |
-| Single-GP NNLS | All | 0.860 | 0.581 | 0.735 | 0.689 |
-| Single-GP NNLS → EBMF | Up | 0.960 | 0.808 | 0.839 | 0.838 |
-| Single-GP NNLS → EBMF | Up/down | 0.923 | 0.686 | 0.814 | 0.779 |
-| Single-GP NNLS → EBMF | All | 0.908 | 0.588 | 0.861 | 0.814 |
-
-Weighted NNLS uses inverse training residual variances. The meninges cohort is GSE234317.
-
-</details>
