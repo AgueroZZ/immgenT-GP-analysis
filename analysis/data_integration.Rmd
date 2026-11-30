@@ -71,7 +71,20 @@ We applied the same reconstruction residual variance ratio to prespecified T-cel
 **Figure 2.** Boxplots summarize reconstruction residual variance divided by observed expression variance for 29 T-cell markers (left) and 23 transcription factors (right). Each line connects the same gene across cohorts. The median ratio increases from 0.667 in training to 0.717 in held-out cells for markers, and from 0.761 to 0.762 for transcription factors.
 :::
 
-### Figure 3. Lineage-associated GP loadings in held-out cells {#lineage-loadings}
+### Figure 3. Fraction of gene expression variance explained {#explained-variance}
+
+For each gene, we subtracted the residual variance ratio in Figures 1 and 2 from one to obtain the fraction of expression variance explained. We compared training, held-out and external cells using gene sets shared across all three cohorts.
+
+```{r explained-variance-code, code=code_for(r_script, "doc:explained-variance"), eval=FALSE}
+```
+
+[![Gene-wise fraction of expression variance explained in training, held-out cells and the GSE234317 comparison cohort](assets/DataIntegration/explained-variance.png)](assets/DataIntegration/explained-variance.pdf)
+
+::: {.figcaption}
+**Figure 3.** Boxes show the fraction of expression variance explained per gene. Among the top 1,000 genes by training variance (left), the median is 12.8% in training, 9.7% in IGT97–104 and 1.7% in the external meninges dataset GSE234317. The right panel shows 8,298 genes detected in at least 1% of cells in both test cohorts. Labels give the median for each box. Values at or below 0.1% share the bottom position on the log scale.
+:::
+
+### Figure 4. Lineage-associated GP loadings in held-out cells {#lineage-loadings}
 
 To see where six GPs selected for their lineage associations in training were active, we sampled equal numbers of cells from seven annotated T-cell lineages and the non-T group. Within each group we ordered cells by cluster, dominant GP and its loading.
 
@@ -81,10 +94,10 @@ To see where six GPs selected for their lineage associations in training were ac
 [![Six lineage-associated GP loadings in 3,256 held-out cells grouped by annotated lineage](assets/DataIntegration/lineage-loadings.png)](assets/DataIntegration/lineage-loadings.pdf)
 
 ::: {.figcaption}
-**Figure 3.** Each bar is one of 3,256 held-out cells (407 per group). The six colors show six GP loadings, each divided by its maximum across the displayed cells. Segment heights therefore show relative activity for each GP, and the total height can exceed one.
+**Figure 4.** Each bar is one of 3,256 held-out cells (407 per group). The six colors show six GP loadings, each divided by its maximum across the displayed cells. Segment heights therefore show relative activity for each GP, and the total height can exceed one.
 :::
 
-### Figure 4. Cluster AUC in held-out batches {#cluster-auc}
+### Figure 5. Cluster AUC in held-out batches {#cluster-auc}
 
 For each GP, we chose the cluster with the highest one-vs-rest training AUC among 63 shared clusters (at least 100 training and 50 held-out cells per cluster). We then scored the same GP–cluster pair in 58,457 held-out T cells, excluding thymocytes, non-T and unclear labels, and NOD pancreas samples. Higher loading predicts cluster membership in both cohorts.
 
@@ -94,20 +107,7 @@ For each GP, we chose the cluster with the highest one-vs-rest training AUC amon
 [![Training versus held-out AUC for 67 GPs, each labeled with its training-selected cluster](assets/DataIntegration/cluster-auc.png)](assets/DataIntegration/cluster-auc.pdf)
 
 ::: {.figcaption}
-**Figure 4.** Each point compares training AUC (x) and held-out AUC (y) for one of 67 GPs with training AUC ≥ 0.8. The diagonal marks equal AUC and the dotted line marks a held-out AUC of 0.8. Crosses mark three GPs with all-zero held-out loadings (AUC 0.5). Median held-out AUC is 0.948 across all 67 GPs and 0.950 among the 64 with nonzero loadings.
-:::
-
-### Figure 5. Fraction of gene expression variance explained {#explained-variance}
-
-We reconstructed expression from the loadings and all 200 gene vectors. For each gene, we divided the across-cell variance of its reconstruction residuals by its observed expression variance and subtracted that ratio from one. We included one external cohort to compare the same measure across datasets.
-
-```{r explained-variance-code, code=code_for(r_script, "doc:explained-variance"), eval=FALSE}
-```
-
-[![Gene-wise fraction of expression variance explained in training, held-out cells and the GSE234317 comparison cohort](assets/DataIntegration/explained-variance.png)](assets/DataIntegration/explained-variance.pdf)
-
-::: {.figcaption}
-**Figure 5.** Boxes show the fraction of expression variance explained per gene. Among the top 1,000 genes by training variance (left), the median is 12.8% in training, 9.7% in IGT97–104 and 1.7% in the external meninges dataset GSE234317. The right panel shows 8,298 genes detected in at least 1% of cells in both test cohorts. Labels give the median for each box. Values at or below 0.1% share the bottom position on the log scale.
+**Figure 5.** Each point compares training AUC (x) and held-out AUC (y) for one of 67 GPs with training AUC ≥ 0.8. The diagonal marks equal AUC and the dotted line marks a held-out AUC of 0.8. Crosses mark three GPs with all-zero held-out loadings (AUC 0.5). Median held-out AUC is 0.948 across all 67 GPs and 0.950 among the 64 with nonzero loadings.
 :::
 
 ### Figure 6. Gene-specific residual variance across fits {#gene-variance}
