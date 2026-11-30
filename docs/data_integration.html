@@ -528,15 +528,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree1a33088e933457d41f6339e0673f9f23bf78db99targetblank1a33088a">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreee65a453b8a252c6fcc4933d238f87bf495ebf43etargetblanke65a453a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/1a33088e933457d41f6339e0673f9f23bf78db99" target="_blank">1a33088</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/e65a453b8a252c6fcc4933d238f87bf495ebf43e" target="_blank">e65a453</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree1a33088e933457d41f6339e0673f9f23bf78db99targetblank1a33088a"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreee65a453b8a252c6fcc4933d238f87bf495ebf43etargetblanke65a453a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -546,7 +546,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/1a33088e933457d41f6339e0673f9f23bf78db99" target="_blank">1a33088</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/e65a453b8a252c6fcc4933d238f87bf495ebf43e" target="_blank">e65a453</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -612,6 +612,41 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/e65a453b8a252c6fcc4933d238f87bf495ebf43e/analysis/data_integration.Rmd" target="_blank">e65a453</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Compare training and held-out reconstruction on matched genes in Figure
+1
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/4fa87495dfceab6e0ae52301596e20b5a561e6e7/docs/data_integration.html" target="_blank">4fa8749</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Publish updated reconstruction variance figures
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -755,13 +790,15 @@ fit &lt;- flash_factors_fix(fit, kset = seq_len(ncol(F)), which_dim = &quot;fact
 fit &lt;- flash_backfit(fit, maxiter = 200L, tol = length(Y) * sqrt(.Machine$double.eps),
                      extrapolate = TRUE, warmstart = TRUE)</code></pre>
 <div id="residual-ratio" class="section level3">
-<h3>Figure 1. Reconstruction residual variance in held-out cells</h3>
+<h3>Figure 1. Reconstruction residual variance in training and held-out
+cells</h3>
 <p>We reconstructed expression using all 200 GPs (<span
 class="math inline">\(\hat Y = \hat L\hat F^\top\)</span>). For each
 gene <span class="math inline">\(j\)</span>, we calculated <span
 class="math inline">\(\operatorname{Var}_i(Y_{ij}-\hat
 Y_{ij})/\operatorname{Var}_i(Y_{ij})\)</span>, taking both sample
-variances across held-out cells.</p>
+variances across cells within each cohort. We selected both gene sets in
+the held-out batches and compared the same genes in training.</p>
 <pre class="r"><code># Draw the five held-out validation figures from the fitted projection results.
 # Prepare the inputs from the repository root with:
 #   python3 script/data_integration.py --refresh-data
@@ -786,35 +823,43 @@ figure_theme &lt;- theme_classic(base_size = 12) +
 # centred_resid_var is the sample variance across cells of Y[, j] - (L %*% t(F))[, j].
 moments &lt;- read.csv(file.path(inputs, &quot;reconstruction.csv.gz&quot;))
 heldout &lt;- subset(moments, dataset == &quot;Held-out IGT97-104&quot;)
+training &lt;- subset(moments, dataset == &quot;Training (IGT1-96)&quot;)
 heldout$heldout_ratio &lt;- with(heldout, ifelse(data_var &gt; 0, centred_resid_var / data_var, NA_real_))
+training$training_ratio &lt;- with(training, ifelse(data_var &gt; 0, centred_resid_var / data_var, NA_real_))
+stopifnot(!anyDuplicated(training$gene), !anyDuplicated(heldout$gene))
+heldout$training_ratio &lt;- training$training_ratio[match(heldout$gene, training$gene)]
 detected &lt;- subset(heldout, detect &gt;= 0.01)
 top &lt;- head(heldout[order(-heldout$data_var, heldout$gene), ], 1000)
-ratios &lt;- rbind(data.frame(set = &quot;Detected genes&quot;, ratio = detected$heldout_ratio),
-                data.frame(set = &quot;Highly variable genes&quot;, ratio = top$heldout_ratio))
-ratios$set &lt;- factor(ratios$set, levels = c(&quot;Detected genes&quot;, &quot;Highly variable genes&quot;))
-medians &lt;- aggregate(ratio ~ set, ratios, median)
+gene_sets &lt;- rbind(transform(detected, set = &quot;Detected in ≥1% of held-out cells&quot;),
+                   transform(top, set = &quot;Highest held-out expression variance&quot;))
+stopifnot(all(is.finite(gene_sets$training_ratio)), all(is.finite(gene_sets$heldout_ratio)))
+ratios &lt;- rbind(transform(gene_sets, fit = &quot;Training&quot;, ratio = training_ratio),
+                transform(gene_sets, fit = &quot;Held-out&quot;, ratio = heldout_ratio))
+ratios$fit &lt;- factor(ratios$fit, levels = c(&quot;Training&quot;, &quot;Held-out&quot;))
+medians &lt;- aggregate(ratio ~ set + fit, ratios, median)
 
-p &lt;- ggplot(ratios, aes(set, ratio)) +
+p &lt;- ggplot(ratios, aes(fit, ratio)) +
   geom_hline(yintercept = 1, colour = &quot;#77868B&quot;, linetype = 2, linewidth = 0.45) +
-  geom_boxplot(width = 0.38, fill = &quot;#C9E1DE&quot;, colour = teal,
+  geom_boxplot(aes(fill = fit), width = 0.38, colour = ink, alpha = 0.55,
                outlier.size = 0.6, outlier.alpha = 0.4) +
   geom_text(data = medians, aes(label = sprintf(&quot;%.3f&quot;, ratio)), nudge_x = 0.23,
-            hjust = 0, size = 3.6, colour = ink) +
-  scale_x_discrete(labels = c(sprintf(&quot;Detected in ≥1%% of cells\n%s genes&quot;,
-                                      format(nrow(detected), big.mark = &quot;,&quot;)),
-                              &quot;Highest held-out variance\n1,000 genes&quot;)) +
+            hjust = 0, size = 3.5, colour = ink) +
+  facet_wrap(~set) + scale_fill_manual(values = cohort_colors) +
+  scale_x_discrete(expand = expansion(add = c(0.45, 0.7))) +
   scale_y_continuous(breaks = seq(0, 1.2, 0.2)) +
-  labs(x = NULL, y = expression(Var(Y - hat(Y)) / Var(Y))) + figure_theme
-ggsave(file.path(assets, &quot;residual-ratio.pdf&quot;), p, width = 6.6, height = 4.1, device = cairo_pdf)</code></pre>
+  labs(x = NULL, y = expression(Var(Y - hat(Y)) / Var(Y))) +
+  figure_theme + theme(legend.position = &quot;none&quot;)
+ggsave(file.path(assets, &quot;residual-ratio.pdf&quot;), p, width = 8.1, height = 4.1, device = cairo_pdf)</code></pre>
 <p><a href="assets/DataIntegration/residual-ratio.pdf"><img
 src="assets/DataIntegration/residual-ratio.png"
-alt="Held-out reconstruction residual variance ratios for detected genes and the 1,000 most variable genes" /></a></p>
+alt="Training and held-out residual variance ratios for the same 9,222 detected genes and 1,000 highly variable genes" /></a></p>
 <div class="figcaption">
 <p><strong>Figure 1.</strong> Each box shows the fraction of expression
-variance remaining after reconstruction across 69,583 held-out cells.
-The median is 0.982 for the 9,222 genes detected in at least 1% of cells
-and 0.904 for the 1,000 genes with the highest held-out variance. The
-dashed line marks a ratio of one.</p>
+variance remaining after reconstruction. For the 9,222 genes detected in
+at least 1% of held-out cells (left), the medians are 0.975 in training
+and 0.982 in held-out cells. For the 1,000 genes with the highest
+held-out expression variance (right), the medians are 0.875 and 0.904,
+respectively. The dashed line marks a ratio of one.</p>
 </div>
 </div>
 <div id="marker-variance" class="section level3">
@@ -829,12 +874,7 @@ training and held-out cells, then paired the values by gene.</p>
 tfs &lt;- c(&quot;Tcf7&quot;, &quot;Lef1&quot;, &quot;Bcl11b&quot;, &quot;Gata3&quot;, &quot;Tbx21&quot;, &quot;Eomes&quot;, &quot;Rorc&quot;, &quot;Foxp3&quot;, &quot;Bcl6&quot;, &quot;Zbtb16&quot;,
          &quot;Zbtb7b&quot;, &quot;Runx3&quot;, &quot;Id2&quot;, &quot;Id3&quot;, &quot;Prdm1&quot;, &quot;Tox&quot;, &quot;Ikzf2&quot;, &quot;Batf&quot;, &quot;Irf4&quot;, &quot;Maf&quot;,
          &quot;Sox13&quot;, &quot;Klf2&quot;, &quot;Satb1&quot;, &quot;Ets1&quot;)
-training &lt;- subset(moments, dataset == &quot;Training (IGT1-96)&quot;)
-training$training_ratio &lt;- with(training, ifelse(data_var &gt; 0, centred_resid_var / data_var, NA_real_))
-selected &lt;- subset(detected, gene %in% c(markers, tfs), select = c(gene, heldout_ratio))
-stopifnot(!anyDuplicated(training$gene), !anyDuplicated(selected$gene))
-selected$training_ratio &lt;- training$training_ratio[match(selected$gene, training$gene)]
-stopifnot(all(is.finite(selected$training_ratio)), all(is.finite(selected$heldout_ratio)))
+selected &lt;- subset(detected, gene %in% c(markers, tfs))
 selected$group &lt;- ifelse(selected$gene %in% markers, &quot;T-cell markers&quot;, &quot;Transcription factors&quot;)
 paired &lt;- rbind(transform(selected, fit = &quot;Training&quot;, ratio = training_ratio),
                 transform(selected, fit = &quot;Held-out&quot;, ratio = heldout_ratio))
