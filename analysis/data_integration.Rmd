@@ -13,9 +13,9 @@ r_script <- "../script/data_integration.R"
 py_script <- "../script/data_integration.py"
 ```
 
-We projected held-out ImmGen-T cells and external T cells onto the same reference gene programs (GPs). For both projections, we normalized counts as in the original training fit. We divided each gene’s UMI count by the cell’s total RNA UMIs across all measured genes, multiplied by 3,021 (the rounded mean total RNA UMI count per training cell), and applied `log1p`. Both EBMF projections used the training fit’s lower bound on the residual standard deviation (`noise_floor_sd`).
+We projected held-out ImmGen-T cells and external T cells onto the same reference gene programs (GPs). For both projections, we normalized counts as in the original training fit. We divided each gene’s UMI count by the cell’s total RNA UMIs across all measured genes, multiplied by 3,021 (the rounded mean total RNA UMI count per training cell), and applied `log1p`. All EBMF projections used the training fit’s lower bound on the residual standard deviation (`noise_floor_sd`).
 
-Each figure has expandable plotting code. To redraw the figures from the internal projection results, run `Rscript script/data_integration.R` for Figures 1–5 and `python3 script/data_integration.py` for Figures 6–8. [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R) · [Python script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.py)
+Each figure has expandable plotting code. To redraw the figures from the internal projection results, run `Rscript script/data_integration.R` for Figures 1–3, 5 and 6 and `python3 script/data_integration.py` for Figures 4 and 7. [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R) · [Python script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.py)
 
 ## 1. Validation of GPs in held-out ImmGen-T batches {#held-out}
 
@@ -71,20 +71,7 @@ We applied the same reconstruction residual variance ratio to prespecified T-cel
 **Figure 2.** Boxplots summarize reconstruction residual variance divided by observed expression variance for 29 T-cell markers (left) and 23 transcription factors (right). Each line connects the same gene across cohorts. The median ratio increases from 0.667 in training to 0.717 in held-out cells for markers, and from 0.761 to 0.762 for transcription factors.
 :::
 
-### Figure 3. Fraction of gene expression variance explained {#explained-variance}
-
-For each gene, we subtracted the residual variance ratio in Figures 1 and 2 from one to obtain the fraction of expression variance explained. We compared training, held-out and external cells using gene sets shared across all three cohorts.
-
-```{r explained-variance-code, code=code_for(r_script, "doc:explained-variance"), eval=FALSE}
-```
-
-[![Gene-wise fraction of expression variance explained in training, held-out cells and the GSE234317 comparison cohort](assets/DataIntegration/explained-variance.png)](assets/DataIntegration/explained-variance.pdf)
-
-::: {.figcaption}
-**Figure 3.** Boxes show the fraction of expression variance explained per gene. Among the top 1,000 genes by training variance (left), the median is 12.8% in training, 9.7% in IGT97–104 and 1.7% in the external meninges dataset GSE234317. The right panel shows 8,298 genes detected in at least 1% of cells in both test cohorts. Labels give the median for each box. Values at or below 0.1% share the bottom position on the log scale.
-:::
-
-### Figure 4. Lineage-associated GP loadings in training and held-out cells {#lineage-loadings}
+### Figure 3. Lineage-associated GP loadings in training and held-out cells {#lineage-loadings}
 
 We reproduced the training structure plot from manuscript Figure 3B and aligned the held-out projection beneath it. Within each lineage, we ordered held-out cells by the position of their closest displayed training cell, using Euclidean distance across the six GP loadings. [Manuscript Figure 3B](Figure3.html#fig3b) · [Training bar order code](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/figure3b_bar_order.py)
 
@@ -94,7 +81,20 @@ We reproduced the training structure plot from manuscript Figure 3B and aligned 
 [![Stacked training and held-out structure plots of six GPs across the same seven T-cell lineages](assets/DataIntegration/lineage-loadings.png)](assets/DataIntegration/lineage-loadings.pdf)
 
 ::: {.figcaption}
-**Figure 4.** Each bar is one cell. The upper row shows the 10,000 training cells displayed in manuscript Figure 3B. The lower row shows all 67,113 held-out cells in those seven lineages. Colors and segment heights show the six GPs and their raw loadings on a shared scale. Each lineage has the same width in both rows for alignment, with widths set by the training sample. Triangles mark the 12 held-out cells whose summed loading exceeds the display limit of 1.5 (maximum 9.73).
+**Figure 3.** Each bar is one cell. The upper row shows the 10,000 training cells displayed in manuscript Figure 3B. The lower row shows all 67,113 held-out cells in those seven lineages. Colors and segment heights show the six GPs and their raw loadings on a shared scale. Each lineage has the same width in both rows for alignment, with widths set by the training sample. Triangles mark the 12 held-out cells whose summed loading exceeds the display limit of 1.5 (maximum 9.73).
+:::
+
+### Figure 4. Lineage AUC in held-out batches {#held-out-auc}
+
+We tested how well individual GPs distinguished one lineage from the other lineages in 58,457 held-out T cells. For each GP, we chose its best training lineage among those with at least 1,000 training and 50 held-out cells, then kept GPs with training AUC ≥ 0.8.
+
+```{python held-out-auc-code, code=code_for(py_script, c("doc:auc-panel", "doc:lineage")), eval=FALSE}
+```
+
+[![Training versus held-out lineage AUC for seven GPs](assets/DataIntegration/heldout-auc.png)](assets/DataIntegration/heldout-auc.pdf)
+
+::: {.figcaption}
+**Figure 4.** Each point is one of seven GPs, labeled with its training-selected lineage. The axes show training and held-out AUC for that same lineage. Median held-out AUC is 0.949.
 :::
 
 ### Figure 5. Cluster AUC in held-out batches {#cluster-auc}
@@ -110,35 +110,24 @@ For each GP, we chose the cluster with the highest one-vs-rest training AUC amon
 **Figure 5.** Each point compares training AUC (x) and held-out AUC (y) for one of 67 GPs with training AUC ≥ 0.8. The diagonal marks equal AUC and the dotted line marks a held-out AUC of 0.8. Crosses mark three GPs with all-zero held-out loadings (AUC 0.5). Median held-out AUC is 0.948 across all 67 GPs and 0.950 among the 64 with nonzero loadings.
 :::
 
-### Figure 6. Gene-specific residual variance across fits {#gene-variance}
-
-To check whether genes with high residual variance in training also had high residual variance after projection, we matched the two fitted variances by gene and plotted them on log scales.
-
-```{python gene-variance-code, code=code_for(py_script, "doc:variance"), eval=FALSE}
-```
-
-[![Training versus held-out fitted residual variances for 19,805 genes](assets/DataIntegration/gene-variance.png)](assets/DataIntegration/gene-variance.pdf)
-
-::: {.figcaption}
-**Figure 6.** The x-axis shows training residual variance and the y-axis shows held-out residual variance for 19,805 genes. Darker hexagons contain more genes. The diagonal marks equal variance (Spearman ρ = 0.986).
-:::
-
-### Figure 7. Lineage AUC in held-out batches {#held-out-auc}
-
-We repeated the one-vs-rest analysis at the broader lineage level using the same held-out T cells. For each GP, we chose its best training lineage among those with at least 1,000 training and 50 held-out cells, then kept GPs with training AUC ≥ 0.8.
-
-```{python held-out-auc-code, code=code_for(py_script, c("doc:auc-panel", "doc:lineage")), eval=FALSE}
-```
-
-[![Training versus held-out lineage AUC for seven GPs](assets/DataIntegration/heldout-auc.png)](assets/DataIntegration/heldout-auc.pdf)
-
-::: {.figcaption}
-**Figure 7.** Each point is one of seven GPs, labeled with its training-selected lineage. The axes show training and held-out AUC for that same lineage. Median held-out AUC is 0.949.
-:::
-
 ## 2. Projection into external T-RBI datasets {#external}
 
-We asked whether a GP that identifies a cluster in ImmGen-T also scores that cluster highly across 17 independent T-RBI studies. T-RBI supplied the scANVI-predicted cluster labels, which we mapped to the ImmGen-T names.
+We evaluated 317,809 T cells from 17 T-RBI studies. We first measured how much gene expression variance the 200 GPs explained within each study. We then tested how well single-GP scores identified the scANVI-predicted clusters supplied by T-RBI, mapped to the ImmGen-T cluster names.
+
+### Figure 6. Fraction of gene expression variance explained across 17 external studies {#explained-variance}
+
+For the external reconstruction, we pooled cells across studies and used all 8,737 shared genes. We initialized each GP’s loadings independently by NNLS, then jointly updated the loadings for all 200 fixed GPs for three EBMF sweeps. Within each study, we calculated $1 - \operatorname{Var}(Y_j - \hat Y_j)/\operatorname{Var}(Y_j)$ across cells for each gene. The training and held-out rows use their original fits, evaluated on the same gene sets.
+
+```{r explained-variance-code, code=code_for(r_script, "doc:explained-variance"), eval=FALSE}
+```
+
+[![Gene-wise explained variance in training, held-out cells and each of 17 T-RBI studies, for two shared gene sets](assets/DataIntegration/explained-variance.png)](assets/DataIntegration/explained-variance.pdf)
+
+::: {.figcaption}
+**Figure 6.** Each box summarizes genes in one cohort. On the left, among the 1,000 shared genes with highest training variance, the median explained fraction is 11.9% in training and 9.1% in held-out cells. The median of the 17 study medians is 4.7%. The right panel shows the 6,229 genes detected in at least 1% of cells in every external study and in the held-out cohort. Values at or below 0.1% share the leftmost position. Genes with zero variance in a cohort are omitted from its box.
+:::
+
+### Figure 7. Cluster AUC across 17 external studies {#external-auc}
 
 **Method B · Single-GP up-signature projection.** For each GP, we selected genes with positive weights above 10% of its largest absolute training weight, then intersected this up-signature with the 8,737 model genes measured in every study. We pooled the cells, initialized their loadings by unweighted single-GP NNLS and ran up to three EBMF backfitting iterations. Each fit updated cell loadings and gene-specific residual variances while keeping that single GP’s gene weights fixed.
 
@@ -160,8 +149,6 @@ fit <- flash_set_conv_crit(fit, flash_conv_crit_elbo_diff, tol = 1e-6)
 fit <- flash_backfit(fit, maxiter = 3L, extrapolate = TRUE, warmstart = TRUE)
 ```
 
-### Figure 8. Cluster AUC across 17 external studies {#external-auc}
-
 For each GP, we chose its highest-AUC training cluster among clusters with at least 100 training and 20 pooled external cells. We retained pairs with training AUC ≥ 0.8 and compared their external AUCs with and without cross-study cell pairs.
 
 ```{python external-auc-code, code=code_for(py_script, c("doc:auc-panel", "doc:external")), eval=FALSE}
@@ -170,7 +157,7 @@ For each GP, we chose its highest-AUC training cluster among clusters with at le
 [![Training versus external AUC for the same 65 GP–cluster pairs, pooled and within studies](assets/DataIntegration/external-auc.png)](assets/DataIntegration/external-auc.pdf)
 
 ::: {.figcaption}
-**Figure 8.** Each point compares training AUC (x) with external AUC (y) for one of 65 GP–cluster pairs in 317,809 T cells. **A.** Pooled AUC compares target and other cells across all 17 studies (median 0.839). **B.** Within-study AUC uses the same fitted loadings and compares cells only within each study, weighting by the number of target–other cell pairs (median 0.838).
+**Figure 7.** Each point compares training AUC (x) with external AUC (y) for one of 65 GP–cluster pairs in 317,809 T cells. **A.** Pooled AUC compares target and other cells across all 17 studies (median 0.839). **B.** Within-study AUC uses the same fitted loadings and compares cells only within each study, weighting by the number of target–other cell pairs (median 0.838).
 :::
 
 <details>

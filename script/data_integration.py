@@ -1,7 +1,7 @@
 """Regenerate the data integration page figures from internal projection results.
 
-From the repository root, run python3 script/data_integration.py for the three
-scatter plots and Rscript script/data_integration.R for Figures 1–5. Pass
+From the repository root, run python3 script/data_integration.py for Figures 4 and 7
+and Rscript script/data_integration.R for Figures 1–3, 5 and 6. Pass
 --refresh-data to Python to update the plot inputs from completed experiments.
 """
 import argparse
@@ -12,7 +12,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib import colors, ticker
 import numpy as np
 import pandas as pd
 
@@ -77,42 +76,6 @@ def finish(fig, name):
 
 def heading(ax, letter, name):
     ax.set_title((letter + "   " if letter else "") + name, loc="left", fontweight="bold", pad=13)
-
-
-# --- doc:variance ---
-def figure_variance():
-    g = pd.read_csv(INPUTS / "variance.csv.gz")
-    assert len(g) == 19805 and g.gene.is_unique
-    fig, a = plt.subplots(figsize=(5.5, 4.9))
-    fig.subplots_adjust(left=0.17, right=0.97, bottom=0.14, top=0.96)
-    cols = ["training_fit_variance", "projection_variance"]
-    logv = np.log10(g[cols])
-    assert np.isfinite(logv).all().all()
-    lo, hi = np.floor(logv.min().min()), np.ceil(logv.max().max())
-    cmap = colors.LinearSegmentedColormap.from_list("density", ["#bedbd6", "#418e85", "#093e42"])
-    a.hexbin(
-        logv.iloc[:, 0],
-        logv.iloc[:, 1],
-        gridsize=49,
-        bins="log",
-        mincnt=1,
-        cmap=cmap,
-        extent=(lo, hi, lo, hi),
-        linewidths=0,
-    )
-    a.plot([lo, hi], [lo, hi], ls="--", color="#49555d", lw=0.9)
-    ticks = np.arange(-6, hi + 0.01, 2)
-    for axis in [a.xaxis, a.yaxis]:
-        axis.set_major_locator(ticker.FixedLocator(ticks))
-        axis.set_major_formatter(ticker.FuncFormatter(lambda x, pos: r"$10^{%d}$" % x))
-    a.set(
-        xlim=(lo, hi),
-        ylim=(lo, hi),
-        xlabel="Training residual variance",
-        ylabel="Held-out residual variance",
-        aspect="equal",
-    )
-    finish(fig, "gene-variance")
 
 
 # --- doc:auc-panel ---
@@ -226,6 +189,5 @@ if __name__ == "__main__":
             "pdf.fonttype": 42,
         }
     )
-    figure_variance()
     figure_lineage_auc()
     figure_external_auc()

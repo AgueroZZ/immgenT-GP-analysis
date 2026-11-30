@@ -1,4 +1,4 @@
-# Draw the five held-out validation figures from the fitted projection results.
+# Draw the held-out validation and external reconstruction figures from the fitted projection results.
 # Prepare the inputs from the repository root with:
 #   python3 script/data_integration.py --refresh-data
 library(ggplot2)
@@ -175,31 +175,58 @@ p <- ggplot(clusters, aes(training_max_auc, test_auc_same_category)) +
 ggsave(file.path(assets, "cluster-auc.pdf"), p, width = 8.5, height = 6.8, device = cairo_pdf)
 
 # --- doc:explained-variance ---
-moments <- read.csv(file.path(inputs, "reconstruction.csv.gz"))
-by_dataset <- split(moments, moments$dataset)
-common_genes <- Reduce(intersect, lapply(by_dataset, function(d) d$gene))
-training <- subset(moments, dataset == "Training (IGT1-96)" & gene %in% common_genes)
-top_genes <- head(training$gene[order(-training$data_var)], 1000)
-test_sets <- by_dataset[c("Held-out IGT97-104", "External GSE234317")]
-detected_genes <- Reduce(intersect, lapply(test_sets, function(d) d$gene[d$detect >= 0.01]))
-sets <- c("Top 1,000 by training variance", "Detected in both test cohorts")
-plot_data <- rbind(transform(subset(moments, gene %in% top_genes), set = sets[1]),
-                   transform(subset(moments, gene %in% intersect(detected_genes, common_genes)), set = sets[2]))
-plot_data$set <- factor(plot_data$set, levels = sets)
-plot_data$cohort <- factor(plot_data$dataset,
-                           levels = c("Training (IGT1-96)", "Held-out IGT97-104", "External GSE234317"),
-                           labels = c("Training", "Held-out", "External"))
-plot_data$explained <- with(plot_data, 1 - centred_resid_var / data_var)
-medians <- aggregate(explained ~ cohort + set, plot_data, median)
-p <- ggplot(plot_data, aes(cohort, pmax(explained, 0.001))) +
-  geom_boxplot(aes(fill = cohort), alpha = 0.55, width = 0.38,
-               outlier.size = 0.55, outlier.alpha = 0.4) +
-  geom_text(data = medians, aes(y = explained, label = sprintf("%.1f%%", 100 * explained)),
-            nudge_x = 0.23, hjust = 0, size = 3.0, colour = ink) +
-  facet_wrap(~set) + scale_fill_manual(values = cohort_colors) +
-  scale_x_discrete(expand = expansion(add = c(0.45, 0.74))) +
-  scale_y_log10(breaks = c(0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1),
-                labels = c("≤0.1%", "0.3%", "1%", "3%", "10%", "30%", "100%")) +
-  labs(x = NULL, y = "Expression variance explained per gene") +
-  figure_theme + theme(legend.position = "none")
-ggsave(file.path(assets, "explained-variance.pdf"), p, width = 8.5, height = 4.1, device = cairo_pdf)
+library(Matrix)
+library(ggplot2)
+root <- "experiments/external_query/compare/pooled_17"
+inp <- file.path(root, "rank1_ebmf/inputs")
+genes <- read.csv(file.path(root, "shared_genes.csv"))$gene
+cells <- read.csv(file.path(inp, "cells.csv.gz"))
+dims <- scan(file.path(inp, "dims.txt"), quiet=TRUE)
+Y <- new("dgCMatrix", Dim=as.integer(dims[1:2]),
+         p=readBin(file.path(inp, "indptr.bin"), integer(), dims[2]+1, endian="little"),
+         i=readBin(file.path(inp, "indices.bin"), integer(), dims[3], endian="little"),
+         x=readBin(file.path(inp, "values.bin"), double(), dims[3], endian="little"))
+fit <- readRDS(file.path(root, "joint_ebmf_from_single_nnls/joint_all.rds"))
+L <- fit$L
+F <- readRDS("../immgenT-projection/inputs/projection_input.rds")$F[genes,,drop=FALSE]
+stopifnot(nrow(Y)==nrow(cells), nrow(L)==nrow(Y), identical(colnames(L),colnames(F)), ncol(Y)==length(genes), nrow(fit$trace)==3)
+groups <- split(seq_len(nrow(L)),cells$dataset)
+coverage <- read.csv(file.path(root, "study_coverage.csv"))
+stopifnot(length(groups)==17,all(lengths(groups)[coverage$study]==coverage$evaluated_cells))
+stats <- lapply(names(groups), function(study) {
+    ix <- groups[[study]]
+    X <- Y[ix,,drop=FALSE]
+    loadings <- L[ix,,drop=FALSE]
+    parts <- lapply(split(seq_along(genes),ceiling(seq_along(genes)/96)),function(j){
+        x <- as.matrix(X[,j,drop=FALSE])
+        resid <- x - tcrossprod(loadings,F[j,,drop=FALSE])
+        data.frame(dataset=study,gene=genes[j],detect=colMeans(x>0),
+                   data_var=matrixStats::colVars(x),centred_resid_var=matrixStats::colVars(resid))
+    })
+    message(study," ",length(ix))
+    do.call(rbind,parts)
+})
+ref <- read.csv("experiments/data_integration/site_inputs/reconstruction.csv.gz")
+ref <- subset(ref,gene %in% genes & dataset %in% c("Training (IGT1-96)","Held-out IGT97-104"))
+ref$dataset <- sub("Training \\(IGT1-96\\)","Training",ref$dataset)
+ref$dataset <- sub("Held-out IGT97-104","Held-out",ref$dataset)
+cohorts <- rbind(ref,do.call(rbind,stats)[names(ref)])
+cohorts$explained <- with(cohorts,ifelse(data_var>0,1-centred_resid_var/data_var,NA_real_))
+train <- subset(cohorts,dataset=="Training")
+top <- head(train$gene[order(-train$data_var,train$gene)],1000)
+tests <- subset(cohorts,dataset!="Training" & detect>=0.01)
+common <- Reduce(intersect,split(tests$gene,tests$dataset))
+z <- rbind(transform(subset(cohorts,gene %in% top),set="Top 1,000 by training variance"),
+           transform(subset(cohorts,gene %in% common),set=sprintf("Detected in every test cohort (%s genes)",format(length(common),big.mark=","))))
+z$set <- factor(z$set,levels=unique(z$set))
+z$dataset <- factor(z$dataset,levels=rev(c("Training","Held-out",names(groups))))
+z$type <- ifelse(z$dataset %in% c("Training","Held-out"),as.character(z$dataset),"External")
+p <- ggplot(z,aes(pmax(0.001,explained),dataset,fill=type))+
+     geom_boxplot(width=.58,linewidth=.28,outlier.size=.35,outlier.alpha=.3,na.rm=TRUE)+
+     scale_x_log10(breaks=c(.001,.01,.1,1),labels=c("≤0.1%","1%","10%","100%"))+
+     scale_fill_manual(values=c(Training="#8C9CA8","Held-out"="#17756F",External="#C1DAD7"))+
+     facet_wrap(~set,nrow=1)+labs(x="Gene expression variance explained (within each cohort)",y=NULL,
+       title="Reconstruction across 17 external T-cell studies",
+       subtitle="External cells share a 200-GP fit on 8,737 genes (3 EBMF sweeps); each row is evaluated separately.")+
+     theme_minimal(base_size=11)+theme(legend.position="none",panel.grid.major.y=element_blank(),panel.grid.minor=element_blank(),strip.text=element_text(face="bold"))
+ggsave(file.path(assets, "explained-variance.pdf"), p, width = 10, height = 7.3, bg = "white")
