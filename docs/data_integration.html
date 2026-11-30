@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="Ziang Zhang" />
+
+
+<title>Data integration</title>
+
+<script src="site_libs/header-attrs-2.26/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/readable.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/textmate.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<meta name="robots" content="noindex" />
+
+<link rel="icon" href="https://github.com/workflowr/workflowr-assets/raw/main/img/reproducible.png">
+<!-- Add a small amount of space between sections. -->
+<style type="text/css">
+div.section {
+  padding-top: 12px;
+}
+</style>
+
+
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="custom.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+.tocify-subheader {
+  display: inline;
+}
+.tocify-subheader .tocify-item {
+  font-size: 0.95em;
+}
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">immgenT-GP-analysis</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Overview</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/AgueroZZ/immgenT-GP-analysis">source</a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">Data integration</h1>
+<h4 class="author">Ziang Zhang</h4>
+
+</div>
+
+
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-report" data-toggle="collapse" data-target="#workflowr-report">
+<span class="glyphicon glyphicon-list" aria-hidden="true"></span>
+workflowr <span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span>
+</button>
+</p>
+<div id="workflowr-report" class="collapse">
+<ul class="nav nav-tabs">
+<li class="active">
+<a data-toggle="tab" href="#summary">Summary</a>
+</li>
+<li>
+<a data-toggle="tab" href="#checks"> Checks <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span>
+</a>
+</li>
+<li>
+<a data-toggle="tab" href="#versions">Past versions</a>
+</li>
+</ul>
+<div class="tab-content">
+<div id="summary" class="tab-pane fade in active">
+<p>
+<strong>Last updated:</strong> 2026-11-30
+</p>
+<p>
+<strong>Checks:</strong> <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> 7
+<span class="glyphicon glyphicon-exclamation-sign text-danger"
+aria-hidden="true"></span> 0
+</p>
+<p>
+<strong>Knit directory:</strong>
+<code>immgenT-GP-analysis/analysis/</code> <span
+class="glyphicon glyphicon-question-sign" aria-hidden="true"
+title="This is the local directory in which the code in this file was executed.">
+</span>
+</p>
+<p>
+This reproducible <a href="https://rmarkdown.rstudio.com">R Markdown</a>
+analysis was created with <a
+  href="https://github.com/workflowr/workflowr">workflowr</a> (version
+1.7.2). The <em>Checks</em> tab describes the reproducibility checks
+that were applied when the results were created. The <em>Past
+versions</em> tab lists the development history.
+</p>
+<hr>
+</div>
+<div id="checks" class="tab-pane fade">
+<div id="workflowr-checks" class="panel-group">
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRMarkdownfilestronguptodate">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>R Markdown file:</strong> up-to-date
+</a>
+</p>
+</div>
+<div id="strongRMarkdownfilestronguptodate"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great! Since the R Markdown file has been committed to the Git
+repository, you know the exact version of the code that produced these
+results.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongEnvironmentstrongempty">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Environment:</strong> empty </a>
+</p>
+</div>
+<div id="strongEnvironmentstrongempty" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! The global environment was empty. Objects defined in the
+global environment can affect the analysis in your R Markdown file in
+unknown ways. For reproduciblity it’s best to always run the code in an
+empty environment.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSeedstrongcodesetseed1code">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Seed:</strong>
+<code>set.seed(1)</code> </a>
+</p>
+</div>
+<div id="strongSeedstrongcodesetseed1code"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>The command <code>set.seed(1)</code> was run prior to running the
+code in the R Markdown file. Setting a seed ensures that any results
+that rely on randomness, e.g. subsampling or permutations, are
+reproducible.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSessioninformationstrongrecorded">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Session information:</strong>
+recorded </a>
+</p>
+</div>
+<div id="strongSessioninformationstrongrecorded"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Recording the operating system, R version, and package
+versions is critical for reproducibility.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongCachestrongnone">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Cache:</strong> none </a>
+</p>
+</div>
+<div id="strongCachestrongnone" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Nice! There were no cached chunks for this analysis, so you can be
+confident that you successfully produced the results during this
+run.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongFilepathsstrongrelative">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>File paths:</strong> relative </a>
+</p>
+</div>
+<div id="strongFilepathsstrongrelative" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Using relative paths to the files within your workflowr
+project makes it easier to run your code on other machines.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree0abdbfb03750fc8fd77bff653bcda9d13a50de52targetblank0abdbfba">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Repository version:</strong>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/0abdbfb03750fc8fd77bff653bcda9d13a50de52" target="_blank">0abdbfb</a>
+</a>
+</p>
+</div>
+<div
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree0abdbfb03750fc8fd77bff653bcda9d13a50de52targetblank0abdbfba"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>
+Great! You are using Git for version control. Tracking code development
+and connecting the code version to the results is critical for
+reproducibility.
+</p>
+<p>
+The results in this page were generated with repository version
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/0abdbfb03750fc8fd77bff653bcda9d13a50de52" target="_blank">0abdbfb</a>.
+See the <em>Past versions</em> tab to see a history of the changes made
+to the R Markdown and HTML files.
+</p>
+<p>
+Note that you need to be careful to ensure that all relevant files for
+the analysis have been committed to Git prior to generating the results
+(you can use <code>wflow_publish</code> or
+<code>wflow_git_commit</code>). workflowr only checks the R Markdown
+file, but you know if there are other scripts or data files that it
+depends on. Below is the status of the Git repository when the results
+were generated:
+</p>
+<pre><code>
+Ignored files:
+    Ignored:    data
+    Ignored:    experiments/
+    Ignored:    internal/
+
+Untracked files:
+    Untracked:  Rplots.pdf
+
+</code></pre>
+<p>
+Note that any generated files, e.g. HTML, png, CSS, etc., are not
+included in this status report because it is ok for generated content to
+have uncommitted changes.
+</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+</div>
+<div id="versions" class="tab-pane fade">
+
+<p>
+These are the previous versions of the repository in which changes were
+made to the R Markdown (<code>analysis/data_integration.Rmd</code>) and
+HTML (<code>docs/data_integration.html</code>) files. If you’ve
+configured a remote Git repository (see <code>?wflow_git_remote</code>),
+click on the hyperlinks in the table below to view the files as they
+were in that past version.
+</p>
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+File
+</th>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+<th>
+Message
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/0abdbfb03750fc8fd77bff653bcda9d13a50de52/analysis/data_integration.Rmd" target="_blank">0abdbfb</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Document GP projection methods with per-figure code and captions
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+</div>
+</div>
+</div>
+<p>We projected held-out ImmGen-T cells and external T cells onto the
+same reference gene programs (GPs). For both projections, we normalized
+counts as in the original training fit. We divided each gene’s UMI count
+by the cell’s total RNA UMIs across all measured genes, multiplied by
+3,021 (the rounded mean total RNA UMI count per training cell), and
+applied <code>log1p</code>. Both EBMF projections used the training
+fit’s lower bound on the residual standard deviation
+(<code>noise_floor_sd</code>).</p>
+<p>The code above each figure comes from the scripts that generated it.
+From the repository root, run
+<code>Rscript script/data_integration.R</code> for R2A–R2E and
+<code>python3 script/data_integration.py</code> for the three additional
+scatter plots. The scripts read the figure inputs prepared from the
+internal projection runs. <a
+href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R">R
+script</a> · <a
+href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.py">Python
+script</a></p>
+<div id="held-out" class="section level2">
+<h2>1. Validation of GPs in held-out ImmGen-T batches</h2>
+<p>To test whether the 200 GPs learned from 80 training batches within
+IGT1–96 transfer to new batches, we projected 69,583 cells from eight
+held-out batches (IGT97–104). We compared gene-specific residual
+variances across datasets and tested whether the GPs identified the same
+lineages and clusters.</p>
+<p><strong>Method A · Joint projection.</strong> We projected all 200
+GPs jointly using all 19,805 model genes, holding the training
+gene-weight matrix <em>F</em> fixed. We initialized the cell loadings
+using nonnegative least squares (NNLS), then updated the loadings and
+gene-specific residual variances over 200 iterations of empirical Bayes
+matrix factorization (EBMF) backfitting. The fit reached the iteration
+limit before meeting the convergence criterion.</p>
+<pre class="r"><code># Y is the normalized cell-by-gene matrix, in the gene order of the training F.
+gram &lt;- crossprod(F)
+cross &lt;- Y %*% F
+L0 &lt;- pmax(t(qr.solve(F, t(Y))), 0)
+for (sweep_id in seq_len(100L)) {
+  before &lt;- L0
+  for (k in seq_len(ncol(F))) {
+    L0[, k] &lt;- pmax(0, L0[, k] + (cross[, k] - L0 %*% gram[, k]) / gram[k, k])
+  }
+  if (max(abs(L0 - before)) &lt; 1e-7) break
+}
+
+library(flashier)
+fit &lt;- flash_init(Y, S = noise_floor_sd, var_type = 2L)
+fit &lt;- flash_factors_init(fit, list(L0, F),
+                          ebnm_fn = c(ebnm_point_exponential, ebnm_point_laplace))
+fit &lt;- flash_factors_fix(fit, kset = seq_len(ncol(F)), which_dim = &quot;factors&quot;)
+fit &lt;- flash_backfit(fit, maxiter = 200L, tol = length(Y) * sqrt(.Machine$double.eps),
+                     extrapolate = TRUE, warmstart = TRUE)</code></pre>
+<div id="r2a" class="section level3">
+<h3>Figure R2A. Residual variance in held-out cells</h3>
+<p>How much does each gene still vary across held-out cells after joint
+projection? We compared the fitted residual variance with the observed
+variance of log-normalized expression, first across detected genes and
+then among highly variable genes.</p>
+<pre class="r"><code># Rebuild the five held-out validation panels from the internal projection results.
+# First prepare the internal plot inputs with python3 script/data_integration.py --refresh-data.
+# Then run from the repository root with Rscript script/data_integration.R.
+suppressPackageStartupMessages({
+  library(ggplot2)
+  library(ggrepel)
+  library(fastTopics)
+})
+source(&quot;code/R/structure_plot_panels.R&quot;)
+assets &lt;- &quot;analysis/assets/DataIntegration&quot;
+inputs &lt;- &quot;experiments/data_integration/site_inputs&quot;
+run &lt;- read.csv(file.path(inputs, &quot;projection_run.csv&quot;))
+status &lt;- sprintf(&quot;%d backfitting iterations (iteration limit; ELBO tolerance %.1f not reached)&quot;,
+                  run$iterations, run$elbo_tolerance)
+g &lt;- read.csv(file.path(inputs, &quot;variance.csv.gz&quot;))
+g$ratio &lt;- ifelse(g$test_variance &gt; 0, g$projection_variance / g$test_variance, NA_real_)
+g$training_ratio &lt;- g$training_fit_variance / g$training_data_variance
+g$detected &lt;- g$detection_fraction &gt;= 0.01
+
+nz &lt;- g[!is.na(g$ratio),]
+top &lt;- nz[order(-nz$test_variance,nz$gene),][seq_len(1000),]
+b &lt;- rbind(data.frame(set=&#39;detected&#39;,ratio=nz$ratio[nz$detected]),data.frame(set=&#39;top&#39;,ratio=top$ratio))
+b$set &lt;- factor(b$set,levels=c(&#39;detected&#39;,&#39;top&#39;),labels=c(sprintf(&#39;Detected in &gt;=1%%\nof test cells\n(n = %s)&#39;,
+ format(sum(nz$detected),big.mark=&#39;,&#39;)),&#39;Top 1,000 genes\nby test variance&#39;))
+# Linear axis: both sets lie in (0, 1.2]; a log axis is dominated by a few near-zero genes.
+stopifnot(max(b$ratio)&lt;=1.2)
+caption &lt;- paste0(&#39;Test-data variance: centered sample variance across the &#39;,format(run$n_cells,big.mark=&#39;,&#39;),
+ &#39; IGT97-104 cells of the projection input\n(log1p of counts scaled to &#39;,format(run$normalization_scale,big.mark=&#39;,&#39;),
+ &#39; per cell), n-1 denominator; &#39;,format(sum(is.na(g$ratio)),big.mark=&#39;,&#39;),&#39; genes with no counts in these cells excluded.\n&#39;,
+ &#39;Projection: all &#39;,run$n_factors,&#39; gene loadings (F) fixed; cell loadings, priors and gene-specific residual variances\n&#39;,
+ &#39;(fitted residuals_sd^2) re-estimated on these cells; &#39;,status,&#39;.\n&#39;,
+ sprintf(&#39;Residual variance includes posterior uncertainty and the noise floor (%.2g), so it can slightly exceed the sample variance.\n&#39;,run$noise_floor_variance),
+ &#39;Ratios are descriptive, not an exact EBMF PVE decomposition. Boxes: median/IQR; whiskers: 1.5 x IQR; outliers shown.&#39;)
+p &lt;- ggplot(b,aes(set,ratio,fill=set))+geom_hline(yintercept=1,linetype=2,color=&#39;#555555&#39;)+
+ geom_boxplot(width=.5,outlier.size=.8,outlier.alpha=.65)+
+ scale_fill_manual(values=c(&#39;#286DA8&#39;,&#39;#C08B30&#39;))+
+ scale_y_continuous(breaks=seq(0,1.2,.2),limits=c(0,1.2),expand=expansion(mult=c(.01,.02)))+
+ labs(title=&#39;Fraction of test-data gene variance remaining after projection&#39;,
+  subtitle=sprintf(&#39;IGT97-104 (not used for training), %s cells; all %d reference GPs fixed\nMedian %.3f (detected); %.3f (top 1,000)&#39;,
+   format(run$n_cells,big.mark=&#39;,&#39;),run$n_factors,median(nz$ratio[nz$detected]),median(top$ratio)),
+  x=NULL,y=&#39;Projection residual variance / test-data variance&#39;,caption=caption)+
+ theme_bw(base_size=12)+theme(legend.position=&#39;none&#39;,panel.grid.minor=element_blank(),
+ plot.title=element_text(face=&#39;bold&#39;),plot.caption=element_text(hjust=0,size=9))
+ggsave(file.path(assets, &quot;r2a.pdf&quot;),p,width=9.5,height=7)</code></pre>
+<p><a href="assets/DataIntegration/r2a.pdf"><img
+src="assets/DataIntegration/r2a.png"
+alt="Held-out residual-to-expression variance ratios for detected genes and the 1,000 most variable genes" /></a></p>
+<div class="figcaption">
+<p><strong>R2A.</strong> Each box summarizes per-gene ratios of fitted
+residual variance to observed expression variance across the 69,583
+held-out cells. The median ratio is 0.983 for the 9,222 genes detected
+in at least 1% of cells and 0.909 for the 1,000 genes with the highest
+held-out variance. The dashed line marks a ratio of one.</p>
+</div>
+</div>
+<div id="r2b" class="section level3">
+<h3>Figure R2B. T-cell markers and transcription factors</h3>
+<p>We repeated the variance comparison for a prespecified set of T-cell
+markers and transcription factors. We kept genes detected in at least 1%
+of held-out cells and computed each ratio using expression variance from
+the corresponding cohort.</p>
+<pre class="r"><code>markers &lt;- c(&#39;Cd3e&#39;,&#39;Cd3d&#39;,&#39;Cd3g&#39;,&#39;Cd2&#39;,&#39;Cd5&#39;,&#39;Cd28&#39;,&#39;Thy1&#39;,&#39;Cd4&#39;,&#39;Cd8a&#39;,&#39;Cd8b1&#39;,&#39;Il2ra&#39;,&#39;Ctla4&#39;,&#39;Izumo1r&#39;,
+ &#39;Sell&#39;,&#39;Ccr7&#39;,&#39;Il7r&#39;,&#39;Cd44&#39;,&#39;Cd69&#39;,&#39;Klrg1&#39;,&#39;Pdcd1&#39;,&#39;Icos&#39;,&#39;Cxcr5&#39;,&#39;Klrb1c&#39;,&#39;Gzma&#39;,&#39;Gzmb&#39;,&#39;Gzmk&#39;,&#39;Ifng&#39;,&#39;Il17a&#39;,&#39;Il4&#39;,&#39;Nkg7&#39;)
+tfs &lt;- c(&#39;Tcf7&#39;,&#39;Lef1&#39;,&#39;Bcl11b&#39;,&#39;Gata3&#39;,&#39;Tbx21&#39;,&#39;Eomes&#39;,&#39;Rorc&#39;,&#39;Foxp3&#39;,&#39;Bcl6&#39;,&#39;Zbtb16&#39;,&#39;Zbtb7b&#39;,&#39;Runx3&#39;,
+ &#39;Id2&#39;,&#39;Id3&#39;,&#39;Prdm1&#39;,&#39;Tox&#39;,&#39;Ikzf2&#39;,&#39;Batf&#39;,&#39;Irf4&#39;,&#39;Maf&#39;,&#39;Sox13&#39;,&#39;Klf2&#39;,&#39;Satb1&#39;,&#39;Ets1&#39;)
+stopifnot(!anyDuplicated(c(markers,tfs)),all(c(markers,tfs) %in% g$gene))
+groups &lt;- c(&#39;Marker genes&#39;,&#39;Transcription factors&#39;)
+m &lt;- g[match(c(markers,tfs),g$gene),]
+m$group &lt;- rep(groups,c(length(markers),length(tfs)))
+m$label &lt;- ifelse(m$gene==&#39;Izumo1r&#39;,&#39;FR4 (Izumo1r)&#39;,m$gene)
+m$included &lt;- m$detected
+excluded &lt;- m$gene[!m$included]
+m &lt;- m[m$included,]
+fits &lt;- c(&#39;Training fit\n(training data)&#39;,&#39;Projection\n(IGT97-104)&#39;)
+long &lt;- rbind(data.frame(gene=m$gene,label=m$label,group=m$group,fit=fits[1],ratio=m$training_ratio),
+ data.frame(gene=m$gene,label=m$label,group=m$group,fit=fits[2],ratio=m$ratio))
+long$fit &lt;- factor(long$fit,levels=fits)
+long$panel &lt;- factor(long$group,levels=groups,
+ labels=sprintf(&#39;%s (n = %d)&#39;,groups,as.vector(table(factor(m$group,levels=groups)))))
+stopifnot(all(is.finite(long$ratio)),max(long$ratio)&lt;=1.2)
+caption &lt;- paste0(&#39;Training fit: published fit on &#39;,format(run$training_n,big.mark=&#39;,&#39;),
+ &#39; cells (80 batches); fitted residuals_sd^2 / centered sample variance of its input (Figure R1, K=0).\n&#39;,
+ &#39;Projection: the same &#39;,run$n_factors,&#39; gene loadings fixed, refit on the &#39;,format(run$n_cells,big.mark=&#39;,&#39;),
+ &#39; IGT97-104 cells; residual / test-data variance as in panel A.\n&#39;,
+ &#39;Genes detected in &lt;1% of test cells excluded (&#39;,paste(excluded,collapse=&#39;, &#39;),
+ &#39;). TCR constant-region genes are not among the &#39;,format(run$n_genes,big.mark=&#39;,&#39;),&#39; model genes.\n&#39;,
+ &#39;Boxes: median/IQR (whiskers 1.5 x IQR); points: genes. Ratios are descriptive, not an exact EBMF PVE decomposition.&#39;)
+p &lt;- ggplot(long,aes(fit,ratio))+geom_hline(yintercept=1,linetype=2,color=&#39;#555555&#39;)+
+ geom_boxplot(aes(fill=fit),width=.4,outlier.shape=NA,alpha=.55)+
+ geom_line(aes(group=gene),color=&#39;#7F868C&#39;,linewidth=.3,alpha=.7)+
+ geom_point(size=1.5,alpha=.85)+
+ ggrepel::geom_text_repel(data=long[long$fit==fits[2],],aes(label=label),size=2.6,direction=&#39;y&#39;,
+  nudge_x=.45,hjust=0,segment.size=.2,segment.color=&#39;#9AA0A6&#39;,min.segment.length=0,box.padding=.12,
+  max.overlaps=Inf,max.time=Inf,seed=1)+
+ facet_wrap(~panel)+
+ scale_fill_manual(values=c(&#39;#A0A5AB&#39;,&#39;#286DA8&#39;))+
+ scale_x_discrete(expand=expansion(add=c(.5,1)))+
+ scale_y_continuous(breaks=seq(0,1.2,.2),limits=c(0,1.2),expand=expansion(mult=c(.01,.02)))+
+ labs(title=&#39;Variance remaining for classic T-cell marker genes and transcription factors&#39;,
+  subtitle=&#39;Residual variance / gene variance in the data each fit is evaluated on; lines join the same gene&#39;,
+  x=NULL,y=&#39;Residual variance / data variance&#39;,caption=caption)+
+ theme_bw(base_size=12)+theme(legend.position=&#39;none&#39;,panel.grid.minor=element_blank(),
+  plot.title=element_text(face=&#39;bold&#39;),plot.caption=element_text(hjust=0,size=9),strip.text=element_text(size=11))
+ggsave(file.path(assets, &quot;r2b.pdf&quot;),p,width=11,height=8)</code></pre>
+<p><a href="assets/DataIntegration/r2b.pdf"><img
+src="assets/DataIntegration/r2b.png"
+alt="Paired training and held-out residual variance ratios for 29 T-cell markers and 23 transcription factors" /></a></p>
+<div class="figcaption">
+<p><strong>R2B.</strong> Boxplots summarize residual-to-expression
+variance ratios for 29 T-cell markers (left) and 23 transcription
+factors (right). Each line connects the same gene in the training fit
+and held-out projection. A lower ratio means less residual variance
+relative to that gene’s observed variance.</p>
+</div>
+</div>
+<div id="r2c" class="section level3">
+<h3>Figure R2C. Lineage-associated GP loadings in held-out cells</h3>
+<p>To see where the six lineage-associated GPs from Figure 3B were
+active, we sampled equal numbers of cells from seven annotated T-cell
+lineages and the non-T group. Within each group we ordered cells by
+cluster, dominant GP and its loading.</p>
+<pre class="r"><code># The selected sample contains the original 407 cells per group, in display
+# order (lineage, cluster, dominant GP, then decreasing dominant loading).
+sample &lt;- read.csv(file.path(inputs, &quot;structure-sample.csv.gz&quot;))
+sel &lt;- read.csv(file.path(inputs, &quot;lineage_gp_selection.csv&quot;))
+A &lt;- as.matrix(sample[sel$gp])
+rownames(A) &lt;- as.character(seq_len(nrow(A)))
+A &lt;- sweep(A, 2, apply(A, 2, max), &quot;/&quot;)
+groups &lt;- factor(sample$level1, levels = unique(sample$level1))
+n &lt;- as.integer(table(groups)[1])
+stopifnot(all(table(groups) == n))
+ord &lt;- seq_len(nrow(A))
+colnames(A) &lt;- sprintf(&#39;%s (%s)&#39;,sel$gp,sel$lineage)
+p &lt;- structure_plot(A,topics=colnames(A),grouping=groups,loadings_order=ord,gap=20,
+ colors=sel$color,ggplot_call=rasterized_structure_plot_call)+
+ labs(title=&#39;Lineage-defining GPs (Figure 3B) in projected IGT97-104 cells&#39;,
+  subtitle=sprintf(&#39;%d randomly sampled cells per lineage (%s of %s projected cells)&#39;,n,
+   format(nrow(A),big.mark=&#39;,&#39;),format(run$n_cells,big.mark=&#39;,&#39;)),
+  y=&#39;Max-normalized GP loading&#39;,fill=&#39;&#39;,
+  caption=paste0(&#39;Cell loadings from the fixed-F projection, fitted on all IGT97-104 cells. DP (2 cells), thymocyte and unclear excluded; nonT retained.\n&#39;,
+   &#39;Each GP divided by its maximum over the sampled cells; stacks are not row-normalized and can exceed 1.\n&#39;,
+   &#39;Within lineage: ordered by annotated cluster, then dominant GP and its loading. Sampling seed 20260914.\n&#39;,
+   &#39;Projection: &#39;,status,&#39;.&#39;))+
+ theme(legend.position=&#39;bottom&#39;,legend.margin=margin(b=8),axis.text.x=element_text(size=11),
+  plot.title=element_text(face=&#39;bold&#39;),plot.caption=element_text(size=9,hjust=0))+
+ guides(fill=guide_legend(nrow=1))
+ggsave(file.path(assets, &quot;r2c.pdf&quot;),p,width=14,height=6.3)</code></pre>
+<p><a href="assets/DataIntegration/r2c.pdf"><img
+src="assets/DataIntegration/r2c.png"
+alt="Six lineage-associated GP loadings in 3,256 held-out cells grouped by annotated lineage" /></a></p>
+<div class="figcaption">
+<p><strong>R2C.</strong> Each bar is one of 3,256 held-out cells (407
+per group). The six colors show six GP loadings, each divided by its
+maximum across the displayed cells. Segment heights therefore show
+relative activity for each GP, and the total height can exceed one.</p>
+</div>
+</div>
+<div id="r2d" class="section level3">
+<h3>Figure R2D. Cluster AUC in held-out batches</h3>
+<p>For each GP, we chose the cluster with the highest one-vs-rest
+training AUC among 63 shared clusters (at least 100 training and 50
+held-out cells per cluster). We then scored the same GP–cluster pair in
+58,457 held-out T cells, excluding thymocytes, non-T and unclear labels,
+and NOD pancreas samples. Higher loading predicts cluster membership in
+both cohorts.</p>
+<pre class="r"><code>cut &lt;- 0.8
+res &lt;- read.csv(file.path(inputs, &quot;heldout-auc.csv&quot;))
+x &lt;- subset(res, dimension == &quot;cluster&quot; &amp; training_max_auc &gt;= cut)
+x$zero &lt;- x$test_nonzero_fraction==0
+x$text &lt;- sprintf(&#39;%s (%s)&#39;,x$gp,x$training_category)
+act &lt;- x[!x$zero,]
+p &lt;- ggplot(x,aes(training_max_auc,test_auc_same_category))+
+ geom_abline(slope=1,intercept=0,linetype=2,color=&#39;#555555&#39;)+
+ geom_hline(yintercept=cut,linetype=&#39;dotted&#39;,color=&#39;#999999&#39;)+
+ geom_point(data=act,color=&#39;#286DA8&#39;,size=2,alpha=.85)+
+ geom_point(data=x[x$zero,],color=&#39;#7F868C&#39;,shape=4,size=2)+
+ geom_text_repel(aes(label=text),color=&#39;#333333&#39;,size=2.4,min.segment.length=0,seed=1,max.overlaps=Inf,max.time=Inf,
+  segment.size=.2,segment.alpha=.6,box.padding=.25,point.padding=.1)+
+ scale_x_continuous(limits=c(cut,1))+
+ labs(title=&#39;Cluster-predictive GPs in projected IGT97-104 cells&#39;,
+  subtitle=sprintf(&#39;%d GPs with training max AUC &gt;= %.1f over %d level-2 clusters shared by both data sets\nMedian AUC %.3f (training) vs %.3f (test); %d of %d at or above %.1f in test&#39;,
+   nrow(x),cut,x$n_shared_categories[1],median(act$training_max_auc),median(act$test_auc_same_category),
+   sum(act$test_auc_same_category&gt;=cut),nrow(act),cut),
+  x=&#39;Training max AUC (best cluster)&#39;,y=&#39;Test AUC for the same GP and cluster&#39;,
+  caption=sprintf(&#39;Label: GP (cluster with the highest training AUC).\nCrosses: %d GPs zero in every test cell (AUC 0.5 by construction); medians exclude them.&#39;,sum(x$zero)))+
+ theme_bw(base_size=12)+theme(panel.grid.minor=element_blank(),
+  plot.title=element_text(face=&#39;bold&#39;),plot.caption=element_text(hjust=0,size=9))
+ggsave(file.path(assets, &quot;r2d.pdf&quot;),p,width=9,height=9)</code></pre>
+<p><a href="assets/DataIntegration/r2d.pdf"><img
+src="assets/DataIntegration/r2d.png"
+alt="Training versus held-out AUC for 67 GPs, each labeled with its training-selected cluster" /></a></p>
+<div class="figcaption">
+<p><strong>R2D.</strong> Each point compares training AUC (x) and
+held-out AUC (y) for one of 67 GPs with training AUC ≥ 0.8. The diagonal
+marks equal AUC. Crosses mark three GPs with all-zero held-out loadings
+(AUC 0.5). Median held-out AUC is 0.948 across all 67 GPs and 0.950
+among the 64 with nonzero loadings.</p>
+</div>
+</div>
+<div id="r2e" class="section level3">
+<h3>Figure R2E. Fraction of gene expression variance explained</h3>
+<p>We reconstructed expression from the loadings and all 200 gene
+vectors. For each gene, we divided the across-cell variance of its
+reconstruction residuals by its observed expression variance and
+subtracted that ratio from one. We included one external cohort to
+compare the same measure across datasets.</p>
+<pre class="r"><code>d &lt;- read.csv(file.path(inputs, &quot;reconstruction.csv.gz&quot;))
+d$ratio &lt;- d$centred_resid_var / d$data_var
+d$dataset &lt;- factor(d$dataset, unique(d$dataset))
+tests &lt;- setdiff(levels(d$dataset), &#39;Training (IGT1-96)&#39;)
+common &lt;- Reduce(intersect, split(d$gene, d$dataset))
+det &lt;- Reduce(intersect, lapply(tests, function(s) d$gene[d$dataset == s &amp; d$detect &gt;= .01]))
+# Top 1,000 genes by training data variance among the genes present in every dataset.
+trv &lt;- d[d$dataset == &#39;Training (IGT1-96)&#39; &amp; d$gene %in% common, ]
+top &lt;- head(trv$gene[order(-trv$data_var)], 1000)
+dcol &lt;- setNames(c(&quot;#6b6b6b&quot;, &quot;#2a78d6&quot;, &quot;#eb6834&quot;), levels(d$dataset))
+sets &lt;- list(top = top, detected = intersect(det, common))
+g2 &lt;- rbind(data.frame(d[d$gene %in% sets$top, ], set = sprintf(&#39;Top %d genes by training variance&#39;, length(sets$top))),
+            data.frame(d[d$gene %in% sets$detected, ], set = sprintf(&#39;%d genes detected in &gt;= 1%% of cells in every test dataset&#39;, length(sets$detected))))
+g2$set &lt;- factor(g2$set, unique(g2$set))
+fl &lt;- 1e-3
+g2$explained &lt;- 1 - g2$ratio
+g2$y &lt;- pmax(g2$explained, fl)
+ne &lt;- do.call(rbind, lapply(split(g2, list(g2$dataset, g2$set), drop = TRUE), function(x) data.frame(
+  dataset = x$dataset[1], set = x$set[1], median = median(x$explained), n_ge_0.3 = sum(x$explained &gt;= .3),
+  n_ge_0.1 = sum(x$explained &gt;= .1), n_floor = sum(x$explained &lt;= fl), n = nrow(x))))
+pe &lt;- ggplot(g2, aes(dataset, y, colour = dataset)) +
+  geom_hline(yintercept = c(.1, .3), colour = &#39;grey80&#39;, linewidth = .3) +
+  geom_boxplot(width = .55, outlier.size = .35) +
+  geom_text(data = ne, aes(y = 1.6, label = sprintf(&#39;&gt;= 0.3: %d\n&gt;= 0.1: %d&#39;, n_ge_0.3, n_ge_0.1)), size = 2.5,
+            colour = &#39;grey20&#39;, lineheight = .9) +
+  geom_text(data = ne, aes(y = fl * .62, label = sprintf(&#39;&lt;= 0.001: %d&#39;, n_floor)), size = 2.5, colour = &#39;grey35&#39;) +
+  geom_text(data = ne, aes(y = median, label = sprintf(&#39;%.3f&#39;, median)), nudge_x = .38, hjust = 0, size = 2.5, colour = &#39;grey20&#39;) +
+  facet_wrap(~set, ncol = 2) + scale_x_discrete(expand = expansion(add = c(.6, 1))) +
+  scale_y_log10(breaks = c(.001, .003, .01, .03, .1, .3, 1), labels = c(&#39;&lt;= 0.001&#39;, &#39;0.003&#39;, &#39;0.01&#39;, &#39;0.03&#39;, &#39;0.1&#39;, &#39;0.3&#39;, &#39;1&#39;)) +
+  coord_cartesian(ylim = c(fl * .5, 2.2)) + scale_colour_manual(values = dcol, guide = &#39;none&#39;) +
+  labs(x = NULL, y = &#39;Fraction of variance explained by the GPs (log scale)&#39;,
+       subtitle = paste0(&#39;Fixed-F EBMF on original counts (training: the GP fit). 1 - var(Y - LF\&#39;) / var(Y) per gene;\n&#39;,
+                         &#39;counts of genes explained &gt;= 0.3 and &gt;= 0.1 above each box; median to the right&#39;)) +
+  theme_minimal(base_size = 9) + theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 20, hjust = 1))
+ggsave(file.path(assets, &quot;r2e.pdf&quot;), pe, width = 7.5, height = 4.8)</code></pre>
+<p><a href="assets/DataIntegration/r2e.pdf"><img
+src="assets/DataIntegration/r2e.png"
+alt="Gene-wise fraction of expression variance explained in training, held-out cells and the GSE234317 comparison cohort" /></a></p>
+<div class="figcaption">
+<p><strong>R2E.</strong> Boxes show the fraction of expression variance
+explained per gene. Among the top 1,000 genes by training variance
+(left), the median is 12.8% in training, 9.7% in IGT97–104 and 1.7% in
+the external meninges dataset GSE234317. The right panel includes 8,298
+genes detected in at least 1% of cells in both test datasets. Values ≤
+0.001 share the bottom position on the log scale.</p>
+</div>
+</div>
+<div id="gene-variance" class="section level3">
+<h3>Gene-specific residual variance across fits</h3>
+<p>To check whether genes with high residual variance in training also
+had high residual variance after projection, we matched the two fitted
+variances by gene and plotted them on log scales.</p>
+<pre class="python"><code>def figure_variance():
+    g = pd.read_csv(INPUTS / &quot;variance.csv.gz&quot;)
+    assert len(g) == 19805 and g.gene.is_unique
+    fig, a = plt.subplots(figsize=(5.5, 4.9))
+    fig.subplots_adjust(left=0.17, right=0.97, bottom=0.14, top=0.96)
+    cols = [&quot;training_fit_variance&quot;, &quot;projection_variance&quot;]
+    logv = np.log10(g[cols])
+    assert np.isfinite(logv).all().all()
+    lo, hi = np.floor(logv.min().min()), np.ceil(logv.max().max())
+    cmap = colors.LinearSegmentedColormap.from_list(&quot;density&quot;, [&quot;#bedbd6&quot;, &quot;#418e85&quot;, &quot;#093e42&quot;])
+    a.hexbin(
+        logv.iloc[:, 0],
+        logv.iloc[:, 1],
+        gridsize=49,
+        bins=&quot;log&quot;,
+        mincnt=1,
+        cmap=cmap,
+        extent=(lo, hi, lo, hi),
+        linewidths=0,
+    )
+    a.plot([lo, hi], [lo, hi], ls=&quot;--&quot;, color=&quot;#49555d&quot;, lw=0.9)
+    ticks = np.arange(-6, hi + 0.01, 2)
+    for axis in [a.xaxis, a.yaxis]:
+        axis.set_major_locator(ticker.FixedLocator(ticks))
+        axis.set_major_formatter(ticker.FuncFormatter(lambda x, pos: r&quot;$10^{%d}$&quot; % x))
+    a.set(
+        xlim=(lo, hi),
+        ylim=(lo, hi),
+        xlabel=&quot;Training residual variance&quot;,
+        ylabel=&quot;Held-out residual variance&quot;,
+        aspect=&quot;equal&quot;,
+    )
+    finish(fig, &quot;gene-variance&quot;)</code></pre>
+<p><a href="assets/DataIntegration/gene-variance.pdf"><img
+src="assets/DataIntegration/gene-variance.png"
+alt="Training versus held-out fitted residual variances for 19,805 genes" /></a></p>
+<div class="figcaption">
+<p><strong>Gene-specific residual variance.</strong> The x-axis shows
+training residual variance and the y-axis shows held-out residual
+variance for 19,805 genes. Darker hexagons contain more genes. The
+diagonal marks equal variance (Spearman ρ = 0.986).</p>
+</div>
+</div>
+<div id="held-out-auc" class="section level3">
+<h3>Lineage AUC in held-out batches</h3>
+<p>We repeated the one-vs-rest analysis at the broader lineage level
+using the same held-out T cells. For each GP, we chose its best training
+lineage among those with at least 1,000 training and 50 held-out cells,
+then kept GPs with training AUC ≥ 0.8.</p>
+<pre class="python"><code>def auc_panel(ax, x, y, zero, letter, title, ylabel):
+    assert (
+        np.isfinite(x).all()
+        and np.isfinite(y).all()
+        and x.between(0.8, 1).all()
+        and y.between(0.35, 1).all()
+    )
+    ax.axhline(0.5, color=&quot;#b0b7bb&quot;, ls=&quot;:&quot;, lw=1)
+    ax.plot([0.79, 1.005], [0.79, 1.005], color=&quot;#70818a&quot;, ls=&quot;--&quot;, lw=1)
+    ax.scatter(
+        x[~zero], y[~zero], s=31, c=TEST, alpha=0.78, linewidths=0.35, edgecolors=&quot;white&quot;, zorder=3
+    )
+    if zero.any():
+        assert (y[zero] == 0.5).all()
+        ax.scatter(x[zero], y[zero], marker=&quot;x&quot;, s=38, c=INK, lw=1.3, zorder=4)
+    ax.set(xlim=(0.79, 1.008), ylim=(0.35, 1.025), xlabel=&quot;Training AUC&quot;, ylabel=ylabel)
+    ax.set_xticks([0.8, 0.85, 0.9, 0.95, 1.0])
+    ax.set_yticks([0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
+    heading(ax, letter, title)
+    ax.text(
+        1,
+        1.055,
+        f&quot;{len(y)} GPs  ·  Median {np.median(y):.3f}&quot;,
+        transform=ax.transAxes,
+        fontsize=8.5,
+        color=INK,
+        ha=&quot;right&quot;,
+        va=&quot;bottom&quot;,
+    )
+
+def figure_lineage_auc():
+    h = pd.read_csv(INPUTS / &quot;heldout-auc.csv&quot;)
+    d = h[h.dimension == &quot;lineage&quot;]
+    assert len(d) == 7 and d.gp.is_unique
+    fig, ax = plt.subplots(figsize=(5.8, 4.1))
+    fig.subplots_adjust(left=0.14, right=0.96, top=0.86, bottom=0.16)
+    auc_panel(
+        ax,
+        d.training_max_auc,
+        d.test_auc_same_category,
+        d.test_nonzero_fraction == 0,
+        &quot;&quot;,
+        &quot;Lineage&quot;,
+        &quot;Held-out AUC&quot;,
+    )
+    offsets = {
+        &quot;GP22&quot;: (9, 8),
+        &quot;GP29&quot;: (-10, 10),
+        &quot;GP30&quot;: (-8, 9),
+        &quot;GP58&quot;: (9, -7),
+        &quot;GP68&quot;: (-10, -16),
+        &quot;GP80&quot;: (6, -18),
+        &quot;GP127&quot;: (-4, -26),
+    }
+    for row in d.itertuples():
+        dx, dy = offsets[row.gp]
+        ax.annotate(
+            f&quot;{row.gp} · {row.training_category}&quot;,
+            (row.training_max_auc, row.test_auc_same_category),
+            xytext=(dx, dy),
+            textcoords=&quot;offset points&quot;,
+            fontsize=7.4,
+            ha=&quot;left&quot; if dx &gt; 0 else &quot;right&quot;,
+            va=&quot;center&quot;,
+            color=INK,
+            arrowprops={&quot;arrowstyle&quot;: &quot;-&quot;, &quot;color&quot;: &quot;#85969d&quot;, &quot;linewidth&quot;: 0.6, &quot;shrinkB&quot;: 3},
+        )
+    finish(fig, &quot;heldout-auc&quot;)</code></pre>
+<p><a href="assets/DataIntegration/heldout-auc.pdf"><img
+src="assets/DataIntegration/heldout-auc.png"
+alt="Training versus held-out lineage AUC for seven GPs" /></a></p>
+<div class="figcaption">
+<p><strong>Lineage AUC.</strong> Each point is one of seven GPs, labeled
+with its training-selected lineage. The axes show training and held-out
+AUC for that same lineage. Median held-out AUC is 0.949.</p>
+</div>
+</div>
+</div>
+<div id="external" class="section level2">
+<h2>2. Projection into external T-RBI datasets</h2>
+<p>We asked whether a GP that identifies a cluster in ImmGen-T also
+scores that cluster highly across 17 independent T-RBI studies. T-RBI
+supplied the scANVI-predicted cluster labels, which we mapped to the
+ImmGen-T names.</p>
+<p><strong>Method B · Single-GP up-signature projection.</strong> For
+each GP, we selected genes with positive weights above 10% of its
+largest absolute training weight, then intersected this up-signature
+with the 8,737 model genes measured in every study. We pooled the cells,
+initialized their loadings by unweighted single-GP NNLS and ran up to
+three EBMF backfitting iterations. Each fit updated cell loadings and
+gene-specific residual variances while keeping that single GP’s gene
+weights fixed.</p>
+<pre class="r"><code># Y contains the shared genes in the same order as shared_genes.
+# F contains the original training weights, before the shared-gene restriction.
+cutoff &lt;- 0.1 * max(abs(F[, gp]))
+v &lt;- F[shared_genes, gp]
+keep &lt;- v &gt; cutoff
+y &lt;- Y[, keep, drop = FALSE]
+f &lt;- matrix(v[keep], ncol = 1)
+l0 &lt;- pmax(as.numeric(y %*% f) / sum(f^2), 0)
+
+fit &lt;- flash_init(y, S = noise_floor_sd, var_type = 2L)
+fit &lt;- flash_factors_init(fit, list(matrix(l0, ncol = 1), f),
+                          ebnm_fn = c(ebnm_point_exponential, ebnm_point_laplace))
+fit &lt;- flash_factors_fix(fit, 1L, which_dim = &quot;factors&quot;)
+fit &lt;- flash_set_conv_crit(fit, flash_conv_crit_elbo_diff, tol = 1e-6)
+fit &lt;- flash_backfit(fit, maxiter = 3L, extrapolate = TRUE, warmstart = TRUE)</code></pre>
+<div id="external-auc" class="section level3">
+<h3>Figure 3. Cluster AUC across 17 external studies</h3>
+<p>For each GP, we chose its highest-AUC training cluster among clusters
+with at least 100 training and 20 pooled external cells. We retained
+pairs with training AUC ≥ 0.8 and compared their external AUCs with and
+without cross-study cell pairs.</p>
+<pre class="python"><code>def auc_panel(ax, x, y, zero, letter, title, ylabel):
+    assert (
+        np.isfinite(x).all()
+        and np.isfinite(y).all()
+        and x.between(0.8, 1).all()
+        and y.between(0.35, 1).all()
+    )
+    ax.axhline(0.5, color=&quot;#b0b7bb&quot;, ls=&quot;:&quot;, lw=1)
+    ax.plot([0.79, 1.005], [0.79, 1.005], color=&quot;#70818a&quot;, ls=&quot;--&quot;, lw=1)
+    ax.scatter(
+        x[~zero], y[~zero], s=31, c=TEST, alpha=0.78, linewidths=0.35, edgecolors=&quot;white&quot;, zorder=3
+    )
+    if zero.any():
+        assert (y[zero] == 0.5).all()
+        ax.scatter(x[zero], y[zero], marker=&quot;x&quot;, s=38, c=INK, lw=1.3, zorder=4)
+    ax.set(xlim=(0.79, 1.008), ylim=(0.35, 1.025), xlabel=&quot;Training AUC&quot;, ylabel=ylabel)
+    ax.set_xticks([0.8, 0.85, 0.9, 0.95, 1.0])
+    ax.set_yticks([0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
+    heading(ax, letter, title)
+    ax.text(
+        1,
+        1.055,
+        f&quot;{len(y)} GPs  ·  Median {np.median(y):.3f}&quot;,
+        transform=ax.transAxes,
+        fontsize=8.5,
+        color=INK,
+        ha=&quot;right&quot;,
+        va=&quot;bottom&quot;,
+    )
+
+def figure_external_auc():
+    e = pd.read_csv(INPUTS / &quot;external-auc.csv&quot;)
+    assert len(e) == 65 and e.gp.is_unique
+    fig, axes = plt.subplots(1, 2, figsize=(10.3, 4.0))
+    fig.subplots_adjust(left=0.09, right=0.98, top=0.85, bottom=0.175, wspace=0.30)
+    for ax, col, letter, title in zip(
+        axes,
+        [&quot;external_auc&quot;, &quot;within_study_auc&quot;],
+        &quot;AB&quot;,
+        [&quot;Pooled cells&quot;, &quot;Within-study cell pairs&quot;],
+    ):
+        auc_panel(ax, e.training_auc, e[col], e.all_zero, letter, title, &quot;External AUC&quot;)
+    finish(fig, &quot;external-auc&quot;)</code></pre>
+<p><a href="assets/DataIntegration/external-auc.pdf"><img
+src="assets/DataIntegration/external-auc.png"
+alt="Training versus external AUC for the same 65 GP–cluster pairs, pooled and within studies" /></a></p>
+<div class="figcaption">
+<p><strong>Figure 3.</strong> Each point compares training AUC (x) with
+external AUC (y) for one of 65 GP–cluster pairs in 317,809 T cells.
+<strong>A.</strong> Pooled AUC compares target and other cells across
+all 17 studies (median 0.839). <strong>B.</strong> Within-study AUC uses
+the same fitted loadings and compares cells only within each study,
+weighting by the number of target–other cell pairs (median 0.838).</p>
+</div>
+<details>
+<summary>
+Projection method comparison
+</summary>
+<p>Median cluster AUC for the training-selected targets in each cohort.
+Dashes indicate combinations without a completed fit.</p>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Method</th>
+<th align="left">Genes</th>
+<th align="right">Held-out</th>
+<th align="right">Meninges</th>
+<th align="right">17 pooled</th>
+<th align="right">17 within-study</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Joint NNLS</td>
+<td align="left">All</td>
+<td align="right">0.727</td>
+<td align="right">0.562</td>
+<td align="right">0.712</td>
+<td align="right">0.659</td>
+</tr>
+<tr class="even">
+<td align="left">Joint NNLS → EBMF</td>
+<td align="left">All</td>
+<td align="right">0.948</td>
+<td align="right">0.581</td>
+<td align="right">—</td>
+<td align="right">—</td>
+</tr>
+<tr class="odd">
+<td align="left">Joint NNLS → EBMF</td>
+<td align="left">Detected</td>
+<td align="right">—</td>
+<td align="right">0.672</td>
+<td align="right">—</td>
+<td align="right">—</td>
+</tr>
+<tr class="even">
+<td align="left">Joint weighted NNLS</td>
+<td align="left">All</td>
+<td align="right">0.935</td>
+<td align="right">0.771</td>
+<td align="right">0.710</td>
+<td align="right">0.680</td>
+</tr>
+<tr class="odd">
+<td align="left">Single-GP weighted NNLS</td>
+<td align="left">Up</td>
+<td align="right">0.950</td>
+<td align="right">0.824</td>
+<td align="right">0.830</td>
+<td align="right">0.828</td>
+</tr>
+<tr class="even">
+<td align="left">Single-GP weighted NNLS</td>
+<td align="left">Up/down</td>
+<td align="right">0.886</td>
+<td align="right">0.650</td>
+<td align="right">0.779</td>
+<td align="right">0.778</td>
+</tr>
+<tr class="odd">
+<td align="left">Single-GP weighted NNLS</td>
+<td align="left">All</td>
+<td align="right">0.789</td>
+<td align="right">0.585</td>
+<td align="right">0.677</td>
+<td align="right">0.688</td>
+</tr>
+<tr class="even">
+<td align="left">Single-GP NNLS</td>
+<td align="left">Up</td>
+<td align="right">0.935</td>
+<td align="right">0.845</td>
+<td align="right">0.797</td>
+<td align="right">0.795</td>
+</tr>
+<tr class="odd">
+<td align="left">Single-GP NNLS</td>
+<td align="left">Up/down</td>
+<td align="right">0.783</td>
+<td align="right">0.581</td>
+<td align="right">0.751</td>
+<td align="right">0.717</td>
+</tr>
+<tr class="even">
+<td align="left">Single-GP NNLS</td>
+<td align="left">All</td>
+<td align="right">0.860</td>
+<td align="right">0.581</td>
+<td align="right">0.735</td>
+<td align="right">0.689</td>
+</tr>
+<tr class="odd">
+<td align="left">Single-GP NNLS → EBMF</td>
+<td align="left">Up</td>
+<td align="right">0.960</td>
+<td align="right">0.808</td>
+<td align="right">0.839</td>
+<td align="right">0.838</td>
+</tr>
+<tr class="even">
+<td align="left">Single-GP NNLS → EBMF</td>
+<td align="left">Up/down</td>
+<td align="right">0.923</td>
+<td align="right">0.686</td>
+<td align="right">0.814</td>
+<td align="right">0.779</td>
+</tr>
+<tr class="odd">
+<td align="left">Single-GP NNLS → EBMF</td>
+<td align="left">All</td>
+<td align="right">0.908</td>
+<td align="right">0.588</td>
+<td align="right">0.861</td>
+<td align="right">0.814</td>
+</tr>
+</tbody>
+</table>
+<p>Weighted NNLS uses inverse training residual variances. The meninges
+cohort is GSE234317.</p>
+</details>
+<br>
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-sessioninfo" data-toggle="collapse" data-target="#workflowr-sessioninfo" style="display: block;">
+<span class="glyphicon glyphicon-wrench" aria-hidden="true"></span>
+Session information
+</button>
+</p>
+<div id="workflowr-sessioninfo" class="collapse">
+<pre class="r"><code>sessionInfo()</code></pre>
+<pre><code>R version 4.3.3 (2024-02-29)
+Platform: x86_64-conda-linux-gnu (64-bit)
+Running under: CentOS Linux 8
+
+Matrix products: default
+BLAS/LAPACK: /software/python-anaconda-2022.05-el8-x86_64/lib/libopenblasp-r0.3.27.so;  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=en_US.utf8       LC_NUMERIC=C             
+ [3] LC_TIME=en_US.utf8        LC_COLLATE=en_US.utf8    
+ [5] LC_MONETARY=en_US.utf8    LC_MESSAGES=en_US.utf8   
+ [7] LC_PAPER=en_US.utf8       LC_NAME=C                
+ [9] LC_ADDRESS=C              LC_TELEPHONE=C           
+[11] LC_MEASUREMENT=en_US.utf8 LC_IDENTIFICATION=C      
+
+time zone: UTC
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+loaded via a namespace (and not attached):
+ [1] Matrix_1.6-5      jsonlite_1.8.8    compiler_4.3.3    promises_1.5.0   
+ [5] Rcpp_1.1.2        stringr_1.5.1     git2r_0.36.2      later_1.4.8      
+ [9] jquerylib_0.1.4   png_0.1-9         yaml_2.3.8        fastmap_1.2.0    
+[13] reticulate_1.47.0 lattice_0.22-6    R6_2.5.1          workflowr_1.7.2  
+[17] knitr_1.46        tibble_3.2.1      rprojroot_2.1.1   bslib_0.7.0      
+[21] pillar_1.9.0      rlang_1.3.0       utf8_1.2.4        cachem_1.1.0     
+[25] stringi_1.8.3     httpuv_1.6.17     xfun_0.43         fs_1.6.4         
+[29] sass_0.4.9        otel_0.2.0        cli_3.6.2         magrittr_2.0.3   
+[33] digest_0.6.35     grid_4.3.3        lifecycle_1.0.4   vctrs_0.6.5      
+[37] evaluate_0.23     glue_1.7.0        whisker_0.4.1     fansi_1.0.6      
+[41] rmarkdown_2.26    tools_4.3.3       pkgconfig_2.0.3   htmltools_0.5.8.1</code></pre>
+</div>
+</div>
+</div>
+
+
+<!-- Adjust MathJax settings so that all math formulae are shown using
+TeX fonts only; see
+https://docs.mathjax.org/en/latest/web/configuration.html. This will make
+the presentation more consistent at the cost of the webpage sometimes
+taking slightly longer to load. Note that this only works because the
+footer is added to webpages before the MathJax javascript. -->
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": { availableFonts: ["TeX"] }
+  });
+</script>
+
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = false;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
