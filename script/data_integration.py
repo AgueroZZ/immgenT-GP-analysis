@@ -40,14 +40,6 @@ def refresh_data():
     genes.to_csv(INPUTS / "variance.csv.gz", index=False, compression=gzip)
     for name in ("projection_run", "lineage_gp_selection"):
         copyfile(experiment / "data" / (name + ".csv"), INPUTS / (name + ".csv"))
-    # Keep the selected sample in display order for the structure plot.
-    order = pd.read_csv(tables / "R2C_cell_order.csv", usecols=["cell", "plot_position"])
-    raw = pd.read_csv(experiment / "data/lineage_gp_loadings.csv", dtype=str)
-    sample = order.merge(raw, on="cell", validate="one_to_one").sort_values("plot_position")
-    gps = pd.read_csv(INPUTS / "lineage_gp_selection.csv").gp.tolist()
-    sample[["level1", *gps]].to_csv(
-        INPUTS / "structure-sample.csv.gz", index=False, compression=gzip
-    )
     moments = pd.read_csv(
         EXT / "compare/residual_sd/residual_decomposition.csv",
         dtype=str,

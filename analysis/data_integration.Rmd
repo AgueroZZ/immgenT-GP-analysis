@@ -84,17 +84,17 @@ For each gene, we subtracted the residual variance ratio in Figures 1 and 2 from
 **Figure 3.** Boxes show the fraction of expression variance explained per gene. Among the top 1,000 genes by training variance (left), the median is 12.8% in training, 9.7% in IGT97–104 and 1.7% in the external meninges dataset GSE234317. The right panel shows 8,298 genes detected in at least 1% of cells in both test cohorts. Labels give the median for each box. Values at or below 0.1% share the bottom position on the log scale.
 :::
 
-### Figure 4. Lineage-associated GP loadings in held-out cells {#lineage-loadings}
+### Figure 4. Lineage-associated GP loadings in training and held-out cells {#lineage-loadings}
 
-To see where six GPs selected for their lineage associations in training were active, we sampled equal numbers of cells from seven annotated T-cell lineages and the non-T group. Within each group we ordered cells by cluster, dominant GP and its loading.
+We reproduced the training structure plot from manuscript Figure 3B and aligned the held-out projection beneath it. Within each lineage, we ordered held-out cells by the position of their closest displayed training cell, using Euclidean distance across the six GP loadings. [Manuscript Figure 3B](Figure3.html#fig3b) · [Training bar order code](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/figure3b_bar_order.py)
 
 ```{r lineage-loadings-code, code=code_for(r_script, "doc:lineage-loadings"), eval=FALSE}
 ```
 
-[![Six lineage-associated GP loadings in 3,256 held-out cells grouped by annotated lineage](assets/DataIntegration/lineage-loadings.png)](assets/DataIntegration/lineage-loadings.pdf)
+[![Stacked training and held-out structure plots of six GPs across the same seven T-cell lineages](assets/DataIntegration/lineage-loadings.png)](assets/DataIntegration/lineage-loadings.pdf)
 
 ::: {.figcaption}
-**Figure 4.** Each bar is one of 3,256 held-out cells (407 per group). The six colors show six GP loadings, each divided by its maximum across the displayed cells. Segment heights therefore show relative activity for each GP, and the total height can exceed one.
+**Figure 4.** Each bar is one cell. The upper row shows the 10,000 training cells displayed in manuscript Figure 3B. The lower row shows all 67,113 held-out cells in those seven lineages. Colors and segment heights show the six GPs and their raw loadings on a shared scale. Each lineage has the same width in both rows for alignment, with widths set by the training sample. Triangles mark the 12 held-out cells whose summed loading exceeds the display limit of 1.5 (maximum 9.73).
 :::
 
 ### Figure 5. Cluster AUC in held-out batches {#cluster-auc}

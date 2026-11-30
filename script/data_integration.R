@@ -3,8 +3,6 @@
 #   python3 script/data_integration.py --refresh-data
 library(ggplot2)
 library(ggrepel)
-library(fastTopics)
-source("code/R/structure_plot_panels.R")
 
 inputs <- "experiments/data_integration/site_inputs"
 assets <- "analysis/assets/DataIntegration"
@@ -79,21 +77,84 @@ p <- ggplot(paired, aes(fit, ratio)) +
 ggsave(file.path(assets, "marker-variance.pdf"), p, width = 8.4, height = 6.0, device = cairo_pdf)
 
 # --- doc:lineage-loadings ---
-# The sampled cells are stored in display order (lineage, cluster, dominant GP and loading).
-cells <- read.csv(file.path(inputs, "structure-sample.csv.gz"))
 programs <- read.csv(file.path(inputs, "lineage_gp_selection.csv"))
-loadings <- as.matrix(cells[programs$gp])
-rownames(loadings) <- seq_len(nrow(loadings))
-loadings <- sweep(loadings, 2, apply(loadings, 2, max), "/")
-colnames(loadings) <- sprintf("%s (%s)", programs$gp, programs$lineage)
-lineage <- factor(cells$level1, levels = unique(cells$level1))
-p <- structure_plot(loadings, topics = colnames(loadings), grouping = lineage,
-                    loadings_order = seq_len(nrow(cells)), gap = 30, colors = programs$color,
-                    ggplot_call = rasterized_structure_plot_call) +
-  labs(x = "Held-out cells grouped by lineage", y = "Max-normalized GP loading", fill = NULL) +
-  figure_theme + theme(legend.position = "bottom", legend.text = element_text(size = 9)) +
+train <- readRDS("data/L_pm_filtered.rds")
+colnames(train) <- sub("^K", "GP", colnames(train))
+train <- train[, programs$gp, drop = FALSE]
+meta <- readRDS("experiments/external_query/meta/training_cell_meta.rds")
+lineage <- meta[rownames(train), "annotation_level1"]
+stopifnot(!anyNA(lineage), is.factor(lineage))
+# Repeat the sampling from manuscript Figure 3B.
+set.seed(1234)
+common <- which(lineage %in% c("CD4", "CD8"))
+pool <- sort(c(sample(common, 100000), which(!lineage %in% c("CD4", "CD8", "thymocyte", "DP"))))
+sampled <- pool[sample.int(length(pool), 10000)]
+topics <- colnames(train)[order(colMeans(train[pool, , drop = FALSE]))]
+colors <- setNames(programs$color, programs$gp)[topics]
+lineages <- c("CD8", "CD4", "Treg", "gdT", "CD8aa", "Tz", "DN")
+
+# Recover the fixed training display order from the manuscript PDF. A new t-SNE
+# run can reorder cells even with the same seed on a different software build.
+sample_file <- tempfile(fileext = ".csv")
+write.csv(data.frame(lineage = lineage[sampled], train[sampled, , drop = FALSE]),
+          sample_file, row.names = FALSE)
+order_output <- system2("python3", c("script/figure3b_bar_order.py", shQuote(sample_file)), stdout = TRUE)
+unlink(sample_file)
+stopifnot(is.null(attr(order_output, "status")))
+bar_order <- as.integer(order_output)
+stopifnot(identical(sort(bar_order), seq_along(sampled)))
+ref_values <- train[sampled[bar_order], topics, drop = FALSE]
+ref_lineage <- factor(lineage[sampled[bar_order]], levels = lineages)
+ref_x <- seq_along(ref_lineage) + 40 * (as.integer(ref_lineage) - 1)
+ticks <- as.numeric(tapply(ref_x, ref_lineage, mean))
+
+held <- read.csv("experiments/data_integration/data/lineage_gp_loadings.csv")
+held <- subset(held, level1 %in% lineages)
+# Sort each held-out lineage by its closest training profile on the six raw loadings.
+# Give its bars the same total width as the corresponding training block.
+held_blocks <- lapply(lineages, function(group) {
+  ix <- which(ref_lineage == group)
+  values <- as.matrix(held[held$level1 == group, topics, drop = FALSE])
+  nearest <- RANN::nn2(ref_values[ix, , drop = FALSE], values, k = 1)
+  values <- values[order(nearest$nn.idx[, 1], nearest$nn.dists[, 1]), , drop = FALSE]
+  width <- length(ix) / nrow(values)
+  x <- min(ref_x[ix]) - 0.5 + (seq_len(nrow(values)) - 0.5) * width
+  list(values = values, x = x, width = width)
+})
+
+# Stack the six raw loadings in the manuscript legend order, on one common y-axis.
+rectangles <- function(values, x, width, cohort) {
+  bottom <- numeric(nrow(values))
+  layers <- vector("list", length(topics))
+  for (i in rev(seq_along(topics))) {
+    top <- bottom + values[, topics[i]]
+    layers[[i]] <- data.frame(xmin = x - width / 2, xmax = x + width / 2,
+                              ymin = bottom, ymax = top, topic = topics[i], cohort = cohort)
+    bottom <- top
+  }
+  do.call(rbind, layers)
+}
+panels <- rbind(rectangles(ref_values, ref_x, 1, "Training"),
+                do.call(rbind, lapply(held_blocks, function(b)
+                  rectangles(b$values, b$x, b$width, "Held-out"))))
+panels$cohort <- factor(panels$cohort, levels = c("Training", "Held-out"))
+# Use the training detail range in both rows and flag bars that extend beyond it.
+display_max <- 1.5
+overflow <- subset(panels, topic == topics[1] & ymax > display_max)
+p <- ggplot(panels, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = topic)) +
+  ggrastr::rasterise(geom_rect(colour = NA), dpi = 320) +
+  geom_point(data = overflow, aes(x = (xmin + xmax) / 2, y = display_max),
+             inherit.aes = FALSE, shape = 17, size = 1.4, colour = ink) +
+  coord_cartesian(ylim = c(0, display_max + 0.035)) +
+  facet_grid(cohort ~ ., switch = "y") +
+  scale_fill_manual(values = colors, breaks = topics) +
+  scale_x_continuous(breaks = ticks, labels = lineages, expand = c(0, 0)) +
+  scale_y_continuous(breaks = seq(0, display_max, 0.5), expand = c(0, 0)) +
+  labs(x = NULL, y = "GP loading", fill = NULL) + figure_theme +
+  theme(legend.position = "bottom", strip.placement = "outside",
+        panel.spacing.y = grid::unit(0.35, "cm")) +
   guides(fill = guide_legend(nrow = 1))
-ggsave(file.path(assets, "lineage-loadings.pdf"), p, width = 9, height = 3.7, device = cairo_pdf)
+ggsave(file.path(assets, "lineage-loadings.pdf"), p, width = 9, height = 6, device = cairo_pdf)
 
 # --- doc:cluster-auc ---
 aucs <- read.csv(file.path(inputs, "heldout-auc.csv"))
