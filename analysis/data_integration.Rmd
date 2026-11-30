@@ -15,7 +15,7 @@ py_script <- "../script/data_integration.py"
 
 We projected held-out ImmGen-T cells and external T cells onto the same reference gene programs (GPs). For both projections, we normalized counts as in the original training fit. We divided each gene’s UMI count by the cell’s total RNA UMIs across all measured genes, multiplied by 3,021 (the rounded mean total RNA UMI count per training cell), and applied `log1p`. All EBMF projections used the training fit’s lower bound on the residual standard deviation (`noise_floor_sd`).
 
-Each figure has expandable plotting code. To redraw the figures from the internal projection results, run `Rscript script/data_integration.R` for Figures 1–3, 5 and 6 and `python3 script/data_integration.py` for Figure 4. [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R) · [Python script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.py)
+Each figure has expandable plotting code. To redraw the figures from the internal projection results, run `Rscript script/data_integration.R` for Figures 1–3 and 5–8 and `python3 script/data_integration.py` for Figure 4. [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R) · [Python script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.py)
 
 ## 1. Validation of GPs in held-out ImmGen-T batches {#held-out}
 
@@ -112,7 +112,7 @@ For each GP, we chose the cluster with the highest one-vs-rest training AUC amon
 
 ## 2. Projection into external T-RBI datasets {#external}
 
-We evaluated how much gene expression variance the 200 GPs explained within each of 17 T-RBI studies, using 317,809 external T cells.
+We evaluated 317,809 T cells from 17 T-RBI studies. We measured how much expression variance the joint projection explained within each study, then tested how well the projected GP loadings distinguished T-RBI lineages and clusters in the pooled cells.
 
 ### Figure 6. Fraction of gene expression variance explained across 17 external studies {#explained-variance}
 
@@ -125,6 +125,32 @@ For the external reconstruction, we pooled cells across studies and used all 8,7
 
 ::: {.figcaption}
 **Figure 6.** Each box summarizes genes in one cohort. On the left, among the 1,000 shared genes with highest training variance, the median explained fraction is 11.9% in training and 9.1% in held-out cells. The median of the 17 study medians is 4.7%. The right panel shows the 6,229 genes detected in at least 1% of cells in every external study and in the held-out cohort. Values at or below 0.1% share the leftmost position. Genes with zero variance in a cohort are omitted from its box.
+:::
+
+### Figure 7. Pooled external lineage AUC with joint projection {#external-joint-lineage}
+
+We used the joint loadings from Figure 6. This external variant of Method A initializes each GP independently and runs three joint EBMF sweeps on 8,737 shared genes. Section 1 uses joint NNLS initialization and 200 sweeps. Among the eight lineages with at least 1,000 training and 20 external cells, we selected each GP’s highest-AUC training lineage and evaluated that same lineage in the pooled external cells.
+
+```{r external-joint-lineage-code, code=code_for(r_script, c("doc:external-joint-scores", "doc:external-auc-panel", "doc:external-joint-lineage")), eval=FALSE}
+```
+
+[![Training versus pooled external AUC for seven GP–lineage pairs from the three-sweep joint projection](assets/DataIntegration/external-joint-lineage.png)](assets/DataIntegration/external-joint-lineage.pdf)
+
+::: {.figcaption}
+**Figure 7.** Each point represents a GP and its training-selected lineage (training AUC ≥ 0.8). The median external AUC is 0.707 across seven GPs. The cross marks GP29, whose external loadings are all zero (AUC 0.5). The diagonal marks equal AUC.
+:::
+
+### Figure 8. Pooled external cluster AUC with joint projection {#external-joint-cluster}
+
+We repeated the comparison across the 87 clusters with at least 100 training and 20 external cells. We selected each GP’s best cluster by training AUC and retained pairs with training AUC ≥ 0.8.
+
+```{r external-joint-cluster-code, code=code_for(r_script, c("doc:external-joint-scores", "doc:external-auc-panel", "doc:external-joint-cluster")), eval=FALSE}
+```
+
+[![Training versus pooled external cluster AUC for 65 labeled GPs from the three-sweep joint projection](assets/DataIntegration/external-joint-cluster.png)](assets/DataIntegration/external-joint-cluster.pdf)
+
+::: {.figcaption}
+**Figure 8.** The median external AUC is 0.684 across 65 GPs. Crosses mark the 21 GPs with all-zero external loadings. The remaining points show how well each GP ranks cells in its training-selected cluster.
 :::
 
 <details>

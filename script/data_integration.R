@@ -233,3 +233,70 @@ p <- ggplot(z,aes(pmax(0.001,explained),dataset,fill=type))+
        subtitle="External cells share a 200-GP fit on 8,737 genes (3 EBMF sweeps). Each row is evaluated separately.")+
      theme_minimal(base_size=11)+theme(legend.position="none",panel.grid.major.y=element_blank(),panel.grid.minor=element_blank(),strip.text=element_text(face="bold"))
 ggsave(file.path(assets, "explained-variance.pdf"), p, width = 10, height = 7.3, bg = "white", device = cairo_pdf)
+
+# --- doc:external-joint-scores ---
+# Use the external fit and cell order from Figure 6.
+meta_file <- "experiments/external_query/meta/trbi_17studies_metadata.csv.gz"
+labels <- data.table::fread(cmd = paste("gzip -dc", meta_file),
+                           select = c("cell", "dataset", "level1_final"))
+ix <- match(cells$cell, labels$cell)
+stopifnot(!anyDuplicated(labels$cell), !anyDuplicated(cells$cell), !anyNA(ix),
+          identical(cells$dataset, labels$dataset[ix]), nrow(fit$trace) == 3L,
+          nrow(fit$L) == nrow(cells), nrow(cells) == 317809L)
+cells$lineage <- labels$level1_final[ix]
+cells$lineage[cells$lineage == "nonconv"] <- "Tz"
+stopifnot(!anyNA(cells$lineage), !anyNA(cells$cluster))
+training_dir <- "experiments/auc_transfer/data"
+counts <- read.csv(file.path(training_dir, "training_category_counts.csv"))
+
+joint_auc <- function(dimension, min_training) {
+  training <- read.csv(file.path(training_dir, paste0("training_auc_", dimension, "_up.csv")),
+                       row.names = 1)
+  query_label <- cells[[dimension]]
+  query_counts <- table(query_label)
+  eligible <- intersect(counts$category[counts$dimension == dimension & counts$Freq >= min_training],
+                        names(query_counts)[query_counts >= 20])
+  training <- as.matrix(training[rownames(training) %in% eligible, , drop = FALSE])
+  best <- apply(training, 2, which.max)
+  pairs <- data.frame(gp = colnames(training), target = rownames(training)[best],
+                      training_auc = training[cbind(best, seq_along(best))])
+  pairs <- subset(pairs, training_auc >= 0.8)
+  pairs$external_auc <- NA_real_
+  pairs$all_zero <- FALSE
+  for (j in seq_len(nrow(pairs))) {
+    x <- fit$L[, pairs$gp[j]]
+    target <- query_label == pairs$target[j]
+    n <- as.double(sum(target))
+    pairs$external_auc[j] <- (sum(rank(x)[target]) - n * (n + 1) / 2) / (n * (length(x) - n))
+    pairs$all_zero[j] <- all(x == 0)
+  }
+  pairs
+}
+
+# --- doc:external-auc-panel ---
+external_auc_plot <- function(data, metric, x_label, y_label) {
+  ggplot(data, aes(training_auc, .data[[metric]])) +
+    geom_abline(slope = 1, intercept = 0, colour = "#77868B", linetype = 2) +
+    geom_hline(yintercept = 0.5, colour = "#A7B1B5", linetype = 3) +
+    geom_point(data = subset(data, !all_zero), colour = teal, size = 2) +
+    geom_point(data = subset(data, all_zero), colour = ink, shape = 4, size = 2.4) +
+    geom_text_repel(aes(label = label), colour = ink, size = 3.3, seed = 1,
+                    max.overlaps = Inf, max.time = Inf, max.iter = 30000,
+                    box.padding = 0.3, point.padding = 0.22, min.segment.length = 0,
+                    segment.size = 0.25, segment.colour = "#889A9F") +
+    scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
+    scale_y_continuous(breaks = seq(0.3, 1, 0.1), limits = c(0.29, 1.025)) +
+    labs(x = x_label, y = y_label) + figure_theme
+}
+
+# --- doc:external-joint-lineage ---
+lineages <- joint_auc("lineage", 1000)
+lineages$label <- paste(lineages$gp, lineages$target)
+p <- external_auc_plot(lineages, "external_auc", "Training lineage AUC", "Pooled external lineage AUC")
+ggsave(file.path(assets, "external-joint-lineage.pdf"), p, width = 7, height = 4.8, device = cairo_pdf)
+
+# --- doc:external-joint-cluster ---
+clusters <- joint_auc("cluster", 100)
+clusters$label <- clusters$gp
+p <- external_auc_plot(clusters, "external_auc", "Training cluster AUC", "Pooled external cluster AUC")
+ggsave(file.path(assets, "external-joint-cluster.pdf"), p, width = 8.5, height = 6.8, device = cairo_pdf)

@@ -26,7 +26,7 @@ DST="analysis/assets"
 # Refresh this companion page independently of the manuscript panels.
 if [[ ${1:-} == data-integration ]]; then
   panels="$DST/DataIntegration"
-  for base in residual-ratio marker-variance lineage-loadings heldout-auc cluster-auc explained-variance; do
+  for base in residual-ratio marker-variance lineage-loadings heldout-auc cluster-auc explained-variance external-joint-lineage external-joint-cluster; do
     magick -density "${DENSITY_INTEGRATION:-160}" "$panels/$base.pdf[0]" \
       -background white -alpha remove -alpha off -strip \
       -define png:exclude-chunk=date,time "$panels/$base.png"
