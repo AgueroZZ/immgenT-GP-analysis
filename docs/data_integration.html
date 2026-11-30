@@ -528,15 +528,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree9dca1dfcf900818019a26a5031490bb088ad3f94targetblank9dca1dfa">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree5d4e22f5a6620054071c576d0fa10c4f1f24ad9atargetblank5d4e22fa">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/9dca1dfcf900818019a26a5031490bb088ad3f94" target="_blank">9dca1df</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/5d4e22f5a6620054071c576d0fa10c4f1f24ad9a" target="_blank">5d4e22f</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree9dca1dfcf900818019a26a5031490bb088ad3f94targetblank9dca1dfa"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree5d4e22f5a6620054071c576d0fa10c4f1f24ad9atargetblank5d4e22fa"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -546,7 +546,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/9dca1dfcf900818019a26a5031490bb088ad3f94" target="_blank">9dca1df</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/5d4e22f5a6620054071c576d0fa10c4f1f24ad9a" target="_blank">5d4e22f</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -612,6 +612,40 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/5d4e22f5a6620054071c576d0fa10c4f1f24ad9a/analysis/data_integration.Rmd" target="_blank">5d4e22f</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Pair Method B lineage and cluster AUCs with the joint projection
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/1e56214182634cd6f98782ebe37265dc783f7d86/docs/data_integration.html" target="_blank">1e56214</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-11-30
+</td>
+<td>
+Publish lineage and cluster AUC comparisons after figure 6
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -990,7 +1024,7 @@ lower bound on the residual standard deviation
 (<code>noise_floor_sd</code>).</p>
 <p>Each figure has expandable plotting code. To redraw the figures from
 the internal projection results, run
-<code>Rscript script/data_integration.R</code> for Figures 1–3 and 5–8
+<code>Rscript script/data_integration.R</code> for Figures 1–3 and 5–10
 and <code>python3 script/data_integration.py</code> for Figure 4. <a
 href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R">R
 script</a> · <a
@@ -1369,8 +1403,8 @@ nonzero loadings.</p>
 <h2>2. Projection into external T-RBI datasets</h2>
 <p>We evaluated 317,809 T cells from 17 T-RBI studies. We measured how
 much expression variance the joint projection explained within each
-study, then tested how well the projected GP loadings distinguished
-T-RBI lineages and clusters in the pooled cells.</p>
+study, then compared joint and single-GP projections on the same
+training-selected lineages and clusters in the pooled cells.</p>
 <div id="explained-variance" class="section level3">
 <h3>Figure 6. Fraction of gene expression variance explained across 17
 external studies</h3>
@@ -1455,7 +1489,8 @@ from its box.</p>
 </div>
 </div>
 <div id="external-joint-lineage" class="section level3">
-<h3>Figure 7. Pooled external lineage AUC with joint projection</h3>
+<h3>Figure 7. Pooled external lineage AUC with joint projection (Method
+A variant)</h3>
 <p>We used the joint loadings from Figure 6. This external variant of
 Method A initializes each GP independently and runs three joint EBMF
 sweeps on 8,737 shared genes. Section 1 uses joint NNLS initialization
@@ -1531,7 +1566,8 @@ are all zero (AUC 0.5). The diagonal marks equal AUC.</p>
 </div>
 </div>
 <div id="external-joint-cluster" class="section level3">
-<h3>Figure 8. Pooled external cluster AUC with joint projection</h3>
+<h3>Figure 8. Pooled external cluster AUC with joint projection (Method
+A variant)</h3>
 <p>We repeated the comparison across the 87 clusters with at least 100
 training and 20 external cells. We selected each GP’s best cluster by
 training AUC and retained pairs with training AUC ≥ 0.8.</p>
@@ -1600,6 +1636,121 @@ alt="Training versus pooled external cluster AUC for 65 labeled GPs from the thr
 GPs. Crosses mark the 21 GPs with all-zero external loadings. The
 remaining points show how well each GP ranks cells in its
 training-selected cluster.</p>
+</div>
+</div>
+<div id="external-single-lineage" class="section level3">
+<h3>Figure 9. Pooled external lineage AUC with Method B</h3>
+<p><strong>Method B · Single-GP up-signature projection.</strong> For
+each GP, we selected genes with positive weights above 10% of its
+largest absolute training weight and kept those measured in all 17
+studies. We initialized loadings by single-GP NNLS, then fitted that GP
+alone for up to three EBMF sweeps with its gene weights fixed. We scored
+the same seven GP–lineage pairs and the same 317,809 cells as in Figure
+7.</p>
+<pre class="r"><code>external_auc_plot &lt;- function(data, metric, x_label, y_label) {
+  ggplot(data, aes(training_auc, .data[[metric]])) +
+    geom_abline(slope = 1, intercept = 0, colour = &quot;#77868B&quot;, linetype = 2) +
+    geom_hline(yintercept = 0.5, colour = &quot;#A7B1B5&quot;, linetype = 3) +
+    geom_point(data = subset(data, !all_zero), colour = teal, size = 2) +
+    geom_point(data = subset(data, all_zero), colour = ink, shape = 4, size = 2.4) +
+    geom_text_repel(aes(label = label), colour = ink, size = 3.3, seed = 1,
+                    max.overlaps = Inf, max.time = Inf, max.iter = 30000,
+                    box.padding = 0.3, point.padding = 0.22, min.segment.length = 0,
+                    segment.size = 0.25, segment.colour = &quot;#889A9F&quot;) +
+    scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
+    scale_y_continuous(breaks = seq(0.3, 1, 0.1), limits = c(0.29, 1.025)) +
+    labs(x = x_label, y = y_label) + figure_theme
+}
+
+external &lt;- read.csv(file.path(inputs, &quot;external-auc.csv&quot;))
+matched &lt;- match(clusters$gp, external$gp)
+stopifnot(nrow(external) == 65L, !anyDuplicated(external$gp), setequal(clusters$gp, external$gp),
+          all(clusters$target == external$cluster[matched]),
+          max(abs(clusters$training_auc - external$training_auc[matched])) &lt; 1e-10)
+external$all_zero &lt;- as.logical(external$all_zero)
+external$label &lt;- external$gp
+
+library(flashier)
+reference &lt;- readRDS(&quot;../immgenT-projection/inputs/projection_input.rds&quot;)
+single_lineages &lt;- lineages
+for (j in seq_len(nrow(single_lineages))) {
+  gp &lt;- single_lineages$gp[j]
+  weights &lt;- reference$F[, gp]
+  shared &lt;- weights[genes]
+  keep &lt;- shared &gt; 0.1 * max(abs(weights))
+  f &lt;- matrix(shared[keep], ncol = 1)
+  y &lt;- Y[, keep, drop = FALSE]
+  initial &lt;- pmax(as.numeric(y %*% f) / sum(f^2), 0)
+  model &lt;- flash_init(y, S = reference$noise_floor_sd, var_type = 2L)
+  model &lt;- flash_factors_init(model, list(matrix(initial, ncol = 1), f),
+                              ebnm_fn = c(ebnm_point_exponential, ebnm_point_laplace))
+  model &lt;- flash_factors_fix(model, 1L, which_dim = &quot;factors&quot;)
+  model &lt;- flash_set_conv_crit(model, flash_conv_crit_elbo_diff, tol = 1e-6)
+  model &lt;- flash_backfit(model, maxiter = 3L, warmstart = TRUE, extrapolate = TRUE, verbose = 0L)
+  scores &lt;- as.numeric(model$L_pm)
+  ranks &lt;- rank(scores, ties.method = &quot;average&quot;)
+  target_auc &lt;- function(member) {
+    n &lt;- as.double(sum(member))
+    (sum(ranks[member]) - n * (n + 1) / 2) / (n * (length(member) - n))
+  }
+  # Check the refit against the saved Method B cluster AUC on these same cells.
+  check &lt;- external[external$gp == gp, ]
+  stopifnot(nrow(check) == 1L, length(scores) == nrow(cells), all(is.finite(scores)),
+            max(abs(model$F_pm - f)) == 0,
+            abs(target_auc(cells$cluster == check$cluster) - check$external_auc) &lt; 1e-7)
+  single_lineages$all_zero[j] &lt;- all(scores == 0)
+  single_lineages$external_auc[j] &lt;- target_auc(cells$lineage == single_lineages$target[j])
+}
+p &lt;- external_auc_plot(single_lineages, &quot;external_auc&quot;, &quot;Training lineage AUC&quot;, &quot;Pooled external lineage AUC&quot;)
+ggsave(file.path(assets, &quot;external-single-lineage.pdf&quot;), p, width = 7, height = 4.8, device = cairo_pdf)</code></pre>
+<p><a href="assets/DataIntegration/external-single-lineage.pdf"><img
+src="assets/DataIntegration/external-single-lineage.png"
+alt="Training versus pooled external lineage AUC for seven labeled GP–lineage pairs using single-GP up-signature projection" /></a></p>
+<div class="figcaption">
+<p><strong>Figure 9.</strong> Each label gives the GP and its
+training-selected lineage. The axes match Figure 7. Across the seven
+pairs, median external AUC is 0.808 with Method B and 0.707 with joint
+projection.</p>
+</div>
+</div>
+<div id="external-auc" class="section level3">
+<h3>Figure 10. Pooled external cluster AUC with Method B</h3>
+<p>We applied the same single-GP up-signature projection to the 65
+GP–cluster pairs in Figure 8. Each point uses the same training AUC and
+pooled external cells as its counterpart in that figure.</p>
+<pre class="r"><code>external_auc_plot &lt;- function(data, metric, x_label, y_label) {
+  ggplot(data, aes(training_auc, .data[[metric]])) +
+    geom_abline(slope = 1, intercept = 0, colour = &quot;#77868B&quot;, linetype = 2) +
+    geom_hline(yintercept = 0.5, colour = &quot;#A7B1B5&quot;, linetype = 3) +
+    geom_point(data = subset(data, !all_zero), colour = teal, size = 2) +
+    geom_point(data = subset(data, all_zero), colour = ink, shape = 4, size = 2.4) +
+    geom_text_repel(aes(label = label), colour = ink, size = 3.3, seed = 1,
+                    max.overlaps = Inf, max.time = Inf, max.iter = 30000,
+                    box.padding = 0.3, point.padding = 0.22, min.segment.length = 0,
+                    segment.size = 0.25, segment.colour = &quot;#889A9F&quot;) +
+    scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
+    scale_y_continuous(breaks = seq(0.3, 1, 0.1), limits = c(0.29, 1.025)) +
+    labs(x = x_label, y = y_label) + figure_theme
+}
+
+external &lt;- read.csv(file.path(inputs, &quot;external-auc.csv&quot;))
+matched &lt;- match(clusters$gp, external$gp)
+stopifnot(nrow(external) == 65L, !anyDuplicated(external$gp), setequal(clusters$gp, external$gp),
+          all(clusters$target == external$cluster[matched]),
+          max(abs(clusters$training_auc - external$training_auc[matched])) &lt; 1e-10)
+external$all_zero &lt;- as.logical(external$all_zero)
+external$label &lt;- external$gp
+
+pooled &lt;- external_auc_plot(external, &quot;external_auc&quot;, &quot;Training cluster AUC&quot;, &quot;Pooled external cluster AUC&quot;)
+ggsave(file.path(assets, &quot;external-auc.pdf&quot;), pooled, width = 8.5, height = 6.8, device = cairo_pdf)</code></pre>
+<p><a href="assets/DataIntegration/external-auc.pdf"><img
+src="assets/DataIntegration/external-auc.png"
+alt="Training versus pooled external cluster AUC for 65 labeled GPs using single-GP up-signature projection" /></a></p>
+<div class="figcaption">
+<p><strong>Figure 10.</strong> Median external AUC is 0.839 with Method
+B and 0.684 with joint projection. External AUC increased for 45 pairs
+and decreased for 20. Among the 21 GPs with all-zero loadings in Figure
+8, median external AUC is 0.800 with Method B.</p>
 </div>
 <details>
 <summary>
