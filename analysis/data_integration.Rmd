@@ -15,7 +15,7 @@ py_script <- "../script/data_integration.py"
 
 We projected held-out ImmGen-T cells and external T cells onto the same reference gene programs (GPs). For both projections, we normalized counts as in the original training fit. We divided each gene’s UMI count by the cell’s total RNA UMIs across all measured genes, multiplied by 3,021 (the rounded mean total RNA UMI count per training cell), and applied `log1p`. Both EBMF projections used the training fit’s lower bound on the residual standard deviation (`noise_floor_sd`).
 
-The code above each figure comes from the scripts that generated it. From the repository root, run `Rscript script/data_integration.R` for R2A–R2E and `python3 script/data_integration.py` for the three additional scatter plots. The scripts read the figure inputs prepared from the internal projection runs. [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R) · [Python script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.py)
+Each figure has expandable plotting code. To redraw the figures from the internal projection results, run `Rscript script/data_integration.R` for Figures 1–5 and `python3 script/data_integration.py` for Figures 6–8. [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R) · [Python script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.py)
 
 ## 1. Validation of GPs in held-out ImmGen-T batches {#held-out}
 
@@ -45,72 +45,72 @@ fit <- flash_backfit(fit, maxiter = 200L, tol = length(Y) * sqrt(.Machine$double
                      extrapolate = TRUE, warmstart = TRUE)
 ```
 
-### Figure R2A. Residual variance in held-out cells {#r2a}
+### Figure 1. Residual variance in held-out cells {#residual-ratio}
 
-How much does each gene still vary across held-out cells after joint projection? We compared the fitted residual variance with the observed variance of log-normalized expression, first across detected genes and then among highly variable genes.
+We compared each gene’s fitted residual variance with its observed expression variance. We used two gene sets to see how much variation remained after projection for detected genes and for the most variable genes.
 
-```{r r2a-code, code=code_for(r_script, c("^", "doc:r2a")), eval=FALSE}
+```{r residual-ratio-code, code=code_for(r_script, c("^", "doc:residual-ratio")), eval=FALSE}
 ```
 
-[![Held-out residual-to-expression variance ratios for detected genes and the 1,000 most variable genes](assets/DataIntegration/r2a.png)](assets/DataIntegration/r2a.pdf)
+[![Held-out residual-to-expression variance ratios for detected genes and the 1,000 most variable genes](assets/DataIntegration/residual-ratio.png)](assets/DataIntegration/residual-ratio.pdf)
 
 ::: {.figcaption}
-**R2A.** Each box summarizes per-gene ratios of fitted residual variance to observed expression variance across the 69,583 held-out cells. The median ratio is 0.983 for the 9,222 genes detected in at least 1% of cells and 0.909 for the 1,000 genes with the highest held-out variance. The dashed line marks a ratio of one.
+**Figure 1.** Each box summarizes per-gene ratios of fitted residual variance to observed expression variance across the 69,583 held-out cells. The median ratio is 0.983 for the 9,222 genes detected in at least 1% of cells and 0.909 for the 1,000 genes with the highest held-out variance. The dashed line marks a ratio of one.
 :::
 
-### Figure R2B. T-cell markers and transcription factors {#r2b}
+### Figure 2. T-cell markers and transcription factors {#marker-variance}
 
 We repeated the variance comparison for a prespecified set of T-cell markers and transcription factors. We kept genes detected in at least 1% of held-out cells and computed each ratio using expression variance from the corresponding cohort.
 
-```{r r2b-code, code=code_for(r_script, "doc:r2b"), eval=FALSE}
+```{r marker-variance-code, code=code_for(r_script, "doc:marker-variance"), eval=FALSE}
 ```
 
-[![Paired training and held-out residual variance ratios for 29 T-cell markers and 23 transcription factors](assets/DataIntegration/r2b.png)](assets/DataIntegration/r2b.pdf)
+[![Paired training and held-out residual variance ratios for 29 T-cell markers and 23 transcription factors](assets/DataIntegration/marker-variance.png)](assets/DataIntegration/marker-variance.pdf)
 
 ::: {.figcaption}
-**R2B.** Boxplots summarize residual-to-expression variance ratios for 29 T-cell markers (left) and 23 transcription factors (right). Each line connects the same gene in the training fit and held-out projection. A lower ratio means less residual variance relative to that gene’s observed variance.
+**Figure 2.** Boxplots summarize residual-to-expression variance ratios for 29 T-cell markers (left) and 23 transcription factors (right). Each line connects the same gene in the training fit and held-out projection. A lower ratio means less residual variance relative to that gene’s observed variance.
 :::
 
-### Figure R2C. Lineage-associated GP loadings in held-out cells {#r2c}
+### Figure 3. Lineage-associated GP loadings in held-out cells {#lineage-loadings}
 
-To see where the six lineage-associated GPs from Figure 3B were active, we sampled equal numbers of cells from seven annotated T-cell lineages and the non-T group. Within each group we ordered cells by cluster, dominant GP and its loading.
+To see where six GPs selected for their lineage associations in training were active, we sampled equal numbers of cells from seven annotated T-cell lineages and the non-T group. Within each group we ordered cells by cluster, dominant GP and its loading.
 
-```{r r2c-code, code=code_for(r_script, "doc:r2c"), eval=FALSE}
+```{r lineage-loadings-code, code=code_for(r_script, "doc:lineage-loadings"), eval=FALSE}
 ```
 
-[![Six lineage-associated GP loadings in 3,256 held-out cells grouped by annotated lineage](assets/DataIntegration/r2c.png)](assets/DataIntegration/r2c.pdf)
+[![Six lineage-associated GP loadings in 3,256 held-out cells grouped by annotated lineage](assets/DataIntegration/lineage-loadings.png)](assets/DataIntegration/lineage-loadings.pdf)
 
 ::: {.figcaption}
-**R2C.** Each bar is one of 3,256 held-out cells (407 per group). The six colors show six GP loadings, each divided by its maximum across the displayed cells. Segment heights therefore show relative activity for each GP, and the total height can exceed one.
+**Figure 3.** Each bar is one of 3,256 held-out cells (407 per group). The six colors show six GP loadings, each divided by its maximum across the displayed cells. Segment heights therefore show relative activity for each GP, and the total height can exceed one.
 :::
 
-### Figure R2D. Cluster AUC in held-out batches {#r2d}
+### Figure 4. Cluster AUC in held-out batches {#cluster-auc}
 
 For each GP, we chose the cluster with the highest one-vs-rest training AUC among 63 shared clusters (at least 100 training and 50 held-out cells per cluster). We then scored the same GP–cluster pair in 58,457 held-out T cells, excluding thymocytes, non-T and unclear labels, and NOD pancreas samples. Higher loading predicts cluster membership in both cohorts.
 
-```{r r2d-code, code=code_for(r_script, "doc:r2d"), eval=FALSE}
+```{r cluster-auc-code, code=code_for(r_script, "doc:cluster-auc"), eval=FALSE}
 ```
 
-[![Training versus held-out AUC for 67 GPs, each labeled with its training-selected cluster](assets/DataIntegration/r2d.png)](assets/DataIntegration/r2d.pdf)
+[![Training versus held-out AUC for 67 GPs, each labeled with its training-selected cluster](assets/DataIntegration/cluster-auc.png)](assets/DataIntegration/cluster-auc.pdf)
 
 ::: {.figcaption}
-**R2D.** Each point compares training AUC (x) and held-out AUC (y) for one of 67 GPs with training AUC ≥ 0.8. The diagonal marks equal AUC. Crosses mark three GPs with all-zero held-out loadings (AUC 0.5). Median held-out AUC is 0.948 across all 67 GPs and 0.950 among the 64 with nonzero loadings.
+**Figure 4.** Each point compares training AUC (x) and held-out AUC (y) for one of 67 GPs with training AUC ≥ 0.8. The diagonal marks equal AUC and the dotted line marks a held-out AUC of 0.8. Crosses mark three GPs with all-zero held-out loadings (AUC 0.5). Median held-out AUC is 0.948 across all 67 GPs and 0.950 among the 64 with nonzero loadings.
 :::
 
-### Figure R2E. Fraction of gene expression variance explained {#r2e}
+### Figure 5. Fraction of gene expression variance explained {#explained-variance}
 
 We reconstructed expression from the loadings and all 200 gene vectors. For each gene, we divided the across-cell variance of its reconstruction residuals by its observed expression variance and subtracted that ratio from one. We included one external cohort to compare the same measure across datasets.
 
-```{r r2e-code, code=code_for(r_script, "doc:r2e"), eval=FALSE}
+```{r explained-variance-code, code=code_for(r_script, "doc:explained-variance"), eval=FALSE}
 ```
 
-[![Gene-wise fraction of expression variance explained in training, held-out cells and the GSE234317 comparison cohort](assets/DataIntegration/r2e.png)](assets/DataIntegration/r2e.pdf)
+[![Gene-wise fraction of expression variance explained in training, held-out cells and the GSE234317 comparison cohort](assets/DataIntegration/explained-variance.png)](assets/DataIntegration/explained-variance.pdf)
 
 ::: {.figcaption}
-**R2E.** Boxes show the fraction of expression variance explained per gene. Among the top 1,000 genes by training variance (left), the median is 12.8% in training, 9.7% in IGT97–104 and 1.7% in the external meninges dataset GSE234317. The right panel includes 8,298 genes detected in at least 1% of cells in both test datasets. Values ≤ 0.001 share the bottom position on the log scale.
+**Figure 5.** Boxes show the fraction of expression variance explained per gene. Among the top 1,000 genes by training variance (left), the median is 12.8% in training, 9.7% in IGT97–104 and 1.7% in the external meninges dataset GSE234317. The right panel shows 8,298 genes detected in at least 1% of cells in both test cohorts. Labels give the median for each box. Values at or below 0.1% share the bottom position on the log scale.
 :::
 
-### Gene-specific residual variance across fits {#gene-variance}
+### Figure 6. Gene-specific residual variance across fits {#gene-variance}
 
 To check whether genes with high residual variance in training also had high residual variance after projection, we matched the two fitted variances by gene and plotted them on log scales.
 
@@ -120,10 +120,10 @@ To check whether genes with high residual variance in training also had high res
 [![Training versus held-out fitted residual variances for 19,805 genes](assets/DataIntegration/gene-variance.png)](assets/DataIntegration/gene-variance.pdf)
 
 ::: {.figcaption}
-**Gene-specific residual variance.** The x-axis shows training residual variance and the y-axis shows held-out residual variance for 19,805 genes. Darker hexagons contain more genes. The diagonal marks equal variance (Spearman ρ = 0.986).
+**Figure 6.** The x-axis shows training residual variance and the y-axis shows held-out residual variance for 19,805 genes. Darker hexagons contain more genes. The diagonal marks equal variance (Spearman ρ = 0.986).
 :::
 
-### Lineage AUC in held-out batches {#held-out-auc}
+### Figure 7. Lineage AUC in held-out batches {#held-out-auc}
 
 We repeated the one-vs-rest analysis at the broader lineage level using the same held-out T cells. For each GP, we chose its best training lineage among those with at least 1,000 training and 50 held-out cells, then kept GPs with training AUC ≥ 0.8.
 
@@ -133,7 +133,7 @@ We repeated the one-vs-rest analysis at the broader lineage level using the same
 [![Training versus held-out lineage AUC for seven GPs](assets/DataIntegration/heldout-auc.png)](assets/DataIntegration/heldout-auc.pdf)
 
 ::: {.figcaption}
-**Lineage AUC.** Each point is one of seven GPs, labeled with its training-selected lineage. The axes show training and held-out AUC for that same lineage. Median held-out AUC is 0.949.
+**Figure 7.** Each point is one of seven GPs, labeled with its training-selected lineage. The axes show training and held-out AUC for that same lineage. Median held-out AUC is 0.949.
 :::
 
 ## 2. Projection into external T-RBI datasets {#external}
@@ -160,7 +160,7 @@ fit <- flash_set_conv_crit(fit, flash_conv_crit_elbo_diff, tol = 1e-6)
 fit <- flash_backfit(fit, maxiter = 3L, extrapolate = TRUE, warmstart = TRUE)
 ```
 
-### Figure 3. Cluster AUC across 17 external studies {#external-auc}
+### Figure 8. Cluster AUC across 17 external studies {#external-auc}
 
 For each GP, we chose its highest-AUC training cluster among clusters with at least 100 training and 20 pooled external cells. We retained pairs with training AUC ≥ 0.8 and compared their external AUCs with and without cross-study cell pairs.
 
@@ -170,7 +170,7 @@ For each GP, we chose its highest-AUC training cluster among clusters with at le
 [![Training versus external AUC for the same 65 GP–cluster pairs, pooled and within studies](assets/DataIntegration/external-auc.png)](assets/DataIntegration/external-auc.pdf)
 
 ::: {.figcaption}
-**Figure 3.** Each point compares training AUC (x) with external AUC (y) for one of 65 GP–cluster pairs in 317,809 T cells. **A.** Pooled AUC compares target and other cells across all 17 studies (median 0.839). **B.** Within-study AUC uses the same fitted loadings and compares cells only within each study, weighting by the number of target–other cell pairs (median 0.838).
+**Figure 8.** Each point compares training AUC (x) with external AUC (y) for one of 65 GP–cluster pairs in 317,809 T cells. **A.** Pooled AUC compares target and other cells across all 17 studies (median 0.839). **B.** Within-study AUC uses the same fitted loadings and compares cells only within each study, weighting by the number of target–other cell pairs (median 0.838).
 :::
 
 <details>
