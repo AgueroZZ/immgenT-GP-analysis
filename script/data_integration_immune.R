@@ -76,9 +76,14 @@ if ("--prepare" %in% commandArgs(trailingOnly = TRUE)) {
   setDTthreads(2L)
   fits <- "experiments/data_integration/immune_response"
   train <- readRDS(file.path(fits, "training_cells.rds"))
-  scores <- rbindlist(lapply(file.path(fits, paste0("part", 0:3), "external_loadings.csv.gz"), function(f) {
-    fread(f, select = c("dataset", "cell", "gp", "loading"))[
-      gp %in% c("GP181", "GP16", "GP27") & dataset %in% c("GSE164978", "GSE234317", "GSE196338", "GSE244487")]
+  source("script/data_integration_method_b.R")
+  cells <- fread(method_b_cells, select = c("cell", "dataset"))
+  cell_hash <- unname(tools::md5sum(method_b_cells))
+  studies <- c("GSE164978", "GSE234317", "GSE196338", "GSE244487")
+  scores <- rbindlist(lapply(c("GP181", "GP16", "GP27"), function(g) {
+    loading <- method_b_scores(g, cell_hash, nrow(cells))
+    take <- cells$dataset %in% studies
+    data.table(cells[take], gp = g, loading = loading[take])
   }))
   meta <- fread("experiments/external_query/meta/trbi_17studies_metadata.csv.gz",
                 select = c("dataset", "cell", "IGTHT", "paper_annotation", "CellType", "FinalAnnotation"))

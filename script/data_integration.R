@@ -1,6 +1,7 @@
 # Draw the held-out validation and external integration figures from the fitted projection results.
 # Prepare the inputs from the repository root with:
 #   Rscript script/data_integration_inputs.R
+#   Rscript script/data_integration_method_b.R
 library(ggplot2)
 library(ggrepel)
 
@@ -174,23 +175,16 @@ p <- ggplot(clusters, aes(training_max_auc, test_auc_same_category)) +
 ggsave(file.path(assets, "cluster-auc.pdf"), p, width = 8.5, height = 6.8, device = cairo_pdf)
 
 # --- doc:external-inputs ---
-library(Matrix)
-root <- "experiments/external_query/compare/pooled_17"
-inp <- file.path(root, "rank1_ebmf/inputs")
-genes <- read.csv(file.path(root, "shared_genes.csv"))$gene
-cells <- read.csv(file.path(inp, "cells.csv.gz"))
-dims <- scan(file.path(inp, "dims.txt"), quiet=TRUE)
-Y <- new("dgCMatrix", Dim=as.integer(dims[1:2]),
-         p=readBin(file.path(inp, "indptr.bin"), integer(), dims[2]+1, endian="little"),
-         i=readBin(file.path(inp, "indices.bin"), integer(), dims[3], endian="little"),
-         x=readBin(file.path(inp, "values.bin"), double(), dims[3], endian="little"))
+source("script/data_integration_method_b.R")
+cells <- as.data.frame(data.table::fread(method_b_cells))
+cell_hash <- unname(tools::md5sum(method_b_cells))
 meta_file <- "experiments/external_query/meta/trbi_17studies_metadata.csv.gz"
 labels <- data.table::fread(cmd = paste("gzip -dc", meta_file),
                            select = c("cell", "dataset", "level1_final"))
 ix <- match(cells$cell, labels$cell)
 stopifnot(!anyDuplicated(labels$cell), !anyDuplicated(cells$cell), !anyNA(ix),
-          identical(cells$dataset, labels$dataset[ix]), nrow(Y) == nrow(cells),
-          nrow(cells) == 317809L, length(unique(cells$dataset)) == 17L, ncol(Y) == length(genes))
+          identical(cells$dataset, labels$dataset[ix]),
+          nrow(cells) == 317809L, length(unique(cells$dataset)) == 17L)
 cells$lineage <- labels$level1_final[ix]
 cells$lineage[cells$lineage == "nonconv"] <- "Tz"
 stopifnot(!anyNA(cells$lineage), !anyNA(cells$cluster))
@@ -230,49 +224,30 @@ external_auc_plot <- function(data, metric, x_label, y_label) {
 }
 
 # --- doc:external-single-data ---
-external <- read.csv(file.path(inputs, "external-auc.csv"))
-stopifnot(nrow(external) == 65L, !anyDuplicated(external$gp), all(external$training_auc >= 0.8))
-external$all_zero <- as.logical(external$all_zero)
-external$label <- paste(external$gp, external$cluster)
+score_targets <- function(dimension, min_training) {
+  pairs <- training_targets(dimension, min_training)
+  pairs$label <- paste(pairs$gp, pairs$target)
+  pairs$external_auc <- NA_real_
+  pairs$all_zero <- FALSE
+  for (j in seq_len(nrow(pairs))) {
+    loading <- method_b_scores(pairs$gp[j], cell_hash, nrow(cells))
+    member <- cells[[dimension]] == pairs$target[j]
+    n <- as.double(sum(member))
+    ranks <- rank(loading, ties.method = "average")
+    pairs$external_auc[j] <- (sum(ranks[member]) - n * (n + 1) / 2) / (n * (length(member) - n))
+    pairs$all_zero[j] <- all(loading == 0)
+  }
+  pairs
+}
 
 # --- doc:external-single-lineage ---
-library(flashier)
-reference <- readRDS("../immgenT-projection/inputs/projection_input.rds")
-single_lineages <- training_targets("lineage", 1000)
-single_lineages$label <- paste(single_lineages$gp, single_lineages$target)
-single_lineages$all_zero <- FALSE
-single_lineages$external_auc <- NA_real_
-for (j in seq_len(nrow(single_lineages))) {
-  gp <- single_lineages$gp[j]
-  weights <- reference$F[, gp]
-  shared <- weights[genes]
-  keep <- shared > 0.1 * max(abs(weights))
-  f <- matrix(shared[keep], ncol = 1)
-  y <- Y[, keep, drop = FALSE]
-  initial <- pmax(as.numeric(y %*% f) / sum(f^2), 0)
-  model <- flash_init(y, S = reference$noise_floor_sd, var_type = 2L)
-  model <- flash_factors_init(model, list(matrix(initial, ncol = 1), f),
-                              ebnm_fn = c(ebnm_point_exponential, ebnm_point_laplace))
-  model <- flash_factors_fix(model, 1L, which_dim = "factors")
-  model <- flash_set_conv_crit(model, flash_conv_crit_elbo_diff, tol = 1e-6)
-  model <- flash_backfit(model, maxiter = 3L, warmstart = TRUE, extrapolate = TRUE, verbose = 0L)
-  scores <- as.numeric(model$L_pm)
-  ranks <- rank(scores, ties.method = "average")
-  target_auc <- function(member) {
-    n <- as.double(sum(member))
-    (sum(ranks[member]) - n * (n + 1) / 2) / (n * (length(member) - n))
-  }
-  # Check the refit against the saved Method B cluster AUC on these same cells.
-  check <- external[external$gp == gp, ]
-  stopifnot(nrow(check) == 1L, length(scores) == nrow(cells), all(is.finite(scores)),
-            max(abs(model$F_pm - f)) == 0,
-            abs(target_auc(cells$cluster == check$cluster) - check$external_auc) < 1e-7)
-  single_lineages$all_zero[j] <- all(scores == 0)
-  single_lineages$external_auc[j] <- target_auc(cells$lineage == single_lineages$target[j])
-}
+single_lineages <- score_targets("lineage", 1000)
+stopifnot(nrow(single_lineages) == 7L)
 p <- external_auc_plot(single_lineages, "external_auc", "Training lineage AUC", "Pooled external lineage AUC")
 ggsave(file.path(assets, "external-single-lineage.pdf"), p, width = 7, height = 4.8, device = cairo_pdf)
 
 # --- doc:external-pooled ---
+external <- score_targets("cluster", 100)
+stopifnot(nrow(external) == 65L)
 pooled <- external_auc_plot(external, "external_auc", "Training cluster AUC", "Pooled external cluster AUC")
 ggsave(file.path(assets, "external-auc.pdf"), pooled, width = 10, height = 8, device = cairo_pdf)

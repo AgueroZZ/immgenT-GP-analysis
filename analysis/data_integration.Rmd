@@ -11,11 +11,12 @@ output:
 source("../code/R/doc_code.R")
 r_script <- "../script/data_integration.R"
 immune_script <- "../script/data_integration_immune.R"
+method_b_script <- "../script/data_integration_method_b.R"
 ```
 
 We projected held-out ImmGen-T cells and external T cells onto the same reference gene programs (GPs). For both projections, we normalized counts as in the original training fit. We divided each gene’s UMI count by the cell’s total RNA UMIs across all measured genes, multiplied by 3,021 (the rounded mean total RNA UMI count per training cell), and applied `log1p`. All EBMF projections used the training fit’s lower bound on the residual standard deviation (`noise_floor_sd`).
 
-Each figure has expandable R code. To redraw Figures 1–7 from the internal projection results, run `Rscript script/data_integration.R`. [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R)
+Each figure has expandable R code. To fit Method B on the pooled external data, run `Rscript script/data_integration_method_b.R`. To redraw Figures 1–7 from the internal projection results, run `Rscript script/data_integration.R`. [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R)
 
 ## 1. Validation of GPs in held-out ImmGen-T batches {#held-out}
 
@@ -112,7 +113,10 @@ For each GP, we chose the cluster with the highest one-vs-rest training AUC amon
 
 ## 2. Projection into external T-RBI datasets {#external}
 
-**Method B · Single-GP up-signature projection.** We scored 317,809 T cells from 17 T-RBI studies one GP at a time. For each GP, we selected genes with positive weights above 10% of its largest absolute training weight and kept those among the 8,737 model genes measured in every study. We initialized cell loadings by single-GP NNLS and updated them and gene-specific residual variances for up to three EBMF sweeps, keeping the GP’s gene weights fixed.
+**Method B · Single-GP up-signature projection.** We scored 317,809 T cells from 17 T-RBI studies one GP at a time. For each GP, we selected genes with positive weights above 10% of its largest absolute training weight and kept those among the 8,737 model genes measured in every study. We initialized cell loadings by single-GP NNLS and updated them and gene-specific residual variances by EBMF, keeping the GP’s gene weights fixed. We used the same 200-sweep limit as Method A and allowed each GP to stop when its ELBO improvement fell to `1e-6` or less. The 198 GPs with shared up-signature genes stopped after 2–29 sweeps (median 13). GP24 and GP167 had no shared up-signature genes. [Method B fitting script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_method_b.R)
+
+```{r method-b, code=code_for(method_b_script, "doc:method-b-fit"), eval=FALSE}
+```
 
 ### Figure 6. Lineage AUC across external studies {#external-single-lineage}
 
@@ -124,20 +128,20 @@ Among eight lineages with at least 1,000 training cells and 20 pooled external c
 [![Training versus pooled external lineage AUC for seven labeled GP–lineage pairs using Method B](assets/DataIntegration/external-single-lineage.png)](assets/DataIntegration/external-single-lineage.pdf)
 
 ::: {.figcaption}
-**Figure 6.** Each label identifies a GP and its training-selected lineage. The x-axis shows training AUC and the y-axis shows pooled external AUC. The diagonal marks equal AUC. Median external AUC is 0.808 across the seven pairs.
+**Figure 6.** Each label identifies a GP and its training-selected lineage. The x-axis shows training AUC and the y-axis shows pooled external AUC. The diagonal marks equal AUC. Median external AUC across the seven pairs is 0.803 (0.808 with the three-sweep limit).
 :::
 
 ### Figure 7. Cluster AUC across external studies {#external-auc}
 
 We repeated the one-vs-rest comparison for the 87 clusters with at least 100 training cells and 20 pooled external cells. We used the scANVI-predicted cluster labels supplied by T-RBI, mapped to ImmGen-T names, and evaluated each GP’s training-selected cluster.
 
-```{r external-single-cluster-code, code=code_for(r_script, c("doc:external-single-data", "doc:external-auc-panel", "doc:external-pooled")), eval=FALSE}
+```{r external-single-cluster-code, code=code_for(r_script, c("doc:external-inputs", "doc:external-targets", "doc:external-single-data", "doc:external-auc-panel", "doc:external-pooled")), eval=FALSE}
 ```
 
 [![Training versus pooled external cluster AUC for 65 labeled GP–cluster pairs using Method B](assets/DataIntegration/external-auc.png)](assets/DataIntegration/external-auc.pdf)
 
 ::: {.figcaption}
-**Figure 7.** Each label identifies a GP and its training-selected cluster. All 65 pairs had training AUC ≥ 0.8. Median external AUC is 0.839.
+**Figure 7.** Each label identifies a GP and its training-selected cluster. All 65 pairs had training AUC ≥ 0.8. Median external AUC is 0.833 (0.839 with the three-sweep limit).
 :::
 
 Figures 8–10 compare original training loadings with Method B loadings for three immune responses. Each AUC compares the two groups within a panel, with higher loading predicting the group on the right. Boxes show medians and quartiles, whiskers extend to the 5th and 95th percentiles, and counts below the boxes give the number of cells. Each panel uses its own loading scale. [Plotting data](assets/DataIntegration/immune-loading-summary.csv) · [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_immune.R)
@@ -152,7 +156,7 @@ We compared antigen-specific splenic CD8 T cells seven days after LCMV Armstrong
 [![GP181 loadings in baseline and day 7 antigen-specific CD8 cells in IGT36 and GSE164978](assets/DataIntegration/gp181-acute-lcmv.png)](assets/DataIntegration/gp181-acute-lcmv.pdf)
 
 ::: {.figcaption}
-**Figure 8.** GP181 loading was higher in day 7 responders in both cohorts. AUC was 0.955 for P14 versus resting CD8 cells in training and 0.998 for NP396⁺ versus naïve CD8 cells in GSE164978.
+**Figure 8.** GP181 loading was higher in day 7 responders in both cohorts. AUC was 0.955 for P14 versus resting CD8 cells in training and 0.999 for NP396⁺ versus naïve CD8 cells in GSE164978.
 :::
 
 ### Figure 9. GP16 and the interferon response {#gp16-interferon}
@@ -178,5 +182,5 @@ In training Treg we used the manuscript Figure 7 KLRG1 protein gate (log-normali
 [![GP27 in KLRG1-positive versus negative training Treg and reparative versus other external muscle Treg](assets/DataIntegration/gp27-treg.png)](assets/DataIntegration/gp27-treg.pdf)
 
 ::: {.figcaption}
-**Figure 10.** GP27 loading was higher in KLRG1⁺ than in KLRG1⁻ training Treg (AUC 0.872) and in reparative versus other muscle Treg in GSE196338 (AUC 0.849).
+**Figure 10.** GP27 loading was higher in KLRG1⁺ than in KLRG1⁻ training Treg (AUC 0.872) and in reparative versus other muscle Treg in GSE196338 (AUC 0.850).
 :::

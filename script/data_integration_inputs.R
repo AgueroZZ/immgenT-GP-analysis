@@ -18,7 +18,3 @@ hold <- fread("experiments/auc_transfer/tables/max_auc_comparison.csv")
 hold <- hold[set == "matched" & dimension %in% c("lineage", "cluster") & training_max_auc >= 0.8]
 fwrite(hold[, .(dimension, gp, training_category, training_max_auc, test_auc_same_category,
                 test_nonzero_fraction, n_shared_categories)], file.path(out, "heldout-auc.csv"))
-external <- fread(file.path(ext, "pooled_17/rank1_ebmf/nnls_plus_ebmf_auc.csv"))
-external <- external[min_external_cells == 20 & gene_set == "up"]
-fwrite(external[, .(gp, cluster, training_auc, external_auc, within_study_auc, all_zero)],
-       file.path(out, "external-auc.csv"))
