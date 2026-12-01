@@ -144,7 +144,7 @@ We repeated the one-vs-rest comparison for the 87 clusters with at least 100 tra
 **Figure 7.** Each label identifies a GP and its training-selected cluster. All 65 pairs had training AUC ≥ 0.8. Median external AUC is 0.833 (0.839 with the three-sweep limit).
 :::
 
-Figures 8–10 compare original training loadings with Method B loadings for three immune responses. Each AUC compares the two groups within a panel, with higher loading predicting the group on the right. Boxes show medians and quartiles, whiskers extend to the 5th and 95th percentiles, and counts below the boxes give the number of cells. Each panel uses its own loading scale. [Plotting data](assets/DataIntegration/immune-loading-summary.csv) · [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_immune.R)
+Figures 8–13 compare original training loadings with external Method B loadings for infection, cell-state and tissue comparisons. Each AUC compares the two groups within a panel, with higher loading predicting the group on the right. Boxes show medians and quartiles, whiskers extend to the 5th and 95th percentiles, and counts below the boxes give the number of cells. Each panel uses its own loading scale. [Plotting data](assets/DataIntegration/immune-loading-summary.csv) · [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_immune.R)
 
 ### Figure 8. GP181 in the acute CD8 response to LCMV {#gp181-acute-lcmv}
 
@@ -183,4 +183,43 @@ In training Treg we used the manuscript Figure 7 KLRG1 protein gate (log-normali
 
 ::: {.figcaption}
 **Figure 10.** GP27 loading was higher in KLRG1⁺ than in KLRG1⁻ training Treg (AUC 0.872) and in reparative versus other muscle Treg in GSE196338 (AUC 0.850). The external projection used 97 of the 113 GP27 up-signature genes from training.
+:::
+
+### Figure 11. GP36 in the colonic CD4 response to Citrobacter {#gp36-citrobacter}
+
+We compared colonic CD4 T cells during *Citrobacter rodentium* infection with baseline cells in training batch IGT28 and with specific-pathogen-free (SPF) controls in GSE160055. [GSE160055](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE160055)
+
+```{r gp36-citrobacter-code, code=code_for(immune_script, c("^", "doc:immune-summary", "doc:immune-infection", "doc:immune-boxplot", "doc:plot-gp36")), eval=FALSE}
+```
+
+[![GP36 in the colonic CD4 response to Citrobacter in training and external data](assets/DataIntegration/gp36-citrobacter.png)](assets/DataIntegration/gp36-citrobacter.pdf)
+
+::: {.figcaption}
+**Figure 11.** GP36 loadings were higher in infected mice in both cohorts (training AUC 0.787, external AUC 0.912). The external projection used 48 of 64 training up-signature genes.
+:::
+
+### Figure 12. GP162 in the colonic CD4 response to Citrobacter {#gp162-citrobacter}
+
+We scored GP162 in the same infected and control CD4 T cells as Figure 11.
+
+```{r gp162-citrobacter-code, code=code_for(immune_script, c("^", "doc:immune-summary", "doc:immune-infection", "doc:immune-boxplot", "doc:plot-gp162")), eval=FALSE}
+```
+
+[![GP162 in the colonic CD4 response to Citrobacter in training and external data](assets/DataIntegration/gp162-citrobacter.png)](assets/DataIntegration/gp162-citrobacter.pdf)
+
+::: {.figcaption}
+**Figure 12.** GP162 distinguished infected from control cells in IGT28 (AUC 0.758) and GSE160055 (AUC 0.773). The external projection used 7 of 13 training up-signature genes.
+:::
+
+### Figure 13. GP3 in intestinal and splenic T cells {#gp3-intestine}
+
+Within each lineage, we compared small-intestinal intraepithelial lymphocytes (IEL) with splenic cells from baseline training samples. In GSE186164, gut IEL came from control mice and splenocytes came from LRF-knockout mice, so tissue and genotype vary together. [GSE186164](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE186164)
+
+```{r gp3-intestine-code, code=code_for(immune_script, c("^", "doc:immune-summary", "doc:immune-gp3", "doc:immune-boxplot", "doc:plot-gp3")), eval=FALSE}
+```
+
+[![GP3 in intestinal and splenic T cells in training and external data](assets/DataIntegration/gp3-intestine.png)](assets/DataIntegration/gp3-intestine.pdf)
+
+::: {.figcaption}
+**Figure 13.** GP3 loadings were higher in intestinal than splenic cells within each lineage. Training and external AUCs were 0.948 and 0.987 for γδ T cells, and 0.866 and 0.998 for CD8αα T cells. The external projection used 80 of 86 training up-signature genes.
 :::

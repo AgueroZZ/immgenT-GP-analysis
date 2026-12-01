@@ -1,4 +1,4 @@
-# Run from the repository root. The default redraws Figures 8–10 from the
+# Run from the repository root. The default redraws Figures 8–13 from the
 # distributed boxplot statistics. --prepare rebuilds those statistics from
 # original ImmGenT loadings and the internal per-cell Method B fits.
 library(data.table)
@@ -71,27 +71,61 @@ gp27_groups <- function(train, query) {
                          c("Other muscle Treg", "Reparative Treg")))
 }
 
+# --- doc:immune-infection ---
+infection_groups <- function(g, train, query) {
+  t <- train[IGT == "IGT28" & organ_simplified == "colon LP" & annotation_level1 == "CD4" &
+               condition_detailed %in% c("baseline", "Crodentium")]
+  q <- query[gp == g & dataset == "GSE160055" & level1_final == "CD4" &
+               IGTHT %in% c("batch1_GSM4859313_SPF", "batch1_GSM4859314_Citrobacter")]
+  rbind(summarize_groups(g, "Training", "IGT28", "Colon CD4",
+                         t[[g]], t$condition_detailed == "Crodentium", c("Baseline", "Infected")),
+        summarize_groups(g, "External", "GSE160055", "Colon CD4",
+                         q$loading, q$IGTHT == "batch1_GSM4859314_Citrobacter", c("SPF control", "Infected")))
+}
+
+# --- doc:immune-gp3 ---
+gp3_groups <- function(train, query) {
+  rbindlist(lapply(c("gdT", "CD8aa"), function(lin) {
+    t <- train[condition_detailed == "baseline" & annotation_level1 == lin &
+                 organ_simplified %in% c("small intestine epi", "spleen")]
+    q <- query[gp == "GP3" & dataset == "GSE186164" & level1_final == lin]
+    in_gut <- grepl("_Ctrl_IEL_", q$IGTHT)
+    stopifnot(all(xor(in_gut, grepl("_KO_splenocytes_", q$IGTHT))))
+    pop <- if (lin == "gdT") "γδ T cells" else "CD8αα T cells"
+    rbind(summarize_groups("GP3", "Training", "IGT1–96", pop, t$GP3,
+                           t$organ_simplified == "small intestine epi", c("Spleen", "Small intestine IEL")),
+          summarize_groups("GP3", "External", "GSE186164", pop, q$loading, in_gut,
+                           c("LRF-KO spleen", "Control gut IEL")))
+  }))
+}
+
 # --- doc:immune-inputs ---
 if ("--prepare" %in% commandArgs(trailingOnly = TRUE)) {
   setDTthreads(2L)
   fits <- "experiments/data_integration/immune_response"
   train <- readRDS(file.path(fits, "training_cells.rds"))
+  L <- readRDS("data/L_pm_filtered.rds")
+  stopifnot(identical(rownames(L), as.character(train$cellID)))
+  for (k in c(3L, 36L, 162L)) train[, (paste0("GP", k)) := L[, k]]
+  rm(L)
   source("script/data_integration_method_b.R")
   cells <- fread(method_b_cells, select = c("cell", "dataset"))
   cell_hash <- unname(tools::md5sum(method_b_cells))
-  studies <- c("GSE164978", "GSE234317", "GSE196338", "GSE244487")
-  scores <- rbindlist(lapply(c("GP181", "GP16", "GP27"), function(g) {
+  studies <- c("GSE164978", "GSE234317", "GSE196338", "GSE244487", "GSE160055", "GSE186164")
+  scores <- rbindlist(lapply(c("GP181", "GP16", "GP27", "GP36", "GP162", "GP3"), function(g) {
     loading <- method_b_scores(g, cell_hash, nrow(cells))
     take <- cells$dataset %in% studies
     data.table(cells[take], gp = g, loading = loading[take])
   }))
   meta <- fread("experiments/external_query/meta/trbi_17studies_metadata.csv.gz",
-                select = c("dataset", "cell", "IGTHT", "paper_annotation", "CellType", "FinalAnnotation"))
+                select = c("dataset", "cell", "IGTHT", "paper_annotation", "CellType", "FinalAnnotation", "level1_final"))
   stopifnot(!anyDuplicated(train$cellID), !anyDuplicated(meta[, .(dataset, cell)]),
             !anyDuplicated(scores[, .(dataset, cell, gp)]))
   query <- meta[scores, on = .(dataset, cell)]
   stopifnot(!anyNA(query$IGTHT))
-  stats <- rbind(gp181_groups(train, query), gp16_groups(train, query), gp27_groups(train, query))
+  stats <- rbind(gp181_groups(train, query), gp16_groups(train, query), gp27_groups(train, query),
+                 infection_groups("GP36", train, query), infection_groups("GP162", train, query),
+                 gp3_groups(train, query))
   setcolorder(stats, c("gp", "cohort", "study", "population", "target", "label", "n", "auc"))
   fwrite(stats, table_path)
 }
@@ -100,7 +134,8 @@ if ("--prepare" %in% commandArgs(trailingOnly = TRUE)) {
 draw_gp <- function(stats, program, title, file) {
   d <- stats[gp == program]
   # File order puts the training panel first, then the external cohorts.
-  d[, panel := factor(study, levels = unique(study))]
+  d[, panel := paste(study, population)]
+  d[, panel := factor(panel, levels = unique(panel))]
   panels <- lapply(split(d, d$panel), function(s) {
     s <- s[order(target)]
     stopifnot(identical(s$target, c(FALSE, TRUE)), uniqueN(s$auc) == 1L)
@@ -142,3 +177,12 @@ draw_gp(stats, "GP16", "Interferon response", "gp16-interferon.pdf")
 
 # --- doc:plot-gp27 ---
 draw_gp(stats, "GP27", "Effector and reparative Treg", "gp27-treg.pdf")
+
+# --- doc:plot-gp36 ---
+draw_gp(stats, "GP36", "Citrobacter infection in colon CD4 T cells", "gp36-citrobacter.pdf")
+
+# --- doc:plot-gp162 ---
+draw_gp(stats, "GP162", "Citrobacter infection in colon CD4 T cells", "gp162-citrobacter.pdf")
+
+# --- doc:plot-gp3 ---
+draw_gp(stats, "GP3", "Intestinal and splenic T cells", "gp3-intestine.pdf")
