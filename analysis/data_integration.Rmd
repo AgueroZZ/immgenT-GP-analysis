@@ -14,15 +14,219 @@ immune_script <- "../script/data_integration_immune.R"
 method_b_script <- "../script/data_integration_method_b.R"
 ```
 
-We projected held-out ImmGen-T cells and external T cells onto the same reference gene programs (GPs). For both projections, we normalized counts as in the original training fit. We divided each gene’s UMI count by the cell’s total RNA UMIs across all measured genes, multiplied by 3,021 (the rounded mean total RNA UMI count per training cell), and applied `log1p`. All EBMF projections used the training fit’s lower bound on the residual standard deviation (`noise_floor_sd`).
+```{css, echo=FALSE}
+#TOC {
+  font-size: 0.9em;
+}
 
-Each figure has expandable R code. To fit Method B on the pooled external data, run `Rscript script/data_integration_method_b.R`. To redraw Figures 1–7 from the internal projection results, run `Rscript script/data_integration.R`. [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R)
+.main-container h2 {
+  font-size: 26px;
+  border-bottom: 1px solid #e1e8ed;
+  padding-bottom: 6px;
+  margin-top: 40px;
+  color: #243844;
+}
 
-## 1. Validation of GPs in held-out ImmGen-T batches {#held-out}
+.main-container h3 {
+  font-size: 20px;
+  margin-top: 30px;
+  color: #243844;
+}
 
-To test whether the 200 GPs learned from 80 training batches within IGT1–96 transfer to new batches, we projected 69,583 cells from eight held-out batches (IGT97–104). We compared gene-specific residual variances across datasets and tested whether the GPs identified the same lineages and clusters.
+.main-container h4 {
+  font-size: 16.5px;
+  margin-top: 22px;
+  color: #304b56;
+  font-weight: 600;
+}
 
-**Method A · Joint projection.** We projected all 200 GPs jointly using all 19,805 genes from the training fit, holding the training gene-weight matrix *F* fixed. We initialized the cell loadings using nonnegative least squares (NNLS), then updated the loadings and gene-specific residual variances over 200 iterations of empirical Bayes matrix factorization (EBMF) backfitting. The fit reached the iteration limit before meeting the convergence criterion.
+.di-method {
+  background-color: #f5f9fa;
+  border: 1px solid #dce6ea;
+  border-left: 4px solid #17756F;
+  border-radius: 4px;
+  padding: 14px 18px;
+  margin: 14px 0 18px 0;
+}
+
+.di-method p:last-child,
+.di-method ul:last-child {
+  margin-bottom: 0;
+}
+
+.di-note {
+  background-color: #f8f9fb;
+  border: 1px solid #e3e8ee;
+  border-left: 4px solid #77868B;
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin: 16px 0 20px 0;
+  font-size: 0.95em;
+}
+
+.di-note p:last-child {
+  margin-bottom: 0;
+}
+
+.di-details {
+  background-color: #fafbfc;
+  border: 1px solid #e1e8ed;
+  border-radius: 4px;
+  padding: 10px 16px;
+  margin: 14px 0 22px 0;
+  font-size: 0.93em;
+}
+
+.di-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #243844;
+}
+
+.di-details ul {
+  margin-top: 8px;
+  margin-bottom: 4px;
+}
+
+.di-table {
+  overflow-x: auto;
+  margin: 14px 0 22px 0;
+}
+
+.di-table table,
+.di-table table.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0;
+  font-size: 0.88em;
+  line-height: 1.45;
+}
+
+.di-table th,
+.di-table table.table > thead > tr > th {
+  background-color: #eef3f6;
+  color: #243844;
+  font-weight: 600;
+  padding: 8px 10px;
+  border-top: 1px solid #dce6ea;
+  border-bottom: 2px solid #cfdbe2;
+  vertical-align: bottom;
+}
+
+.di-table td,
+.di-table table.table > tbody > tr > td {
+  padding: 8px 10px;
+  border-top: 1px solid #e4ebef;
+  border-bottom: 1px solid #e4ebef;
+  vertical-align: top;
+}
+
+.di-table table.table > tbody > tr > td:first-child {
+  white-space: nowrap;
+}
+
+.di-table tbody tr:hover {
+  background-color: #f8fbfc;
+}
+
+.di-meta {
+  font-size: 0.9em;
+  color: #5b6d75;
+  margin: -4px 0 12px 0;
+}
+
+.di-fig {
+  margin: 6px 0 6px 0;
+  text-align: center;
+}
+
+.di-fig p {
+  margin: 0;
+}
+
+.di-fig a {
+  display: inline-block;
+  width: 100%;
+}
+
+.di-fig-sm a {
+  width: 66%;
+  max-width: 540px;
+}
+
+.di-fig-md a {
+  width: 84%;
+  max-width: 700px;
+}
+
+.di-fig-full a {
+  width: 100%;
+}
+
+.di-fig img {
+  width: 100%;
+  height: auto;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  transition: border-color 0.15s ease;
+}
+
+.di-fig a:hover img {
+  border-color: #c5d5dc;
+}
+
+@media (max-width: 768px) {
+  .di-fig-sm a,
+  .di-fig-md a {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+```
+
+## Overview {#overview}
+
+To test how well the 200 ImmGen-T reference gene programs (GPs) generalize beyond the training atlas (80 batches in `IGT1–96`, 19,805 genes), we projected two new T-cell collections onto the fixed reference gene-weight matrix $F$:
+
+1. **Held-out ImmGen-T batches (`IGT97–104`)** — 69,583 cells from eight unseen batches sharing all 19,805 training genes, projected jointly across all 200 GPs (**Method A**).
+2. **External T-RBI studies (17 studies)** — 317,809 T cells pooled across independent studies sharing 8,737 training genes, projected one GP at a time from each GP’s positive signature (**Method B**), evaluated both globally and across six immune case studies.
+
+::: {.di-table}
+| | Method A · Joint projection | Method B · Single-GP up-signature |
+|-----|------------|------------|
+| **Target cohort** | 8 held-out ImmGen-T batches (`IGT97–104`; 69,583 cells) | 17 external T-RBI studies (317,809 T cells) |
+| **Why this method** | Shares the full 19,805-gene training space on the same platform | Only 8,737 training genes appear across all 17 external studies |
+| **GPs projected** | All 200 GPs jointly | 198 GPs independently (`GP24` and `GP167` have no shared up-signature genes) |
+| **Genes per fit** | All 19,805 training genes | Shared up-signature genes ($F_{jk} > 0.1 \max_g \lvert F_{gk} \rvert$) |
+| **Inference** | NNLS init → 200 EBMF backfitting iterations (fixed $F$) | Single-GP NNLS → rank-1 EBMF backfitting (fixed $F$, ELBO tol `1e-6`) |
+| **Results** | [Section 1](#held-out) (Figures 1–5) | [Section 2](#external) (Figures 6–7) & [Section 3](#case-studies) (Figures 8–13) |
+:::
+
+::: {.di-note}
+**Shared preprocessing.** All held-out and external expression matrices were normalized identically to the training fit: each gene’s UMI count was divided by the cell’s total RNA UMIs across all measured genes, multiplied by 3,021 (the rounded mean total UMI count per training cell), and transformed with `log1p`. Every empirical Bayes matrix factorization (EBMF) projection held the training gene weights $F$ fixed and reused the training fit’s residual standard deviation lower bound (`noise_floor_sd`).
+:::
+
+<details class="di-details">
+<summary>Scripts and reproduction commands (click to expand)</summary>
+
+Select **Show** above any figure to inspect its plotting code, and click any figure image to open the vector PDF. From the repository root:
+
+- **Fit Method B on the pooled external data:** `Rscript script/data_integration_method_b.R` ([script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_method_b.R))
+- **Redraw Figures 1–7 from internal projection outputs:** `Rscript script/data_integration.R` ([script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R) · [Figure 4 script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_lineage_auc.R))
+- **Redraw Figures 8–13 from summary statistics:** `Rscript script/data_integration_immune.R` ([script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_immune.R) · [summary CSV](assets/DataIntegration/immune-loading-summary.csv))
+
+</details>
+
+## 1. Held-out ImmGen-T validation (Method A) {#held-out}
+
+We first evaluated whether the 200 GPs learned from `IGT1–96` transfer to 69,583 cells from eight held-out ImmGen-T batches (`IGT97–104`). We checked two criteria: how closely the GPs reconstruct held-out gene expression relative to training (Figures 1–2), and whether the projected loadings recover the same T-cell lineages and fine-grained clusters (Figures 3–5).
+
+::: {.di-method}
+**Method A · Joint 200-GP projection.** Holding the 19,805-gene training factor matrix $F$ fixed, we projected all 200 GPs simultaneously:
+
+- **Initialization:** Cell loadings were initialized with nonnegative least squares (NNLS).
+- **Refinement:** Cell loadings (point-exponential prior) and gene-specific residual variances were updated jointly by EBMF backfitting (`flashier`, up to 200 iterations). The joint fit reached the 200-iteration limit before meeting the strict convergence tolerance.
+:::
 
 ```{r method-a, eval=FALSE}
 # Y is the normalized cell-by-gene matrix, in the gene order of the training F.
@@ -46,180 +250,242 @@ fit <- flash_backfit(fit, maxiter = 200L, tol = length(Y) * sqrt(.Machine$double
                      extrapolate = TRUE, warmstart = TRUE)
 ```
 
-### Figure 1. Reconstruction residual variance in training and held-out cells {#residual-ratio}
+### Figure 1. Unexplained variance across genes {#residual-ratio}
 
-We reconstructed expression using all 200 GPs ($\hat Y = \hat L\hat F^\top$). For each gene $j$, we calculated $\operatorname{Var}_i(Y_{ij}-\hat Y_{ij})/\operatorname{Var}_i(Y_{ij})$, taking both sample variances across cells within each cohort. We selected both gene sets in the held-out batches and compared the same genes in training.
+Using all 200 GPs, we reconstructed normalized expression ($\hat Y = \hat L\hat F^\top$) and measured the fraction of each gene’s variance left unexplained: $\operatorname{Var}_i(Y_{ij}-\hat Y_{ij})/\operatorname{Var}_i(Y_{ij})$, computed across cells separately in training and held-out cohorts. Lower values indicate more variance captured by the GPs, and similar distributions across cohorts indicate that reconstruction transfers without severe overfitting. We compared two matched gene sets defined in the held-out cohort: all 9,222 genes detected in at least 1% of held-out cells, and the 1,000 genes with the highest held-out expression variance.
 
 ```{r residual-ratio-code, code=code_for(r_script, c("^", "doc:residual-ratio")), eval=FALSE}
 ```
 
-[![Training and held-out residual variance ratios for the same 9,222 detected genes and 1,000 highly variable genes](assets/DataIntegration/residual-ratio.png)](assets/DataIntegration/residual-ratio.pdf)
-
-::: {.figcaption}
-**Figure 1.** Each box shows the fraction of expression variance remaining after reconstruction. For the 9,222 genes detected in at least 1% of held-out cells (left), the medians are 0.975 in training and 0.982 in held-out cells. For the 1,000 genes with the highest held-out expression variance (right), the medians are 0.875 and 0.904, respectively. The dashed line marks a ratio of one.
+::: {.di-fig .di-fig-md}
+[![Training and held-out unexplained variance fractions for the same 9,222 detected genes and 1,000 highly variable genes](assets/DataIntegration/residual-ratio.png)](assets/DataIntegration/residual-ratio.pdf)
 :::
 
-### Figure 2. T-cell markers and transcription factors {#marker-variance}
+::: {.figcaption}
+**Figure 1.** Unexplained variance fraction per gene in training versus held-out cells. Left: 9,222 genes detected in ≥1% of held-out cells (median 0.975 in training vs. 0.982 in held-out). Right: top 1,000 genes by held-out expression variance (median 0.875 vs. 0.904). The dashed line marks a ratio of 1.
+:::
 
-We applied the same reconstruction residual variance ratio to prespecified T-cell markers and transcription factors detected in at least 1% of held-out cells. We calculated the ratio separately within training and held-out cells, then paired the values by gene.
+### Figure 2. Unexplained variance in T-cell markers and TFs {#marker-variance}
+
+We applied the same metric to prespecified T-cell markers (29 detected in ≥1% of held-out cells) and transcription factors (23 detected), pairing each gene across cohorts. The 200 GPs explain a much larger share of variance for these canonical genes than genome-wide, with closely matched reconstruction in held-out batches.
 
 ```{r marker-variance-code, code=code_for(r_script, "doc:marker-variance"), eval=FALSE}
 ```
 
-[![Paired training and held-out reconstruction residual variance ratios for 29 T-cell markers and 23 transcription factors](assets/DataIntegration/marker-variance.png)](assets/DataIntegration/marker-variance.pdf)
-
-::: {.figcaption}
-**Figure 2.** Boxplots summarize reconstruction residual variance divided by observed expression variance for 29 T-cell markers (left) and 23 transcription factors (right). Each line connects the same gene across cohorts. The median ratio increases from 0.667 in training to 0.717 in held-out cells for markers, and from 0.761 to 0.762 for transcription factors.
+::: {.di-fig .di-fig-md}
+[![Paired training and held-out unexplained variance fractions for 29 T-cell markers and 23 transcription factors](assets/DataIntegration/marker-variance.png)](assets/DataIntegration/marker-variance.pdf)
 :::
 
-### Figure 3. Lineage-associated GP loadings in training and held-out cells {#lineage-loadings}
+::: {.figcaption}
+**Figure 2.** Paired unexplained variance fractions in training and held-out cells for 29 T-cell markers (left; median 0.667 vs. 0.717) and 23 transcription factors (right; median 0.761 vs. 0.762). Lines connect the same gene across cohorts.
+:::
 
-We reproduced the training structure plot from manuscript Figure 3B and aligned the held-out projection beneath it. Within each lineage, we ordered held-out cells by the position of their closest displayed training cell, using Euclidean distance across the six GP loadings. [Manuscript Figure 3B](Figure3.html#fig3b) · [Training bar order code](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/code/R/figure3b_bar_order.R)
+### Figure 3. Lineage GP structure plots {#lineage-loadings}
+
+To compare single-cell GP profiles directly, we aligned all 67,113 held-out cells from seven major lineages directly beneath the 10,000-cell training structure plot from [Manuscript Figure 3B](Figure3.html#fig3b). Within each lineage, each held-out cell was matched to its nearest displayed training cell by Euclidean distance across the six lineage-associated GPs, and cells were ordered to mirror the training layout. Each lineage occupies the same horizontal width in both rows so activity profiles align vertically.
+
+::: {.di-meta}
+References: [Manuscript Figure 3B](Figure3.html#fig3b) · [Training bar order code](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/code/R/figure3b_bar_order.R)
+:::
 
 ```{r lineage-loadings-code, code=code_for(r_script, "doc:lineage-loadings"), eval=FALSE}
 ```
 
+::: {.di-fig .di-fig-full}
 [![Stacked training and held-out structure plots of six GPs across the same seven T-cell lineages](assets/DataIntegration/lineage-loadings.png)](assets/DataIntegration/lineage-loadings.pdf)
-
-::: {.figcaption}
-**Figure 3.** Each bar is one cell. The upper row shows the 10,000 training cells displayed in manuscript Figure 3B. The lower row shows all 67,113 held-out cells in those seven lineages. Colors and segment heights show the six GPs and their raw loadings on a shared scale. Each lineage has the same width in both rows for alignment, with widths set by the training sample. Triangles mark the 12 held-out cells whose summed loading exceeds the display limit of 1.5 (maximum 9.73).
 :::
 
-### Figure 4. Lineage AUC in held-out batches {#held-out-auc}
+::: {.figcaption}
+**Figure 3.** Structure plots of raw loadings for six lineage-associated GPs on a shared y-axis in training (top, 10,000 sampled cells) and held-out batches (bottom, 67,113 cells). Each vertical bar is one cell. Triangles mark 12 held-out cells whose summed loading exceeds the 1.5 display cap (maximum 9.73).
+:::
 
-We tested how well individual GPs distinguished one lineage from the other lineages in 58,457 held-out T cells. For each GP, we chose its best training lineage among those with at least 1,000 training and 50 held-out cells, then kept GPs with training AUC ≥ 0.8.
+::: {.di-note}
+**Classification benchmark setup (Figures 4–5).** To quantify how faithfully individual GPs preserve cell identity, we evaluated **58,457 held-out T cells** (excluding thymocytes, non-T and unclear labels, and NOD pancreas samples from the 69,583 held-out cells). For each GP, we identified the lineage or cluster with the highest one-vs-rest training AUC (higher loading predicting membership), retained pairs with training AUC ≥ 0.8, and scored the exact same GP–category pair in held-out cells.
+:::
+
+### Figure 4. Held-out lineage AUC {#held-out-auc}
+
+Among lineages with at least 1,000 training cells and 50 held-out cells, seven GPs achieved training AUC ≥ 0.8. All seven retained high lineage separation in held-out batches (median held-out AUC 0.949).
 
 ```{r held-out-auc-code, code=code_for("../script/data_integration_lineage_auc.R", "doc:heldout-lineage"), eval=FALSE}
 ```
 
+::: {.di-fig .di-fig-sm}
 [![Training versus held-out lineage AUC for seven GPs](assets/DataIntegration/heldout-auc.png)](assets/DataIntegration/heldout-auc.pdf)
-
-::: {.figcaption}
-**Figure 4.** Each point is one of seven GPs, labeled with its training-selected lineage. The axes show training and held-out AUC for that same lineage. Median held-out AUC is 0.949.
 :::
 
-### Figure 5. Cluster AUC in held-out batches {#cluster-auc}
+::: {.figcaption}
+**Figure 4.** Training versus held-out one-vs-rest lineage AUC for the seven GPs with training AUC ≥ 0.8, each labeled with its training-selected lineage. The dashed diagonal marks equal AUC and the dotted line marks chance (0.5). Median held-out AUC is 0.949.
+:::
 
-For each GP, we chose the cluster with the highest one-vs-rest training AUC among 63 shared clusters (at least 100 training and 50 held-out cells per cluster). We then scored the same GP–cluster pair in 58,457 held-out T cells, excluding thymocytes, non-T and unclear labels, and NOD pancreas samples. Higher loading predicts cluster membership in both cohorts.
+### Figure 5. Held-out cluster AUC {#cluster-auc}
+
+Across 63 shared fine-grained clusters (≥100 training and ≥50 held-out cells per cluster), 67 GPs met training AUC ≥ 0.8. Nearly all generalized cleanly to held-out cells (median held-out AUC 0.948 overall; 0.950 across the 64 GPs with nonzero held-out loadings).
 
 ```{r cluster-auc-code, code=code_for(r_script, "doc:cluster-auc"), eval=FALSE}
 ```
 
+::: {.di-fig .di-fig-md}
 [![Training versus held-out AUC for 67 GPs, each labeled with its training-selected cluster](assets/DataIntegration/cluster-auc.png)](assets/DataIntegration/cluster-auc.pdf)
-
-::: {.figcaption}
-**Figure 5.** Each point compares training AUC (x) and held-out AUC (y) for one of 67 GPs with training AUC ≥ 0.8. The diagonal marks equal AUC and the dotted line marks a held-out AUC of 0.8. Crosses mark three GPs with all-zero held-out loadings (AUC 0.5). Median held-out AUC is 0.948 across all 67 GPs and 0.950 among the 64 with nonzero loadings.
 :::
 
-## 2. Projection into external T-RBI datasets {#external}
+::: {.figcaption}
+**Figure 5.** Training versus held-out one-vs-rest cluster AUC for 67 GP–cluster pairs (training AUC ≥ 0.8). The dashed diagonal marks equal AUC and the dotted line marks held-out AUC 0.8. Crosses mark three GPs (`GP37`, `GP156`, `GP183`) whose held-out loadings shrank to zero (AUC 0.5). Median held-out AUC is 0.948 overall and 0.950 among the 64 nonzero GPs.
+:::
 
-**Method B · Single-GP up-signature projection.** We scored 317,809 T cells from 17 T-RBI studies one GP at a time. We defined each GP’s up-signature genes as those with positive training weights greater than 10% of that GP’s largest absolute training weight. Of the 19,805 genes used to train the GPs, 8,737 were listed in the expression matrices of all 17 external studies. To project each GP, we used its up-signature genes from this shared set. We initialized cell loadings by single-GP NNLS and updated them and gene-specific residual variances by EBMF, keeping the GP’s gene weights fixed. We used the same 200-sweep limit as Method A and allowed each GP to stop when its ELBO improvement fell to `1e-6` or less. We excluded GP24 and GP167 from the projection because none of their up-signature genes were present in all 17 external datasets. The remaining 198 GPs reached the stopping criterion in 2–29 iterations (median 13) of backfitting in EBMF. [Method B fitting script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_method_b.R)
+## 2. External benchmark across 17 T-RBI studies (Method B) {#external}
+
+We next projected 317,809 T cells pooled across 17 external studies from the T-RBI collection. Because only 8,737 of the 19,805 training genes are present across all 17 external expression matrices, we used a lightweight single-GP projection based on each GP’s shared positive signature genes.
+
+::: {.di-method}
+**Method B · Single-GP up-signature projection.**
+
+- **Up-signature genes:** For each GP $k$, we selected genes with positive training weights above 10% of that GP’s largest absolute weight ($F_{jk} > 0.1 \max_g |F_{gk}|$), restricted to the 8,737 genes shared by all 17 external studies.
+- **Projected GPs:** `GP24` and `GP167` had no up-signature genes in this shared set and were excluded, leaving 198 projected GPs.
+- **Rank-1 EBMF fit:** Each GP was scored independently by initializing cell loadings with single-GP NNLS and jointly updating cell loadings and per-gene residual variances via 1-factor EBMF (`flashier`, fixed $F$, training `noise_floor_sd`).
+- **Convergence:** Fits allowed up to 200 backfitting iterations and stopped once ELBO improvement dropped to `1e-6` or less. All 198 GPs converged in 2–29 iterations (median 13).
+
+[Method B fitting script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_method_b.R)
+:::
 
 ```{r method-b, code=code_for(method_b_script, "doc:method-b-fit"), eval=FALSE}
 ```
 
-### Figure 6. Lineage AUC across external studies {#external-single-lineage}
+### Figure 6. External lineage AUC {#external-single-lineage}
 
-Among eight lineages with at least 1,000 training cells and 20 pooled external cells, we selected each GP’s highest-AUC training lineage. For GP–lineage pairs with training AUC ≥ 0.8, we evaluated that same lineage against all other cells in the pooled external data using T-RBI lineage annotations.
+Using the same training-selected target rule as Section 1 across eight lineages (≥1,000 training cells and ≥20 pooled external cells), we evaluated the seven GPs with training AUC ≥ 0.8 against T-RBI lineage annotations across the pooled 317,809 external cells.
 
 ```{r external-single-lineage-code, code=code_for(r_script, c("doc:external-inputs", "doc:external-targets", "doc:external-single-data", "doc:external-auc-panel", "doc:external-single-lineage")), eval=FALSE}
 ```
 
+::: {.di-fig .di-fig-sm}
 [![Training versus pooled external lineage AUC for seven labeled GP–lineage pairs using Method B](assets/DataIntegration/external-single-lineage.png)](assets/DataIntegration/external-single-lineage.pdf)
-
-::: {.figcaption}
-**Figure 6.** Each label identifies a GP and its training-selected lineage. The x-axis shows training AUC and the y-axis shows pooled external AUC. The diagonal marks equal AUC. Median external AUC across the seven pairs is 0.803 (0.808 with the three-sweep limit).
 :::
 
-### Figure 7. Cluster AUC across external studies {#external-auc}
+::: {.figcaption}
+**Figure 6.** Training versus pooled external one-vs-rest lineage AUC for seven GP–lineage pairs projected with Method B (training AUC ≥ 0.8). The dashed diagonal marks equal AUC and the dotted line marks chance (0.5). Median pooled external AUC is 0.803.
+:::
 
-We repeated the one-vs-rest comparison for the 87 clusters with at least 100 training cells and 20 pooled external cells. We used the scANVI-predicted cluster labels supplied by T-RBI, mapped to ImmGen-T names, and evaluated each GP’s training-selected cluster.
+### Figure 7. External cluster AUC {#external-auc}
+
+At finer resolution, we evaluated 87 shared clusters (≥100 training cells and ≥20 pooled external cells), using T-RBI’s scANVI-predicted cluster labels mapped to ImmGen-T names. Across all 65 GP–cluster pairs with training AUC ≥ 0.8, median pooled external AUC was 0.833.
 
 ```{r external-single-cluster-code, code=code_for(r_script, c("doc:external-inputs", "doc:external-targets", "doc:external-single-data", "doc:external-auc-panel", "doc:external-pooled")), eval=FALSE}
 ```
 
+::: {.di-fig .di-fig-md}
 [![Training versus pooled external cluster AUC for 65 labeled GP–cluster pairs using Method B](assets/DataIntegration/external-auc.png)](assets/DataIntegration/external-auc.pdf)
-
-::: {.figcaption}
-**Figure 7.** Each label identifies a GP and its training-selected cluster. All 65 pairs had training AUC ≥ 0.8. Median external AUC is 0.833 (0.839 with the three-sweep limit).
 :::
 
-Figures 8–13 compare original training loadings with external Method B loadings for infection, cell-state and tissue comparisons. Each AUC compares the two groups within a panel, with higher loading predicting the group on the right. Boxes show medians and quartiles, whiskers extend to the 5th and 95th percentiles, and counts below the boxes give the number of cells. Each panel uses its own loading scale. [Plotting data](assets/DataIntegration/immune-loading-summary.csv) · [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_immune.R)
+::: {.figcaption}
+**Figure 7.** Training versus pooled external one-vs-rest cluster AUC for 65 GP–cluster pairs projected with Method B (training AUC ≥ 0.8). The dashed diagonal marks equal AUC and the dotted line marks chance (0.5). Median pooled external AUC is 0.833.
+:::
 
-### Figure 8. GP181 in the acute CD8 response to LCMV {#gp181-acute-lcmv}
+## 3. Biological case studies in external cohorts {#case-studies}
 
-We compared antigen-specific splenic CD8 T cells seven days after LCMV Armstrong infection with resting or naïve baseline CD8 T cells. ImmGenT batch IGT36 identified P14 cells, and the external study sorted NP396-tetramer-positive cells. The external comparison uses one pooled library per time point. [GSE164978](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE164978)
+Beyond broad lineage and cluster labels, we tested whether Method B loadings reproduce specific biological responses—acute viral infection, mucosal bacterial infection, interferon signaling, reparative Treg states, and gut tissue residency. In Figures 8–13, each panel pairs the original ImmGen-T training contrast with an external Method B contrast on its own y-axis scale, with higher loading predicting the target group on the right.
+
+::: {.di-meta}
+Assets: [Plotting summary CSV](assets/DataIntegration/immune-loading-summary.csv) · [Plotting script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_immune.R)
+:::
+
+::: {.di-table}
+| Figure · GP | Program biology | Contrast | External cohort(s) | Train AUC | External AUC |
+|------|---------|----------|-------|---:|----:|
+| [Fig. 8](#gp181-acute-lcmv) · **GP181** | Activated CD8 (*Gzmk*-led) | Resting/naïve vs. day 7 LCMV CD8 | [GSE164978](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE164978) | 0.955 | 0.999 |
+| [Fig. 9](#gp16-interferon) · **GP16** | Interferon-stimulated genes | IFN-responsive vs. other T cells | [GSE234317](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE234317), [GSE196338](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196338), [GSE244487](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE244487) | 0.953 | 0.989 / 0.986 / 0.993 |
+| [Fig. 10](#gp27-treg) · **GP27** | Effector / reparative Treg | KLRG1⁺ / reparative vs. other Treg | [GSE196338](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196338) | 0.872 | 0.850 |
+| [Fig. 11](#gp36-citrobacter) · **GP36** | IL-17 / *Il22* co-expression | Control vs. *C. rodentium* colon CD4 | [GSE160055](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE160055) | 0.787 | 0.912 |
+| [Fig. 12](#gp162-citrobacter) · **GP162** | *Il22* (IL-17–independent) | Control vs. *C. rodentium* colon CD4 | [GSE160055](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE160055) | 0.758 | 0.773 |
+| [Fig. 13](#gp3-intestine) · **GP3** | Gut IEL (γδ T & CD8αα) | Spleen vs. small-intestine IEL | [GSE186164](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE186164) | 0.948 / 0.866 | 0.987 / 0.998 |
+:::
+
+### Figure 8. GP181: Acute LCMV CD8 response {#gp181-acute-lcmv}
+
+**GP181** is a *Gzmk*-led activation program preferentially induced in CD8 T cells. We compared antigen-specific splenic CD8 T cells seven days after LCMV Armstrong infection against resting or naïve baseline CD8 T cells—using P14 cells in training batch `IGT36` and sorted NP396-tetramer⁺ cells in [GSE164978](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE164978) (note that `GSE164978` provides one pooled library per time point).
 
 ```{r gp181-acute-code, code=code_for(immune_script, c("^", "doc:immune-summary", "doc:immune-gp181", "doc:immune-boxplot", "doc:plot-gp181")), eval=FALSE}
 ```
 
+::: {.di-fig .di-fig-sm}
 [![GP181 loadings in baseline and day 7 antigen-specific CD8 cells in IGT36 and GSE164978](assets/DataIntegration/gp181-acute-lcmv.png)](assets/DataIntegration/gp181-acute-lcmv.pdf)
-
-::: {.figcaption}
-**Figure 8.** GP181 loading was higher in day 7 responders in both cohorts. AUC was 0.955 for P14 versus resting CD8 cells in training and 0.999 for NP396⁺ versus naïve CD8 cells in GSE164978. The external projection used all 13 GP181 up-signature genes from training.
 :::
 
-### Figure 9. GP16 and the interferon response {#gp16-interferon}
+::: {.figcaption}
+**Figure 8.** GP181 loadings are strongly elevated in day 7 antigen-specific CD8 responders in both training (`IGT36`, AUC 0.955) and external data (`GSE164978`, AUC 0.999). The external projection used all 13 GP181 up-signature genes from training.
+:::
 
-The training CD4.D cluster expresses elevated levels of the interferon-stimulated genes *Ifit1*, *Ifit3* and *Isg15*. We compared CD4.D with the other training CD4 cells, then tested GP16 against each external study’s own RNA-based annotations. [Meninges](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE234317) · [Muscle](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196338) · [Liver](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE244487)
+### Figure 9. GP16: Interferon response {#gp16-interferon}
+
+**GP16** captures the interferon-stimulated gene (ISG) program (*Ifit1*, *Ifit3*, *Isg15*), which marks the `CD4.D` cluster in ImmGen-T. We compared `CD4.D` against all other training CD4 cells, then tested GP16 across three external tissues using each study’s own RNA-based interferon annotations: [meninges (GSE234317)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE234317), [muscle (GSE196338)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196338), and [liver (GSE244487)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE244487).
 
 ```{r gp16-interferon-code, code=code_for(immune_script, c("^", "doc:immune-summary", "doc:immune-gp16", "doc:immune-boxplot", "doc:plot-gp16")), eval=FALSE}
 ```
 
+::: {.di-fig .di-fig-full}
 [![GP16 in training CD4.D cells, IFN-responsive meningeal Th1, ISG-high muscle Treg and IFN-positive liver T cells](assets/DataIntegration/gp16-interferon.png)](assets/DataIntegration/gp16-interferon.pdf)
-
-::: {.figcaption}
-**Figure 9.** GP16 distinguished CD4.D from other training CD4 cells (AUC 0.953). External AUCs were 0.989 for IFN-responsive versus other annotated Th1 cells in the meninges, 0.986 for ISG-high versus other muscle Treg, and 0.993 for IFN⁺ versus other annotated liver T cells. The external projection used 120 of the 145 GP16 up-signature genes from training.
 :::
 
-### Figure 10. GP27 in effector and reparative Treg {#gp27-treg}
+::: {.figcaption}
+**Figure 9.** GP16 cleanly separates interferon-responsive T cells across tissues and lineages: `CD4.D` vs. other CD4 cells in training (AUC 0.953), IFN-responsive vs. other meningeal Th1 cells (AUC 0.989), ISG-high vs. other muscle Treg (AUC 0.986), and CD3⁺ IFN⁺ vs. other liver T cells (AUC 0.993). External projection used 120 of 145 GP16 up-signature genes.
+:::
 
-In training Treg we used the manuscript Figure 7 KLRG1 protein gate (log-normalized CITE-seq signal ≥3.5). In muscle we used the external study’s RNA annotation to compare reparative Treg with the other muscle Treg states. [Manuscript Figure 7](Figure7.html#fig7bc) · [GSE196338](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196338)
+### Figure 10. GP27: Effector and reparative Treg {#gp27-treg}
+
+**GP27** represents an effector Treg program (*Areg*, *Tnfrsf4*) associated with surface KLRG1 expression. In training Treg, we applied the KLRG1 protein gate from [Manuscript Figure 7](Figure7.html#fig7bc) (log-normalized CITE-seq signal ≥ 3.5); in external muscle Treg ([GSE196338](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196338)), we compared the study’s RNA-annotated reparative Treg state against all other muscle Treg.
 
 ```{r gp27-treg-code, code=code_for(immune_script, c("^", "doc:immune-summary", "doc:immune-gp27", "doc:immune-boxplot", "doc:plot-gp27")), eval=FALSE}
 ```
 
+::: {.di-fig .di-fig-sm}
 [![GP27 in KLRG1-positive versus negative training Treg and reparative versus other external muscle Treg](assets/DataIntegration/gp27-treg.png)](assets/DataIntegration/gp27-treg.pdf)
-
-::: {.figcaption}
-**Figure 10.** GP27 loading was higher in KLRG1⁺ than in KLRG1⁻ training Treg (AUC 0.872) and in reparative versus other muscle Treg in GSE196338 (AUC 0.850). The external projection used 97 of the 113 GP27 up-signature genes from training.
 :::
 
-### Figure 11. GP36 in the colonic CD4 response to Citrobacter {#gp36-citrobacter}
+::: {.figcaption}
+**Figure 10.** GP27 loadings are elevated in KLRG1⁺ vs. KLRG1⁻ training Treg (AUC 0.872) and in reparative vs. other muscle Treg in `GSE196338` (AUC 0.850). External projection used 97 of 113 GP27 up-signature genes.
+:::
 
-We compared colonic CD4 T cells during *Citrobacter rodentium* infection with baseline cells in training batch IGT28 and with specific-pathogen-free (SPF) controls in GSE160055. [GSE160055](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE160055)
+### Figures 11–12. GP36 & GP162: Citrobacter colon CD4 response {#citrobacter}
+
+Two distinct mucosal defense programs respond in colonic CD4 T cells during *Citrobacter rodentium* infection: **GP36** (an IL-17–associated program co-expressing *Il22*) and **GP162** (an IL-17–independent *Il22* program). We evaluated both GPs on the same infected-versus-control colon CD4 contrasts in training batch `IGT28` (vs. baseline) and external study [GSE160055](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE160055) (vs. specific-pathogen-free controls).
+
+#### Figure 11. GP36 (IL-17 / *Il22* co-expression) {#gp36-citrobacter}
 
 ```{r gp36-citrobacter-code, code=code_for(immune_script, c("^", "doc:immune-summary", "doc:immune-infection", "doc:immune-boxplot", "doc:plot-gp36")), eval=FALSE}
 ```
 
+::: {.di-fig .di-fig-sm}
 [![GP36 in the colonic CD4 response to Citrobacter in training and external data](assets/DataIntegration/gp36-citrobacter.png)](assets/DataIntegration/gp36-citrobacter.pdf)
-
-::: {.figcaption}
-**Figure 11.** GP36 loadings were higher in infected mice in both cohorts (training AUC 0.787, external AUC 0.912). The external projection used 48 of 64 training up-signature genes.
 :::
 
-### Figure 12. GP162 in the colonic CD4 response to Citrobacter {#gp162-citrobacter}
+::: {.figcaption}
+**Figure 11.** GP36 loadings are higher in *C. rodentium*-infected than control colonic CD4 T cells in both `IGT28` (AUC 0.787) and `GSE160055` (AUC 0.912). External projection used 48 of 64 GP36 up-signature genes.
+:::
 
-We scored GP162 in the same infected and control CD4 T cells as Figure 11.
+#### Figure 12. GP162 (IL-17–independent *Il22* program) {#gp162-citrobacter}
 
 ```{r gp162-citrobacter-code, code=code_for(immune_script, c("^", "doc:immune-summary", "doc:immune-infection", "doc:immune-boxplot", "doc:plot-gp162")), eval=FALSE}
 ```
 
+::: {.di-fig .di-fig-sm}
 [![GP162 in the colonic CD4 response to Citrobacter in training and external data](assets/DataIntegration/gp162-citrobacter.png)](assets/DataIntegration/gp162-citrobacter.pdf)
-
-::: {.figcaption}
-**Figure 12.** GP162 distinguished infected from control cells in IGT28 (AUC 0.758) and GSE160055 (AUC 0.773). The external projection used 7 of 13 training up-signature genes.
 :::
 
-### Figure 13. GP3 in intestinal and splenic T cells {#gp3-intestine}
+::: {.figcaption}
+**Figure 12.** GP162 separates infected from control colonic CD4 T cells in `IGT28` (AUC 0.758) and `GSE160055` (AUC 0.773). External projection used 7 of 13 GP162 up-signature genes.
+:::
 
-Within each lineage, we compared small-intestinal intraepithelial lymphocytes (IEL) with splenic cells from baseline training samples. In GSE186164, gut IEL came from control mice and splenocytes came from LRF-knockout mice, so tissue and genotype vary together. [GSE186164](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE186164)
+### Figure 13. GP3: Intestinal vs. splenic T cells {#gp3-intestine}
+
+**GP3** is a gut intraepithelial lymphocyte (IEL) program (*Cd7*, *Fcer1g*, *Ctsw*, *Ccl5*, *Gzma*, *Gzmb*) shared by γδ T and CD8αα T cells. Within each lineage, we compared small-intestinal IEL against splenic T cells in baseline training samples and in [GSE186164](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE186164). Note that in `GSE186164`, gut IEL came from control mice whereas splenocytes came from LRF-knockout mice, so tissue and genotype co-vary in the external contrast.
 
 ```{r gp3-intestine-code, code=code_for(immune_script, c("^", "doc:immune-summary", "doc:immune-gp3", "doc:immune-boxplot", "doc:plot-gp3")), eval=FALSE}
 ```
 
+::: {.di-fig .di-fig-full}
 [![GP3 in intestinal and splenic T cells in training and external data](assets/DataIntegration/gp3-intestine.png)](assets/DataIntegration/gp3-intestine.pdf)
+:::
 
 ::: {.figcaption}
-**Figure 13.** GP3 loadings were higher in intestinal than splenic cells within each lineage. Training and external AUCs were 0.948 and 0.987 for γδ T cells, and 0.866 and 0.998 for CD8αα T cells. The external projection used 80 of 86 training up-signature genes.
+**Figure 13.** GP3 loadings are higher in intestinal IEL than splenic cells within both lineages: training vs. external AUC is 0.948 vs. 0.987 for γδ T cells, and 0.866 vs. 0.998 for CD8αα T cells. External projection used 80 of 86 GP3 up-signature genes.
 :::
