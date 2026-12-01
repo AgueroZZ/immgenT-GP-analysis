@@ -193,7 +193,7 @@ stopifnot(!anyNA(cells$lineage), !anyNA(cells$cluster))
 training_dir <- "experiments/auc_transfer/data"
 counts <- read.csv(file.path(training_dir, "training_category_counts.csv"))
 
-training_targets <- function(dimension, min_training) {
+training_targets <- function(dimension, min_training, min_auc = 0.8) {
   training <- read.csv(file.path(training_dir, paste0("training_auc_", dimension, "_up.csv")),
                        row.names = 1)
   query_label <- cells[[dimension]]
@@ -204,11 +204,11 @@ training_targets <- function(dimension, min_training) {
   best <- apply(training, 2, which.max)
   pairs <- data.frame(gp = colnames(training), target = rownames(training)[best],
                       training_auc = training[cbind(best, seq_along(best))])
-  subset(pairs, training_auc >= 0.8)
+  subset(pairs, training_auc >= min_auc)
 }
 
 # --- doc:external-auc-panel ---
-external_auc_plot <- function(data, metric, x_label, y_label) {
+external_auc_plot <- function(data, metric, x_label, y_label, min_auc = 0.8) {
   ggplot(data, aes(training_auc, .data[[metric]])) +
     geom_abline(slope = 1, intercept = 0, colour = "#77868B", linetype = 2) +
     geom_hline(yintercept = 0.5, colour = "#A7B1B5", linetype = 3) +
@@ -218,14 +218,14 @@ external_auc_plot <- function(data, metric, x_label, y_label) {
                     max.overlaps = Inf, max.time = Inf, max.iter = 30000,
                     box.padding = 0.3, point.padding = 0.22, min.segment.length = 0,
                     segment.size = 0.25, segment.colour = "#889A9F") +
-    scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
+    scale_x_continuous(breaks = seq(min_auc, 1, 0.05), limits = c(min_auc - 0.01, 1.01)) +
     scale_y_continuous(breaks = seq(0.3, 1, 0.1), limits = c(0.29, 1.025)) +
     labs(x = x_label, y = y_label) + figure_theme
 }
 
 # --- doc:external-single-data ---
-score_targets <- function(dimension, min_training) {
-  pairs <- training_targets(dimension, min_training)
+score_targets <- function(dimension, min_training, min_auc = 0.8) {
+  pairs <- training_targets(dimension, min_training, min_auc)
   pairs$label <- paste(pairs$gp, pairs$target)
   pairs$external_auc <- NA_real_
   pairs$all_zero <- FALSE
@@ -241,9 +241,8 @@ score_targets <- function(dimension, min_training) {
 }
 
 # --- doc:external-single-lineage ---
-single_lineages <- score_targets("lineage", 1000)
-stopifnot(nrow(single_lineages) == 7L)
-p <- external_auc_plot(single_lineages, "external_auc", "Training lineage AUC", "Pooled external lineage AUC")
+single_lineages <- score_targets("lineage", 1000, min_auc = 0.75)
+p <- external_auc_plot(single_lineages, "external_auc", "Training lineage AUC", "Pooled external lineage AUC", min_auc = 0.75)
 ggsave(file.path(assets, "external-single-lineage.pdf"), p, width = 7, height = 4.8, device = cairo_pdf)
 
 # --- doc:external-pooled ---

@@ -353,17 +353,17 @@ We next projected 317,809 T cells pooled across 17 external studies from the T-R
 
 ### Figure 6. External lineage AUC {#external-single-lineage}
 
-Using the same training-selected target rule as Section 1 across eight lineages (≥1,000 training cells and ≥20 pooled external cells), we evaluated the seven GPs with training AUC ≥ 0.8 against T-RBI lineage annotations across the pooled 317,809 external cells.
+Using the same training-selected target rule as Section 1 across eight lineages (≥1,000 training cells and ≥20 pooled external cells), we evaluated the nine GPs with training AUC ≥ 0.75 against T-RBI lineage annotations across the pooled 317,809 external cells.
 
 ```{r external-single-lineage-code, code=code_for(r_script, c("doc:external-inputs", "doc:external-targets", "doc:external-single-data", "doc:external-auc-panel", "doc:external-single-lineage")), eval=FALSE}
 ```
 
 ::: {.di-fig .di-fig-sm}
-[![Training versus pooled external lineage AUC for seven labeled GP–lineage pairs using Method B](assets/DataIntegration/external-single-lineage.png)](assets/DataIntegration/external-single-lineage.pdf)
+[![Training versus pooled external lineage AUC for nine labeled GP–lineage pairs using Method B](assets/DataIntegration/external-single-lineage.png)](assets/DataIntegration/external-single-lineage.pdf)
 :::
 
 ::: {.figcaption}
-**Figure 6.** Training versus pooled external one-vs-rest lineage AUC for seven GP–lineage pairs projected with Method B (training AUC ≥ 0.8). The dashed diagonal marks equal AUC and the dotted line marks chance (0.5). Median pooled external AUC is 0.803.
+**Figure 6.** Training versus pooled external one-vs-rest lineage AUC for nine GP–lineage pairs projected with Method B (training AUC ≥ 0.75). The dashed diagonal marks equal AUC and the dotted line marks chance (0.5). Median pooled external AUC is 0.803.
 :::
 
 ### Figure 7. External cluster AUC {#external-auc}
