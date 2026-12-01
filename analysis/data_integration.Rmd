@@ -156,7 +156,7 @@ We compared antigen-specific splenic CD8 T cells seven days after LCMV Armstrong
 [![GP181 loadings in baseline and day 7 antigen-specific CD8 cells in IGT36 and GSE164978](assets/DataIntegration/gp181-acute-lcmv.png)](assets/DataIntegration/gp181-acute-lcmv.pdf)
 
 ::: {.figcaption}
-**Figure 8.** GP181 loading was higher in day 7 responders in both cohorts. AUC was 0.955 for P14 versus resting CD8 cells in training and 0.999 for NP396⁺ versus naïve CD8 cells in GSE164978.
+**Figure 8.** GP181 loading was higher in day 7 responders in both cohorts. AUC was 0.955 for P14 versus resting CD8 cells in training and 0.999 for NP396⁺ versus naïve CD8 cells in GSE164978. The external projection used all 13 GP181 up-signature genes from training.
 :::
 
 ### Figure 9. GP16 and the interferon response {#gp16-interferon}
@@ -169,7 +169,7 @@ The training CD4.D cluster expresses elevated levels of the interferon-stimulate
 [![GP16 in training CD4.D cells, IFN-responsive meningeal Th1, ISG-high muscle Treg and IFN-positive liver T cells](assets/DataIntegration/gp16-interferon.png)](assets/DataIntegration/gp16-interferon.pdf)
 
 ::: {.figcaption}
-**Figure 9.** GP16 distinguished CD4.D from other training CD4 cells (AUC 0.953). External AUCs were 0.989 for IFN-responsive versus other annotated Th1 cells in the meninges, 0.986 for ISG-high versus other muscle Treg, and 0.993 for IFN⁺ versus other annotated liver T cells.
+**Figure 9.** GP16 distinguished CD4.D from other training CD4 cells (AUC 0.953). External AUCs were 0.989 for IFN-responsive versus other annotated Th1 cells in the meninges, 0.986 for ISG-high versus other muscle Treg, and 0.993 for IFN⁺ versus other annotated liver T cells. The external projection used 120 of the 145 GP16 up-signature genes from training.
 :::
 
 ### Figure 10. GP27 in effector and reparative Treg {#gp27-treg}
@@ -182,5 +182,5 @@ In training Treg we used the manuscript Figure 7 KLRG1 protein gate (log-normali
 [![GP27 in KLRG1-positive versus negative training Treg and reparative versus other external muscle Treg](assets/DataIntegration/gp27-treg.png)](assets/DataIntegration/gp27-treg.pdf)
 
 ::: {.figcaption}
-**Figure 10.** GP27 loading was higher in KLRG1⁺ than in KLRG1⁻ training Treg (AUC 0.872) and in reparative versus other muscle Treg in GSE196338 (AUC 0.850).
+**Figure 10.** GP27 loading was higher in KLRG1⁺ than in KLRG1⁻ training Treg (AUC 0.872) and in reparative versus other muscle Treg in GSE196338 (AUC 0.850). The external projection used 97 of the 113 GP27 up-signature genes from training.
 :::
