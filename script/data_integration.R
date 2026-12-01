@@ -1,6 +1,6 @@
 # Draw the held-out validation and external integration figures from the fitted projection results.
 # Prepare the inputs from the repository root with:
-#   python3 script/data_integration.py --refresh-data
+#   Rscript script/data_integration_inputs.R
 library(ggplot2)
 library(ggrepel)
 
@@ -95,13 +95,9 @@ lineages <- c("CD8", "CD4", "Treg", "gdT", "CD8aa", "Tz", "DN")
 
 # Recover the fixed training display order from the manuscript PDF. A new t-SNE
 # run can reorder cells even with the same seed on a different software build.
-sample_file <- tempfile(fileext = ".csv")
-write.csv(data.frame(lineage = lineage[sampled], train[sampled, , drop = FALSE]),
-          sample_file, row.names = FALSE)
-order_output <- system2("python3", c("script/figure3b_bar_order.py", shQuote(sample_file)), stdout = TRUE)
-unlink(sample_file)
-stopifnot(is.null(attr(order_output, "status")))
-bar_order <- as.integer(order_output)
+source("code/R/figure3b_bar_order.R")
+bar_order <- figure3b_bar_order(data.frame(lineage = lineage[sampled], train[sampled, , drop = FALSE]),
+                                lineages)
 stopifnot(identical(sort(bar_order), seq_along(sampled)))
 ref_values <- train[sampled[bar_order], topics, drop = FALSE]
 ref_lineage <- factor(lineage[sampled[bar_order]], levels = lineages)
@@ -155,6 +151,9 @@ p <- ggplot(panels, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill
         panel.spacing.y = grid::unit(0.35, "cm")) +
   guides(fill = guide_legend(nrow = 1))
 ggsave(file.path(assets, "lineage-loadings.pdf"), p, width = 9, height = 6, device = cairo_pdf)
+
+# --- doc:heldout-lineage-script ---
+source("script/data_integration_lineage_auc.R")
 
 # --- doc:cluster-auc ---
 aucs <- read.csv(file.path(inputs, "heldout-auc.csv"))

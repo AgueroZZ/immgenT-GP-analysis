@@ -10,12 +10,12 @@ output:
 ```{r doc-code, include=FALSE}
 source("../code/R/doc_code.R")
 r_script <- "../script/data_integration.R"
-py_script <- "../script/data_integration.py"
+immune_script <- "../script/data_integration_immune.R"
 ```
 
 We projected held-out ImmGen-T cells and external T cells onto the same reference gene programs (GPs). For both projections, we normalized counts as in the original training fit. We divided each gene’s UMI count by the cell’s total RNA UMIs across all measured genes, multiplied by 3,021 (the rounded mean total RNA UMI count per training cell), and applied `log1p`. All EBMF projections used the training fit’s lower bound on the residual standard deviation (`noise_floor_sd`).
 
-Each figure has expandable plotting code. To redraw the figures from the internal projection results, run `Rscript script/data_integration.R` for Figures 1–3 and 5–7 and `python3 script/data_integration.py` for Figure 4. [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R) · [Python script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.py)
+Each figure has expandable R code. To redraw Figures 1–7 from the internal projection results, run `Rscript script/data_integration.R`. [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R)
 
 ## 1. Validation of GPs in held-out ImmGen-T batches {#held-out}
 
@@ -73,7 +73,7 @@ We applied the same reconstruction residual variance ratio to prespecified T-cel
 
 ### Figure 3. Lineage-associated GP loadings in training and held-out cells {#lineage-loadings}
 
-We reproduced the training structure plot from manuscript Figure 3B and aligned the held-out projection beneath it. Within each lineage, we ordered held-out cells by the position of their closest displayed training cell, using Euclidean distance across the six GP loadings. [Manuscript Figure 3B](Figure3.html#fig3b) · [Training bar order code](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/figure3b_bar_order.py)
+We reproduced the training structure plot from manuscript Figure 3B and aligned the held-out projection beneath it. Within each lineage, we ordered held-out cells by the position of their closest displayed training cell, using Euclidean distance across the six GP loadings. [Manuscript Figure 3B](Figure3.html#fig3b) · [Training bar order code](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/code/R/figure3b_bar_order.R)
 
 ```{r lineage-loadings-code, code=code_for(r_script, "doc:lineage-loadings"), eval=FALSE}
 ```
@@ -88,7 +88,7 @@ We reproduced the training structure plot from manuscript Figure 3B and aligned 
 
 We tested how well individual GPs distinguished one lineage from the other lineages in 58,457 held-out T cells. For each GP, we chose its best training lineage among those with at least 1,000 training and 50 held-out cells, then kept GPs with training AUC ≥ 0.8.
 
-```{python held-out-auc-code, code=code_for(py_script, c("doc:auc-panel", "doc:lineage")), eval=FALSE}
+```{r held-out-auc-code, code=code_for("../script/data_integration_lineage_auc.R", "doc:heldout-lineage"), eval=FALSE}
 ```
 
 [![Training versus held-out lineage AUC for seven GPs](assets/DataIntegration/heldout-auc.png)](assets/DataIntegration/heldout-auc.pdf)
@@ -138,4 +138,45 @@ We repeated the one-vs-rest comparison for the 87 clusters with at least 100 tra
 
 ::: {.figcaption}
 **Figure 7.** Each label identifies a GP and its training-selected cluster. All 65 pairs had training AUC ≥ 0.8. Median external AUC is 0.839.
+:::
+
+Figures 8–10 compare original training loadings with Method B loadings for three immune responses. Each AUC compares the two groups within a panel, with higher loading predicting the group on the right. Boxes show medians and quartiles, whiskers extend to the 5th and 95th percentiles, and counts below the boxes give the number of cells. Each panel uses its own loading scale. [Plotting data](assets/DataIntegration/immune-loading-summary.csv) · [R script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_immune.R)
+
+### Figure 8. GP181 in the acute CD8 response to LCMV {#gp181-acute-lcmv}
+
+We compared antigen-specific splenic CD8 T cells seven days after LCMV Armstrong infection with resting or naïve baseline CD8 T cells. ImmGenT batch IGT36 identified P14 cells, and the external study sorted NP396-tetramer-positive cells. The external comparison uses one pooled library per time point. [GSE164978](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE164978)
+
+```{r gp181-acute-code, code=code_for(immune_script, c("^", "doc:immune-summary", "doc:immune-gp181", "doc:immune-boxplot", "doc:plot-gp181")), eval=FALSE}
+```
+
+[![GP181 loadings in baseline and day 7 antigen-specific CD8 cells in IGT36 and GSE164978](assets/DataIntegration/gp181-acute-lcmv.png)](assets/DataIntegration/gp181-acute-lcmv.pdf)
+
+::: {.figcaption}
+**Figure 8.** GP181 loading was higher in day 7 responders in both cohorts. AUC was 0.955 for P14 versus resting CD8 cells in training and 0.998 for NP396⁺ versus naïve CD8 cells in GSE164978.
+:::
+
+### Figure 9. GP16 and the interferon response {#gp16-interferon}
+
+The training CD4.D cluster expresses elevated levels of the interferon-stimulated genes *Ifit1*, *Ifit3* and *Isg15*. We compared CD4.D with the other training CD4 cells, then tested GP16 against each external study’s own RNA-based annotations. [Meninges](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE234317) · [Muscle](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196338) · [Liver](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE244487)
+
+```{r gp16-interferon-code, code=code_for(immune_script, c("^", "doc:immune-summary", "doc:immune-gp16", "doc:immune-boxplot", "doc:plot-gp16")), eval=FALSE}
+```
+
+[![GP16 in training CD4.D cells, IFN-responsive meningeal Th1, ISG-high muscle Treg and IFN-positive liver T cells](assets/DataIntegration/gp16-interferon.png)](assets/DataIntegration/gp16-interferon.pdf)
+
+::: {.figcaption}
+**Figure 9.** GP16 distinguished CD4.D from other training CD4 cells (AUC 0.953). External AUCs were 0.989 for IFN-responsive versus other annotated Th1 cells in the meninges, 0.986 for ISG-high versus other muscle Treg, and 0.993 for IFN⁺ versus other annotated liver T cells.
+:::
+
+### Figure 10. GP27 in effector and reparative Treg {#gp27-treg}
+
+In training Treg we used the manuscript Figure 7 KLRG1 protein gate (log-normalized CITE-seq signal ≥3.5). In muscle we used the external study’s RNA annotation to compare reparative Treg with the other muscle Treg states. [Manuscript Figure 7](Figure7.html#fig7bc) · [GSE196338](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196338)
+
+```{r gp27-treg-code, code=code_for(immune_script, c("^", "doc:immune-summary", "doc:immune-gp27", "doc:immune-boxplot", "doc:plot-gp27")), eval=FALSE}
+```
+
+[![GP27 in KLRG1-positive versus negative training Treg and reparative versus other external muscle Treg](assets/DataIntegration/gp27-treg.png)](assets/DataIntegration/gp27-treg.pdf)
+
+::: {.figcaption}
+**Figure 10.** GP27 loading was higher in KLRG1⁺ than in KLRG1⁻ training Treg (AUC 0.872) and in reparative versus other muscle Treg in GSE196338 (AUC 0.849).
 :::
