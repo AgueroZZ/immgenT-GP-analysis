@@ -528,15 +528,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreeb8bdbd6a1e4c0098de160e8fa6fb3bda8ff06e3atargetblankb8bdbd6a">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree84cbd0077d99fb58555d0a5a441b85cd8854ab61targetblank84cbd00a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/b8bdbd6a1e4c0098de160e8fa6fb3bda8ff06e3a" target="_blank">b8bdbd6</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/84cbd0077d99fb58555d0a5a441b85cd8854ab61" target="_blank">84cbd00</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreeb8bdbd6a1e4c0098de160e8fa6fb3bda8ff06e3atargetblankb8bdbd6a"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree84cbd0077d99fb58555d0a5a441b85cd8854ab61targetblank84cbd00a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -546,7 +546,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/b8bdbd6a1e4c0098de160e8fa6fb3bda8ff06e3a" target="_blank">b8bdbd6</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/84cbd0077d99fb58555d0a5a441b85cd8854ab61" target="_blank">84cbd00</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -612,6 +612,40 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/84cbd0077d99fb58555d0a5a441b85cd8854ab61/analysis/data_integration.Rmd" target="_blank">84cbd00</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-01
+</td>
+<td>
+Describe the shared genes used for external projection
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/617a316ff276da9a4e17caa4ac87d1c96f891269/docs/data_integration.html" target="_blank">617a316</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-01
+</td>
+<td>
+Build revised Method B description
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -1243,12 +1277,12 @@ held-out batches (IGT97–104). We compared gene-specific residual
 variances across datasets and tested whether the GPs identified the same
 lineages and clusters.</p>
 <p><strong>Method A · Joint projection.</strong> We projected all 200
-GPs jointly using all 19,805 model genes, holding the training
-gene-weight matrix <em>F</em> fixed. We initialized the cell loadings
-using nonnegative least squares (NNLS), then updated the loadings and
-gene-specific residual variances over 200 iterations of empirical Bayes
-matrix factorization (EBMF) backfitting. The fit reached the iteration
-limit before meeting the convergence criterion.</p>
+GPs jointly using all 19,805 genes from the training fit, holding the
+training gene-weight matrix <em>F</em> fixed. We initialized the cell
+loadings using nonnegative least squares (NNLS), then updated the
+loadings and gene-specific residual variances over 200 iterations of
+empirical Bayes matrix factorization (EBMF) backfitting. The fit reached
+the iteration limit before meeting the convergence criterion.</p>
 <pre class="r"><code># Y is the normalized cell-by-gene matrix, in the gene order of the training F.
 gram &lt;- crossprod(F)
 cross &lt;- Y %*% F
@@ -1558,17 +1592,20 @@ nonzero loadings.</p>
 <div id="external" class="section level2">
 <h2>2. Projection into external T-RBI datasets</h2>
 <p><strong>Method B · Single-GP up-signature projection.</strong> We
-scored 317,809 T cells from 17 T-RBI studies one GP at a time. For each
-GP, we selected genes with positive weights above 10% of its largest
-absolute training weight and kept those among the 8,737 model genes
-measured in every study. We initialized cell loadings by single-GP NNLS
-and updated them and gene-specific residual variances by EBMF, keeping
-the GP’s gene weights fixed. We used the same 200-sweep limit as Method
-A and allowed each GP to stop when its ELBO improvement fell to
-<code>1e-6</code> or less. We excluded GP24 and GP167 from the
-projection because none of their up-signature genes were present in all
-17 external datasets. The remaining 198 GPs reached the stopping
-criterion in 2–29 iterations (median 13) of backfitting in EBMF. <a
+scored 317,809 T cells from 17 T-RBI studies one GP at a time. We
+defined each GP’s up-signature genes as those with positive training
+weights greater than 10% of that GP’s largest absolute training weight.
+Of the 19,805 genes used to train the GPs, 8,737 were listed in the
+expression matrices of all 17 external studies. To project each GP, we
+used its up-signature genes from this shared set. We initialized cell
+loadings by single-GP NNLS and updated them and gene-specific residual
+variances by EBMF, keeping the GP’s gene weights fixed. We used the same
+200-sweep limit as Method A and allowed each GP to stop when its ELBO
+improvement fell to <code>1e-6</code> or less. We excluded GP24 and
+GP167 from the projection because none of their up-signature genes were
+present in all 17 external datasets. The remaining 198 GPs reached the
+stopping criterion in 2–29 iterations (median 13) of backfitting in
+EBMF. <a
 href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_method_b.R">Method
 B fitting script</a></p>
 <pre class="r"><code>fit_method_b &lt;- function(y, f, floor_sd) {
