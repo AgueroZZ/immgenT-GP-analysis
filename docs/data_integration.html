@@ -528,15 +528,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreeb64bf288e84b03027e8aca0b15ef844334e2fbf9targetblankb64bf28a">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree8a0ce2099f23c10464e28c2f1d367674ff905dd9targetblank8a0ce20a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/b64bf288e84b03027e8aca0b15ef844334e2fbf9" target="_blank">b64bf28</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/8a0ce2099f23c10464e28c2f1d367674ff905dd9" target="_blank">8a0ce20</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreeb64bf288e84b03027e8aca0b15ef844334e2fbf9targetblankb64bf28a"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree8a0ce2099f23c10464e28c2f1d367674ff905dd9targetblank8a0ce20a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -546,7 +546,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/b64bf288e84b03027e8aca0b15ef844334e2fbf9" target="_blank">b64bf28</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/8a0ce2099f23c10464e28c2f1d367674ff905dd9" target="_blank">8a0ce20</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -612,6 +612,41 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/8a0ce2099f23c10464e28c2f1d367674ff905dd9/analysis/data_integration.Rmd" target="_blank">8a0ce20</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-01
+</td>
+<td>
+Include external lineage targets with training AUC of at least 0.75 in
+Figure 6
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/a881395bb53861a7aea20fc9cfdd3b4b1209f22e/docs/data_integration.html" target="_blank">a881395</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-01
+</td>
+<td>
+Build reorganized data integration page
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -2012,7 +2047,7 @@ B fitting script</a></p>
 <h3>Figure 6. External lineage AUC</h3>
 <p>Using the same training-selected target rule as Section 1 across
 eight lineages (≥1,000 training cells and ≥20 pooled external cells), we
-evaluated the seven GPs with training AUC ≥ 0.8 against T-RBI lineage
+evaluated the nine GPs with training AUC ≥ 0.75 against T-RBI lineage
 annotations across the pooled 317,809 external cells.</p>
 <pre class="r"><code>source(&quot;script/data_integration_method_b.R&quot;)
 cells &lt;- as.data.frame(data.table::fread(method_b_cells))
@@ -2031,7 +2066,7 @@ stopifnot(!anyNA(cells$lineage), !anyNA(cells$cluster))
 training_dir &lt;- &quot;experiments/auc_transfer/data&quot;
 counts &lt;- read.csv(file.path(training_dir, &quot;training_category_counts.csv&quot;))
 
-training_targets &lt;- function(dimension, min_training) {
+training_targets &lt;- function(dimension, min_training, min_auc = 0.8) {
   training &lt;- read.csv(file.path(training_dir, paste0(&quot;training_auc_&quot;, dimension, &quot;_up.csv&quot;)),
                        row.names = 1)
   query_label &lt;- cells[[dimension]]
@@ -2042,11 +2077,11 @@ training_targets &lt;- function(dimension, min_training) {
   best &lt;- apply(training, 2, which.max)
   pairs &lt;- data.frame(gp = colnames(training), target = rownames(training)[best],
                       training_auc = training[cbind(best, seq_along(best))])
-  subset(pairs, training_auc &gt;= 0.8)
+  subset(pairs, training_auc &gt;= min_auc)
 }
 
-score_targets &lt;- function(dimension, min_training) {
-  pairs &lt;- training_targets(dimension, min_training)
+score_targets &lt;- function(dimension, min_training, min_auc = 0.8) {
+  pairs &lt;- training_targets(dimension, min_training, min_auc)
   pairs$label &lt;- paste(pairs$gp, pairs$target)
   pairs$external_auc &lt;- NA_real_
   pairs$all_zero &lt;- FALSE
@@ -2061,7 +2096,7 @@ score_targets &lt;- function(dimension, min_training) {
   pairs
 }
 
-external_auc_plot &lt;- function(data, metric, x_label, y_label) {
+external_auc_plot &lt;- function(data, metric, x_label, y_label, min_auc = 0.8) {
   ggplot(data, aes(training_auc, .data[[metric]])) +
     geom_abline(slope = 1, intercept = 0, colour = &quot;#77868B&quot;, linetype = 2) +
     geom_hline(yintercept = 0.5, colour = &quot;#A7B1B5&quot;, linetype = 3) +
@@ -2071,24 +2106,23 @@ external_auc_plot &lt;- function(data, metric, x_label, y_label) {
                     max.overlaps = Inf, max.time = Inf, max.iter = 30000,
                     box.padding = 0.3, point.padding = 0.22, min.segment.length = 0,
                     segment.size = 0.25, segment.colour = &quot;#889A9F&quot;) +
-    scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
+    scale_x_continuous(breaks = seq(min_auc, 1, 0.05), limits = c(min_auc - 0.01, 1.01)) +
     scale_y_continuous(breaks = seq(0.3, 1, 0.1), limits = c(0.29, 1.025)) +
     labs(x = x_label, y = y_label) + figure_theme
 }
 
-single_lineages &lt;- score_targets(&quot;lineage&quot;, 1000)
-stopifnot(nrow(single_lineages) == 7L)
-p &lt;- external_auc_plot(single_lineages, &quot;external_auc&quot;, &quot;Training lineage AUC&quot;, &quot;Pooled external lineage AUC&quot;)
+single_lineages &lt;- score_targets(&quot;lineage&quot;, 1000, min_auc = 0.75)
+p &lt;- external_auc_plot(single_lineages, &quot;external_auc&quot;, &quot;Training lineage AUC&quot;, &quot;Pooled external lineage AUC&quot;, min_auc = 0.75)
 ggsave(file.path(assets, &quot;external-single-lineage.pdf&quot;), p, width = 7, height = 4.8, device = cairo_pdf)</code></pre>
 <div class="di-fig di-fig-sm">
 <p><a href="assets/DataIntegration/external-single-lineage.pdf"><img
 src="assets/DataIntegration/external-single-lineage.png"
-alt="Training versus pooled external lineage AUC for seven labeled GP–lineage pairs using Method B" /></a></p>
+alt="Training versus pooled external lineage AUC for nine labeled GP–lineage pairs using Method B" /></a></p>
 </div>
 <div class="figcaption">
 <p><strong>Figure 6.</strong> Training versus pooled external
-one-vs-rest lineage AUC for seven GP–lineage pairs projected with Method
-B (training AUC ≥ 0.8). The dashed diagonal marks equal AUC and the
+one-vs-rest lineage AUC for nine GP–lineage pairs projected with Method
+B (training AUC ≥ 0.75). The dashed diagonal marks equal AUC and the
 dotted line marks chance (0.5). Median pooled external AUC is 0.803.</p>
 </div>
 </div>
@@ -2115,7 +2149,7 @@ stopifnot(!anyNA(cells$lineage), !anyNA(cells$cluster))
 training_dir &lt;- &quot;experiments/auc_transfer/data&quot;
 counts &lt;- read.csv(file.path(training_dir, &quot;training_category_counts.csv&quot;))
 
-training_targets &lt;- function(dimension, min_training) {
+training_targets &lt;- function(dimension, min_training, min_auc = 0.8) {
   training &lt;- read.csv(file.path(training_dir, paste0(&quot;training_auc_&quot;, dimension, &quot;_up.csv&quot;)),
                        row.names = 1)
   query_label &lt;- cells[[dimension]]
@@ -2126,11 +2160,11 @@ training_targets &lt;- function(dimension, min_training) {
   best &lt;- apply(training, 2, which.max)
   pairs &lt;- data.frame(gp = colnames(training), target = rownames(training)[best],
                       training_auc = training[cbind(best, seq_along(best))])
-  subset(pairs, training_auc &gt;= 0.8)
+  subset(pairs, training_auc &gt;= min_auc)
 }
 
-score_targets &lt;- function(dimension, min_training) {
-  pairs &lt;- training_targets(dimension, min_training)
+score_targets &lt;- function(dimension, min_training, min_auc = 0.8) {
+  pairs &lt;- training_targets(dimension, min_training, min_auc)
   pairs$label &lt;- paste(pairs$gp, pairs$target)
   pairs$external_auc &lt;- NA_real_
   pairs$all_zero &lt;- FALSE
@@ -2145,7 +2179,7 @@ score_targets &lt;- function(dimension, min_training) {
   pairs
 }
 
-external_auc_plot &lt;- function(data, metric, x_label, y_label) {
+external_auc_plot &lt;- function(data, metric, x_label, y_label, min_auc = 0.8) {
   ggplot(data, aes(training_auc, .data[[metric]])) +
     geom_abline(slope = 1, intercept = 0, colour = &quot;#77868B&quot;, linetype = 2) +
     geom_hline(yintercept = 0.5, colour = &quot;#A7B1B5&quot;, linetype = 3) +
@@ -2155,7 +2189,7 @@ external_auc_plot &lt;- function(data, metric, x_label, y_label) {
                     max.overlaps = Inf, max.time = Inf, max.iter = 30000,
                     box.padding = 0.3, point.padding = 0.22, min.segment.length = 0,
                     segment.size = 0.25, segment.colour = &quot;#889A9F&quot;) +
-    scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
+    scale_x_continuous(breaks = seq(min_auc, 1, 0.05), limits = c(min_auc - 0.01, 1.01)) +
     scale_y_continuous(breaks = seq(0.3, 1, 0.1), limits = c(0.29, 1.025)) +
     labs(x = x_label, y = y_label) + figure_theme
 }
@@ -2886,7 +2920,8 @@ Session information
 </p>
 <div id="workflowr-sessioninfo" class="collapse">
 <pre class="r"><code>sessionInfo()</code></pre>
-<pre><code>Warning: &#39;timedatectl&#39; indicates the non-existent timezone name &#39;n/a&#39;</code></pre>
+<pre><code>Warning in system(&quot;timedatectl&quot;, intern = TRUE): running command &#39;timedatectl&#39;
+had status 1</code></pre>
 <pre><code>unable to deduce timezone name from &#39;America/Chicago&#39;</code></pre>
 <pre><code>R version 4.3.3 (2024-02-29)
 Platform: x86_64-conda-linux-gnu (64-bit)
