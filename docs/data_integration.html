@@ -528,15 +528,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree6025b2cb69ded2af5ff5dfbfc18ffaa9fcf64c94targetblank6025b2ca">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreed7f36428db2aee37460762189f1ec523689ae830targetblankd7f3642a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/6025b2cb69ded2af5ff5dfbfc18ffaa9fcf64c94" target="_blank">6025b2c</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/d7f36428db2aee37460762189f1ec523689ae830" target="_blank">d7f3642</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree6025b2cb69ded2af5ff5dfbfc18ffaa9fcf64c94targetblank6025b2ca"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreed7f36428db2aee37460762189f1ec523689ae830targetblankd7f3642a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -546,7 +546,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/6025b2cb69ded2af5ff5dfbfc18ffaa9fcf64c94" target="_blank">6025b2c</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/d7f36428db2aee37460762189f1ec523689ae830" target="_blank">d7f3642</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -612,6 +612,40 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/d7f36428db2aee37460762189f1ec523689ae830/analysis/data_integration.Rmd" target="_blank">d7f3642</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-01
+</td>
+<td>
+Refit external single-GP projections with a 200-sweep limit
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/135f048a5c6ff69ab012c3effbb02b407fbaadd5/docs/data_integration.html" target="_blank">135f048</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-01
+</td>
+<td>
+Build the unlisted data integration page with figures 8–10
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -1126,8 +1160,10 @@ by the cell’s total RNA UMIs across all measured genes, multiplied by
 applied <code>log1p</code>. All EBMF projections used the training fit’s
 lower bound on the residual standard deviation
 (<code>noise_floor_sd</code>).</p>
-<p>Each figure has expandable R code. To redraw Figures 1–7 from the
-internal projection results, run
+<p>Each figure has expandable R code. To fit Method B on the pooled
+external data, run
+<code>Rscript script/data_integration_method_b.R</code>. To redraw
+Figures 1–7 from the internal projection results, run
 <code>Rscript script/data_integration.R</code>. <a
 href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R">R
 script</a></p>
@@ -1177,6 +1213,7 @@ the held-out batches and compared the same genes in training.</p>
 <pre class="r"><code># Draw the held-out validation and external integration figures from the fitted projection results.
 # Prepare the inputs from the repository root with:
 #   Rscript script/data_integration_inputs.R
+#   Rscript script/data_integration_method_b.R
 library(ggplot2)
 library(ggrepel)
 
@@ -1457,8 +1494,33 @@ scored 317,809 T cells from 17 T-RBI studies one GP at a time. For each
 GP, we selected genes with positive weights above 10% of its largest
 absolute training weight and kept those among the 8,737 model genes
 measured in every study. We initialized cell loadings by single-GP NNLS
-and updated them and gene-specific residual variances for up to three
-EBMF sweeps, keeping the GP’s gene weights fixed.</p>
+and updated them and gene-specific residual variances by EBMF, keeping
+the GP’s gene weights fixed. We used the same 200-sweep limit as Method
+A and allowed each GP to stop when its ELBO improvement fell to
+<code>1e-6</code> or less. The 198 GPs with shared up-signature genes
+stopped after 2–29 sweeps (median 13). GP24 and GP167 had no shared
+up-signature genes. <a
+href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_method_b.R">Method
+B fitting script</a></p>
+<pre class="r"><code>fit_method_b &lt;- function(y, f, floor_sd) {
+  initial &lt;- pmax(as.numeric(y %*% f) / sum(f^2), 0)
+  model &lt;- flash_init(y, S = floor_sd, var_type = 2L)
+  model &lt;- flash_factors_init(model, list(matrix(initial, ncol = 1), f),
+                              ebnm_fn = c(ebnm_point_exponential, ebnm_point_laplace))
+  model &lt;- flash_factors_fix(model, 1L, which_dim = &quot;factors&quot;)
+  elbo_changes &lt;- numeric()
+  record_change &lt;- function(current, previous, k) {
+    change &lt;- flash_conv_crit_elbo_diff(current, previous, k)
+    elbo_changes &lt;&lt;- c(elbo_changes, change)
+    change
+  }
+  model &lt;- flash_set_conv_crit(model, record_change, tol = 1e-6)
+  model &lt;- flash_backfit(model, maxiter = 200L, warmstart = TRUE, extrapolate = TRUE, verbose = 0L)
+  loading &lt;- as.numeric(model$L_pm)
+  stopifnot(length(loading) == nrow(y), all(is.finite(loading)), all(loading &gt;= 0),
+            max(abs(model$F_pm - f)) == 0)
+  list(loading = loading, elbo_changes = elbo_changes)
+}</code></pre>
 <div id="external-single-lineage" class="section level3">
 <h3>Figure 6. Lineage AUC across external studies</h3>
 <p>Among eight lineages with at least 1,000 training cells and 20 pooled
@@ -1466,23 +1528,16 @@ external cells, we selected each GP’s highest-AUC training lineage. For
 GP–lineage pairs with training AUC ≥ 0.8, we evaluated that same lineage
 against all other cells in the pooled external data using T-RBI lineage
 annotations.</p>
-<pre class="r"><code>library(Matrix)
-root &lt;- &quot;experiments/external_query/compare/pooled_17&quot;
-inp &lt;- file.path(root, &quot;rank1_ebmf/inputs&quot;)
-genes &lt;- read.csv(file.path(root, &quot;shared_genes.csv&quot;))$gene
-cells &lt;- read.csv(file.path(inp, &quot;cells.csv.gz&quot;))
-dims &lt;- scan(file.path(inp, &quot;dims.txt&quot;), quiet=TRUE)
-Y &lt;- new(&quot;dgCMatrix&quot;, Dim=as.integer(dims[1:2]),
-         p=readBin(file.path(inp, &quot;indptr.bin&quot;), integer(), dims[2]+1, endian=&quot;little&quot;),
-         i=readBin(file.path(inp, &quot;indices.bin&quot;), integer(), dims[3], endian=&quot;little&quot;),
-         x=readBin(file.path(inp, &quot;values.bin&quot;), double(), dims[3], endian=&quot;little&quot;))
+<pre class="r"><code>source(&quot;script/data_integration_method_b.R&quot;)
+cells &lt;- as.data.frame(data.table::fread(method_b_cells))
+cell_hash &lt;- unname(tools::md5sum(method_b_cells))
 meta_file &lt;- &quot;experiments/external_query/meta/trbi_17studies_metadata.csv.gz&quot;
 labels &lt;- data.table::fread(cmd = paste(&quot;gzip -dc&quot;, meta_file),
                            select = c(&quot;cell&quot;, &quot;dataset&quot;, &quot;level1_final&quot;))
 ix &lt;- match(cells$cell, labels$cell)
 stopifnot(!anyDuplicated(labels$cell), !anyDuplicated(cells$cell), !anyNA(ix),
-          identical(cells$dataset, labels$dataset[ix]), nrow(Y) == nrow(cells),
-          nrow(cells) == 317809L, length(unique(cells$dataset)) == 17L, ncol(Y) == length(genes))
+          identical(cells$dataset, labels$dataset[ix]),
+          nrow(cells) == 317809L, length(unique(cells$dataset)) == 17L)
 cells$lineage &lt;- labels$level1_final[ix]
 cells$lineage[cells$lineage == &quot;nonconv&quot;] &lt;- &quot;Tz&quot;
 stopifnot(!anyNA(cells$lineage), !anyNA(cells$cluster))
@@ -1504,10 +1559,21 @@ training_targets &lt;- function(dimension, min_training) {
   subset(pairs, training_auc &gt;= 0.8)
 }
 
-external &lt;- read.csv(file.path(inputs, &quot;external-auc.csv&quot;))
-stopifnot(nrow(external) == 65L, !anyDuplicated(external$gp), all(external$training_auc &gt;= 0.8))
-external$all_zero &lt;- as.logical(external$all_zero)
-external$label &lt;- paste(external$gp, external$cluster)
+score_targets &lt;- function(dimension, min_training) {
+  pairs &lt;- training_targets(dimension, min_training)
+  pairs$label &lt;- paste(pairs$gp, pairs$target)
+  pairs$external_auc &lt;- NA_real_
+  pairs$all_zero &lt;- FALSE
+  for (j in seq_len(nrow(pairs))) {
+    loading &lt;- method_b_scores(pairs$gp[j], cell_hash, nrow(cells))
+    member &lt;- cells[[dimension]] == pairs$target[j]
+    n &lt;- as.double(sum(member))
+    ranks &lt;- rank(loading, ties.method = &quot;average&quot;)
+    pairs$external_auc[j] &lt;- (sum(ranks[member]) - n * (n + 1) / 2) / (n * (length(member) - n))
+    pairs$all_zero[j] &lt;- all(loading == 0)
+  }
+  pairs
+}
 
 external_auc_plot &lt;- function(data, metric, x_label, y_label) {
   ggplot(data, aes(training_auc, .data[[metric]])) +
@@ -1524,40 +1590,8 @@ external_auc_plot &lt;- function(data, metric, x_label, y_label) {
     labs(x = x_label, y = y_label) + figure_theme
 }
 
-library(flashier)
-reference &lt;- readRDS(&quot;../immgenT-projection/inputs/projection_input.rds&quot;)
-single_lineages &lt;- training_targets(&quot;lineage&quot;, 1000)
-single_lineages$label &lt;- paste(single_lineages$gp, single_lineages$target)
-single_lineages$all_zero &lt;- FALSE
-single_lineages$external_auc &lt;- NA_real_
-for (j in seq_len(nrow(single_lineages))) {
-  gp &lt;- single_lineages$gp[j]
-  weights &lt;- reference$F[, gp]
-  shared &lt;- weights[genes]
-  keep &lt;- shared &gt; 0.1 * max(abs(weights))
-  f &lt;- matrix(shared[keep], ncol = 1)
-  y &lt;- Y[, keep, drop = FALSE]
-  initial &lt;- pmax(as.numeric(y %*% f) / sum(f^2), 0)
-  model &lt;- flash_init(y, S = reference$noise_floor_sd, var_type = 2L)
-  model &lt;- flash_factors_init(model, list(matrix(initial, ncol = 1), f),
-                              ebnm_fn = c(ebnm_point_exponential, ebnm_point_laplace))
-  model &lt;- flash_factors_fix(model, 1L, which_dim = &quot;factors&quot;)
-  model &lt;- flash_set_conv_crit(model, flash_conv_crit_elbo_diff, tol = 1e-6)
-  model &lt;- flash_backfit(model, maxiter = 3L, warmstart = TRUE, extrapolate = TRUE, verbose = 0L)
-  scores &lt;- as.numeric(model$L_pm)
-  ranks &lt;- rank(scores, ties.method = &quot;average&quot;)
-  target_auc &lt;- function(member) {
-    n &lt;- as.double(sum(member))
-    (sum(ranks[member]) - n * (n + 1) / 2) / (n * (length(member) - n))
-  }
-  # Check the refit against the saved Method B cluster AUC on these same cells.
-  check &lt;- external[external$gp == gp, ]
-  stopifnot(nrow(check) == 1L, length(scores) == nrow(cells), all(is.finite(scores)),
-            max(abs(model$F_pm - f)) == 0,
-            abs(target_auc(cells$cluster == check$cluster) - check$external_auc) &lt; 1e-7)
-  single_lineages$all_zero[j] &lt;- all(scores == 0)
-  single_lineages$external_auc[j] &lt;- target_auc(cells$lineage == single_lineages$target[j])
-}
+single_lineages &lt;- score_targets(&quot;lineage&quot;, 1000)
+stopifnot(nrow(single_lineages) == 7L)
 p &lt;- external_auc_plot(single_lineages, &quot;external_auc&quot;, &quot;Training lineage AUC&quot;, &quot;Pooled external lineage AUC&quot;)
 ggsave(file.path(assets, &quot;external-single-lineage.pdf&quot;), p, width = 7, height = 4.8, device = cairo_pdf)</code></pre>
 <p><a href="assets/DataIntegration/external-single-lineage.pdf"><img
@@ -1567,7 +1601,8 @@ alt="Training versus pooled external lineage AUC for seven labeled GP–lineage 
 <p><strong>Figure 6.</strong> Each label identifies a GP and its
 training-selected lineage. The x-axis shows training AUC and the y-axis
 shows pooled external AUC. The diagonal marks equal AUC. Median external
-AUC is 0.808 across the seven pairs.</p>
+AUC across the seven pairs is 0.803 (0.808 with the three-sweep
+limit).</p>
 </div>
 </div>
 <div id="external-auc" class="section level3">
@@ -1576,10 +1611,52 @@ AUC is 0.808 across the seven pairs.</p>
 least 100 training cells and 20 pooled external cells. We used the
 scANVI-predicted cluster labels supplied by T-RBI, mapped to ImmGen-T
 names, and evaluated each GP’s training-selected cluster.</p>
-<pre class="r"><code>external &lt;- read.csv(file.path(inputs, &quot;external-auc.csv&quot;))
-stopifnot(nrow(external) == 65L, !anyDuplicated(external$gp), all(external$training_auc &gt;= 0.8))
-external$all_zero &lt;- as.logical(external$all_zero)
-external$label &lt;- paste(external$gp, external$cluster)
+<pre class="r"><code>source(&quot;script/data_integration_method_b.R&quot;)
+cells &lt;- as.data.frame(data.table::fread(method_b_cells))
+cell_hash &lt;- unname(tools::md5sum(method_b_cells))
+meta_file &lt;- &quot;experiments/external_query/meta/trbi_17studies_metadata.csv.gz&quot;
+labels &lt;- data.table::fread(cmd = paste(&quot;gzip -dc&quot;, meta_file),
+                           select = c(&quot;cell&quot;, &quot;dataset&quot;, &quot;level1_final&quot;))
+ix &lt;- match(cells$cell, labels$cell)
+stopifnot(!anyDuplicated(labels$cell), !anyDuplicated(cells$cell), !anyNA(ix),
+          identical(cells$dataset, labels$dataset[ix]),
+          nrow(cells) == 317809L, length(unique(cells$dataset)) == 17L)
+cells$lineage &lt;- labels$level1_final[ix]
+cells$lineage[cells$lineage == &quot;nonconv&quot;] &lt;- &quot;Tz&quot;
+stopifnot(!anyNA(cells$lineage), !anyNA(cells$cluster))
+
+training_dir &lt;- &quot;experiments/auc_transfer/data&quot;
+counts &lt;- read.csv(file.path(training_dir, &quot;training_category_counts.csv&quot;))
+
+training_targets &lt;- function(dimension, min_training) {
+  training &lt;- read.csv(file.path(training_dir, paste0(&quot;training_auc_&quot;, dimension, &quot;_up.csv&quot;)),
+                       row.names = 1)
+  query_label &lt;- cells[[dimension]]
+  query_counts &lt;- table(query_label)
+  eligible &lt;- intersect(counts$category[counts$dimension == dimension &amp; counts$Freq &gt;= min_training],
+                        names(query_counts)[query_counts &gt;= 20])
+  training &lt;- as.matrix(training[rownames(training) %in% eligible, , drop = FALSE])
+  best &lt;- apply(training, 2, which.max)
+  pairs &lt;- data.frame(gp = colnames(training), target = rownames(training)[best],
+                      training_auc = training[cbind(best, seq_along(best))])
+  subset(pairs, training_auc &gt;= 0.8)
+}
+
+score_targets &lt;- function(dimension, min_training) {
+  pairs &lt;- training_targets(dimension, min_training)
+  pairs$label &lt;- paste(pairs$gp, pairs$target)
+  pairs$external_auc &lt;- NA_real_
+  pairs$all_zero &lt;- FALSE
+  for (j in seq_len(nrow(pairs))) {
+    loading &lt;- method_b_scores(pairs$gp[j], cell_hash, nrow(cells))
+    member &lt;- cells[[dimension]] == pairs$target[j]
+    n &lt;- as.double(sum(member))
+    ranks &lt;- rank(loading, ties.method = &quot;average&quot;)
+    pairs$external_auc[j] &lt;- (sum(ranks[member]) - n * (n + 1) / 2) / (n * (length(member) - n))
+    pairs$all_zero[j] &lt;- all(loading == 0)
+  }
+  pairs
+}
 
 external_auc_plot &lt;- function(data, metric, x_label, y_label) {
   ggplot(data, aes(training_auc, .data[[metric]])) +
@@ -1596,6 +1673,8 @@ external_auc_plot &lt;- function(data, metric, x_label, y_label) {
     labs(x = x_label, y = y_label) + figure_theme
 }
 
+external &lt;- score_targets(&quot;cluster&quot;, 100)
+stopifnot(nrow(external) == 65L)
 pooled &lt;- external_auc_plot(external, &quot;external_auc&quot;, &quot;Training cluster AUC&quot;, &quot;Pooled external cluster AUC&quot;)
 ggsave(file.path(assets, &quot;external-auc.pdf&quot;), pooled, width = 10, height = 8, device = cairo_pdf)</code></pre>
 <p><a href="assets/DataIntegration/external-auc.pdf"><img
@@ -1604,7 +1683,7 @@ alt="Training versus pooled external cluster AUC for 65 labeled GP–cluster pai
 <div class="figcaption">
 <p><strong>Figure 7.</strong> Each label identifies a GP and its
 training-selected cluster. All 65 pairs had training AUC ≥ 0.8. Median
-external AUC is 0.839.</p>
+external AUC is 0.833 (0.839 with the three-sweep limit).</p>
 </div>
 <p>Figures 8–10 compare original training loadings with Method B
 loadings for three immune responses. Each AUC compares the two groups
@@ -1706,7 +1785,7 @@ alt="GP181 loadings in baseline and day 7 antigen-specific CD8 cells in IGT36 an
 <div class="figcaption">
 <p><strong>Figure 8.</strong> GP181 loading was higher in day 7
 responders in both cohorts. AUC was 0.955 for P14 versus resting CD8
-cells in training and 0.998 for NP396⁺ versus naïve CD8 cells in
+cells in training and 0.999 for NP396⁺ versus naïve CD8 cells in
 GSE164978.</p>
 </div>
 </div>
@@ -1904,7 +1983,7 @@ alt="GP27 in KLRG1-positive versus negative training Treg and reparative versus 
 <div class="figcaption">
 <p><strong>Figure 10.</strong> GP27 loading was higher in KLRG1⁺ than in
 KLRG1⁻ training Treg (AUC 0.872) and in reparative versus other muscle
-Treg in GSE196338 (AUC 0.849).</p>
+Treg in GSE196338 (AUC 0.850).</p>
 </div>
 <br>
 <p>
