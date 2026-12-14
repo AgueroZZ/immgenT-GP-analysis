@@ -122,17 +122,78 @@ def composition(batches):
 
 
 # --- doc:matched ---
+# Label centers in % of the column's plotting range. Only the text moves.
+# Manual callouts separate closely spaced points without jittering their values.
+LABELS = {
+    "GSM3691934": {
+        "active": {174: (11, -7), 15: (24, 2), 9: (24, 10), 25: (11, 22),
+                   166: (10, 92), 74: (43, 4), 80: (45, 15), 4: (35, 98),
+                   58: (38, 36), 32: (38, 71), 51: (43, 55), 41: (69, 45),
+                   43: (70, 82), 49: (81, 10), 171: (111, 93), 1: (93, 100)},
+        "mean": {4: (13, 61), 1: (82, 57)}
+    },
+    "GSM3691937": {
+        "active": {101: (5, -7), 174: (5, 19), 15: (15, 27), 58: (23, -7),
+                   68: (25, 0), 9: (25, 7), 25: (24, 17), 166: (10, 95),
+                   80: (40, 12), 74: (45, 3), 32: (34, 58), 4: (36, 98),
+                   51: (68, 60), 41: (71, 46), 43: (74, 89), 49: (83, 11),
+                   171: (111, 93), 1: (93, 100)},
+        "mean": {166: (14, 46), 4: (21, 66), 49: (60, 27), 1: (82, 56)}
+    },
+    "GSM3691938": {
+        "active": {2: (5, 15), 25: (13, 21), 9: (22, 14), 15: (30, 8),
+                   166: (10, 95), 74: (38, 0), 80: (50, 13), 4: (35, 98),
+                   51: (35, 44), 32: (43, 73), 41: (64, 37), 43: (64, 91),
+                   49: (80, 10), 58: (89, 100), 171: (111, 91), 1: (109, 100)},
+        "mean": {166: (14, 60), 4: (28, 52), 1: (81, 53), 58: (83, 69)}
+    },
+    "GSM3691935": {
+        "active": {35: (18, 79), 2: (7, -7), 120: (6, 15), 74: (11, 23),
+                   174: (21, -8), 15: (35, 4.4), 101: (37, 9.8), 166: (13, 97),
+                   9: (35, -7), 25: (25, 27), 127: (43, 17), 4: (42, 98),
+                   30: (55, 5), 22: (40, 34), 29: (65, 35), 51: (48, 55),
+                   41: (78, 54), 43: (66, 86), 49: (91, 10), 58: (78, 77),
+                   32: (84, 96), 80: (108, 86), 171: (108, 78), 1: (109, 100)},
+        "mean": {166: (13, 52), 4: (20, 67), 80: (54, 40), 1: (88, 60)}
+    },
+    "GSM4849476": {
+        "active": {11: (10, 67), 63: (0, 47), 23: (-6, 13), 26: (-4, 21),
+                   35: (7, 91), 12: (5.6, 27), 2: (4, -7), 120: (12.6, 33),
+                   74: (17, -7), 174: (22, 47), 15: (35, 22), 101: (36, 40),
+                   166: (30, 93), 9: (17, 5), 25: (31, -6), 127: (42, 16),
+                   4: (44, -3), 30: (54, 8), 22: (40, 34), 29: (47, 61),
+                   51: (67, 37), 41: (69, 69), 43: (86, 59), 49: (91, 0),
+                   58: (73, 81), 32: (98, 76), 80: (83, 96), 171: (107, 91), 1: (109, 100)},
+        "mean": {35: (18, 58), 80: (54, 58), 1: (88, 75)}
+    }
+}
+
+
+def label_gps(ax, gsm, metric, limit, threshold, x, y, top):
+    selected = x.index[(x > threshold) | (y > threshold)]
+    positions = LABELS[gsm][metric]
+    assert set(selected) == {f"GP{k}" for k in positions}
+    for gp in selected:
+        tx, ty = positions[int(gp[2:])]
+        color = "#ad490e" if top[gp] else BLUE
+        ax.annotate(gp, (x[gp], y[gp]), xytext=(tx * limit / 100, ty * limit / 100),
+                    ha="center", va="center", color=color, fontsize=7.8, zorder=5,
+                    bbox=dict(facecolor="white", alpha=.92, edgecolor="none", pad=.3),
+                    arrowprops=dict(arrowstyle="-", color=color, alpha=.75, lw=.55,
+                                    shrinkA=.8, shrinkB=2.1))
+
+
 def matched(profiles):
     # Five queries from one projection, with a common ImmGenT batch ranking.
     samples = ["GSM3691934", "GSM3691937", "GSM3691938", "GSM3691935", "GSM4849476"]
     mice = ["I11H2", "I12H2", "I30H1", "I55H18"]
     assert set(profiles.GSM) == set(samples)
     assert profiles.groupby("GP")[["IGT_eta2", "IGT_rank", "cutoff"]].nunique().eq(1).all().all()
-    fig, axes = plt.subplots(len(samples), 2, figsize=(9, 13.8))
-    fig.subplots_adjust(left=.29, right=.985, bottom=.065, top=.848, hspace=.43, wspace=.06)
-    fig.text(.045, .969, "GSE129030    /    M2    /    POOLED CELLS", color=BLUE, weight="bold")
-    fig.text(.045, .936, "Matched spleen T cells", weight="bold", fontsize=19)
-    metrics = [("active", "Active-cell fraction", 1.), ("mean", "Mean loading", .5)]
+    fig, axes = plt.subplots(len(samples), 2, figsize=(9.5, 19.5))
+    fig.subplots_adjust(left=.224, right=.984, bottom=.052, top=.888, hspace=.355, wspace=.35)
+    fig.text(.032, .976, "GSE129030    /    M2    /    POOLED CELLS", color=BLUE, weight="bold")
+    fig.text(.032, .951, "Matched spleen T cells", weight="bold", fontsize=19)
+    metrics = [("active", "Active-cell fraction", 1., .10), ("mean", "Mean loading", .5, .25)]
     for i, gsm in enumerate(samples):
         data = profiles[profiles.GSM == gsm].set_index("GP")
         assert data.index.is_unique and set(data.index) == {f"GP{k}" for k in range(1, 201)}
@@ -144,13 +205,13 @@ def matched(profiles):
         info = data.iloc[0]
         mid = np.mean(axes[i, 0].get_position().intervaly)
         for dy, text, size, color in [
-            (.032, info.population, 14, INK), (.010, gsm, 11, BLUE),
-            (-.017, f"External   {info.n_query:,}", 10.5, MUTED),
-            (-.037, f"ImmGenT   {info.n_atlas:,}", 10.5, MUTED)
+            (.024, info.population, 12, INK), (.008, gsm, 10, BLUE),
+            (-.010, f"External   {info.n_query:,}", 9.5, MUTED),
+            (-.024, f"ImmGenT   {info.n_atlas:,}", 9.5, MUTED)
         ]:
-            fig.text(.045, mid + dy, text, va="center", fontsize=size, color=color,
+            fig.text(.032, mid + dy, text, va="center", fontsize=size, color=color,
                      weight="bold" if dy > 0 else "normal")
-        for j, (metric, title, limit) in enumerate(metrics):
+        for j, (metric, title, limit, threshold) in enumerate(metrics):
             ax = axes[i, j]
             x, y = data[metric + "_atlas"], data[metric + "_query"]
             # Each mouse contributes in proportion to its number of matched cells.
@@ -158,8 +219,9 @@ def matched(profiles):
             assert np.allclose(x, np.average(per_mouse, axis=1, weights=counts))
             assert x.between(0, limit).all() and y.between(0, limit).all()
             ticks = np.linspace(0, limit, 5 if j == 0 else 6)
-            ax.set(xticks=ticks, yticks=ticks, aspect="equal",
-                   xlim=(-.035*limit, 1.045*limit), ylim=(-.035*limit, 1.045*limit))
+            # Leave room along the axes for labels near the origin.
+            bounds = (-.13 if metric == "active" else -.035*limit, 1.045*limit)
+            ax.set(xticks=ticks, yticks=ticks, aspect="equal", xlim=bounds, ylim=bounds)
             ax.tick_params(length=2, pad=3, labelsize=8.5)
             ax.grid(color="#e9eff4")
             ax.plot([0, limit], [0, limit], ls="--", color="#8293a1", lw=1)
@@ -167,21 +229,24 @@ def matched(profiles):
                        linewidth=.35, zorder=3, label="Other 188 GPs")
             ax.scatter(x[top], y[top], s=11, color=ORANGE, edgecolors="white",
                        linewidth=.28, zorder=4, label="12 most batch-associated GPs")
-            ax.text(.44, 1.045, f"r₁₈₈ = {x[~top].corr(y[~top]):.3f}", color=BLUE,
+            label_gps(ax, gsm, metric, limit, threshold, x, y, top)
+            ax.text(.44, 1.04, f"r₁₈₈ = {x[~top].corr(y[~top]):.3f}", color=BLUE,
                     ha="right", fontsize=9.8, weight="bold", transform=ax.transAxes)
-            ax.text(.56, 1.045, f"r₂₀₀ = {x.corr(y):.3f}", color=INK,
+            ax.text(.56, 1.04, f"r₂₀₀ = {x.corr(y):.3f}", color=INK,
                     ha="left", fontsize=9.8, weight="bold", transform=ax.transAxes)
             if i == 0:
-                ax.text(.5, 1.20, title, ha="center", transform=ax.transAxes,
+                ax.text(.5, 1.19, title, ha="center", transform=ax.transAxes,
                         weight="bold", fontsize=12)
+                ax.text(.5, 1.12, f"Labels above {threshold:.2f} on either axis",
+                        transform=ax.transAxes, ha="center", fontsize=9, color=MUTED)
             if j == 0:
                 ax.set_ylabel("External", fontsize=10)
             if i == len(samples) - 1:
                 ax.set_xlabel("ImmGenT  ·  pooled cells", fontsize=10)
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="center left", bbox_to_anchor=(.024, .914),
+    fig.legend(handles, labels, loc="center left", bbox_to_anchor=(.012, .932),
                ncol=2, handletextpad=.15, columnspacing=1.2, markerscale=1.5, fontsize=10.5)
-    fig.text(.045, .015, "Pearson r₁₈₈ uses the blue points. Pearson r₂₀₀ uses all points. "
+    fig.text(.032, .012, "Pearson r₁₈₈ uses the blue points. Pearson r₂₀₀ uses all points. "
              "The dashed line marks y = x.", fontsize=9.5, color=MUTED)
     return fig
 
