@@ -529,15 +529,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree7d524a9d25a1f84fd06a853318cf4f749d7c672ftargetblank7d524a9a">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree877be61baefbce8b95e4ea6d36c6d2f3030c300atargetblank877be61a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/7d524a9d25a1f84fd06a853318cf4f749d7c672f" target="_blank">7d524a9</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/877be61baefbce8b95e4ea6d36c6d2f3030c300a" target="_blank">877be61</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree7d524a9d25a1f84fd06a853318cf4f749d7c672ftargetblank7d524a9a"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree877be61baefbce8b95e4ea6d36c6d2f3030c300atargetblank877be61a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -547,7 +547,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/7d524a9d25a1f84fd06a853318cf4f749d7c672f" target="_blank">7d524a9</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/877be61baefbce8b95e4ea6d36c6d2f3030c300a" target="_blank">877be61</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -613,6 +613,40 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/877be61baefbce8b95e4ea6d36c6d2f3030c300a/analysis/data_integration.Rmd" target="_blank">877be61</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-14
+</td>
+<td>
+Label matched GP points when either dataset exceeds the panel threshold
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/59ad2e40a8f1a6aaaa31fe1e3f897418affdcf05/docs/data_integration.html" target="_blank">59ad2e4</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-14
+</td>
+<td>
+Build the pooled five-sample integration page
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -1732,17 +1766,78 @@ by the fraction of loading variance explained by batch (IGT) in 47,253
 standard-spleen cells across 35 ImmGenT batches, as in <a
 href="FigureS1.html#figs1c">Extended Data Fig. 1c</a>. We used this
 ImmGenT ranking to highlight the same 12 GPs in every panel.</p>
-<pre class="python"><code>def matched(profiles):
+<pre class="python"><code># Label centers in % of the column&#39;s plotting range. Only the text moves.
+# Manual callouts separate closely spaced points without jittering their values.
+LABELS = {
+    &quot;GSM3691934&quot;: {
+        &quot;active&quot;: {174: (11, -7), 15: (24, 2), 9: (24, 10), 25: (11, 22),
+                   166: (10, 92), 74: (43, 4), 80: (45, 15), 4: (35, 98),
+                   58: (38, 36), 32: (38, 71), 51: (43, 55), 41: (69, 45),
+                   43: (70, 82), 49: (81, 10), 171: (111, 93), 1: (93, 100)},
+        &quot;mean&quot;: {4: (13, 61), 1: (82, 57)}
+    },
+    &quot;GSM3691937&quot;: {
+        &quot;active&quot;: {101: (5, -7), 174: (5, 19), 15: (15, 27), 58: (23, -7),
+                   68: (25, 0), 9: (25, 7), 25: (24, 17), 166: (10, 95),
+                   80: (40, 12), 74: (45, 3), 32: (34, 58), 4: (36, 98),
+                   51: (68, 60), 41: (71, 46), 43: (74, 89), 49: (83, 11),
+                   171: (111, 93), 1: (93, 100)},
+        &quot;mean&quot;: {166: (14, 46), 4: (21, 66), 49: (60, 27), 1: (82, 56)}
+    },
+    &quot;GSM3691938&quot;: {
+        &quot;active&quot;: {2: (5, 15), 25: (13, 21), 9: (22, 14), 15: (30, 8),
+                   166: (10, 95), 74: (38, 0), 80: (50, 13), 4: (35, 98),
+                   51: (35, 44), 32: (43, 73), 41: (64, 37), 43: (64, 91),
+                   49: (80, 10), 58: (89, 100), 171: (111, 91), 1: (109, 100)},
+        &quot;mean&quot;: {166: (14, 60), 4: (28, 52), 1: (81, 53), 58: (83, 69)}
+    },
+    &quot;GSM3691935&quot;: {
+        &quot;active&quot;: {35: (18, 79), 2: (7, -7), 120: (6, 15), 74: (11, 23),
+                   174: (21, -8), 15: (35, 4.4), 101: (37, 9.8), 166: (13, 97),
+                   9: (35, -7), 25: (25, 27), 127: (43, 17), 4: (42, 98),
+                   30: (55, 5), 22: (40, 34), 29: (65, 35), 51: (48, 55),
+                   41: (78, 54), 43: (66, 86), 49: (91, 10), 58: (78, 77),
+                   32: (84, 96), 80: (108, 86), 171: (108, 78), 1: (109, 100)},
+        &quot;mean&quot;: {166: (13, 52), 4: (20, 67), 80: (54, 40), 1: (88, 60)}
+    },
+    &quot;GSM4849476&quot;: {
+        &quot;active&quot;: {11: (10, 67), 63: (0, 47), 23: (-6, 13), 26: (-4, 21),
+                   35: (7, 91), 12: (5.6, 27), 2: (4, -7), 120: (12.6, 33),
+                   74: (17, -7), 174: (22, 47), 15: (35, 22), 101: (36, 40),
+                   166: (30, 93), 9: (17, 5), 25: (31, -6), 127: (42, 16),
+                   4: (44, -3), 30: (54, 8), 22: (40, 34), 29: (47, 61),
+                   51: (67, 37), 41: (69, 69), 43: (86, 59), 49: (91, 0),
+                   58: (73, 81), 32: (98, 76), 80: (83, 96), 171: (107, 91), 1: (109, 100)},
+        &quot;mean&quot;: {35: (18, 58), 80: (54, 58), 1: (88, 75)}
+    }
+}
+
+
+def label_gps(ax, gsm, metric, limit, threshold, x, y, top):
+    selected = x.index[(x &gt; threshold) | (y &gt; threshold)]
+    positions = LABELS[gsm][metric]
+    assert set(selected) == {f&quot;GP{k}&quot; for k in positions}
+    for gp in selected:
+        tx, ty = positions[int(gp[2:])]
+        color = &quot;#ad490e&quot; if top[gp] else BLUE
+        ax.annotate(gp, (x[gp], y[gp]), xytext=(tx * limit / 100, ty * limit / 100),
+                    ha=&quot;center&quot;, va=&quot;center&quot;, color=color, fontsize=7.8, zorder=5,
+                    bbox=dict(facecolor=&quot;white&quot;, alpha=.92, edgecolor=&quot;none&quot;, pad=.3),
+                    arrowprops=dict(arrowstyle=&quot;-&quot;, color=color, alpha=.75, lw=.55,
+                                    shrinkA=.8, shrinkB=2.1))
+
+
+def matched(profiles):
     # Five queries from one projection, with a common ImmGenT batch ranking.
     samples = [&quot;GSM3691934&quot;, &quot;GSM3691937&quot;, &quot;GSM3691938&quot;, &quot;GSM3691935&quot;, &quot;GSM4849476&quot;]
     mice = [&quot;I11H2&quot;, &quot;I12H2&quot;, &quot;I30H1&quot;, &quot;I55H18&quot;]
     assert set(profiles.GSM) == set(samples)
     assert profiles.groupby(&quot;GP&quot;)[[&quot;IGT_eta2&quot;, &quot;IGT_rank&quot;, &quot;cutoff&quot;]].nunique().eq(1).all().all()
-    fig, axes = plt.subplots(len(samples), 2, figsize=(9, 13.8))
-    fig.subplots_adjust(left=.29, right=.985, bottom=.065, top=.848, hspace=.43, wspace=.06)
-    fig.text(.045, .969, &quot;GSE129030    /    M2    /    POOLED CELLS&quot;, color=BLUE, weight=&quot;bold&quot;)
-    fig.text(.045, .936, &quot;Matched spleen T cells&quot;, weight=&quot;bold&quot;, fontsize=19)
-    metrics = [(&quot;active&quot;, &quot;Active-cell fraction&quot;, 1.), (&quot;mean&quot;, &quot;Mean loading&quot;, .5)]
+    fig, axes = plt.subplots(len(samples), 2, figsize=(9.5, 19.5))
+    fig.subplots_adjust(left=.224, right=.984, bottom=.052, top=.888, hspace=.355, wspace=.35)
+    fig.text(.032, .976, &quot;GSE129030    /    M2    /    POOLED CELLS&quot;, color=BLUE, weight=&quot;bold&quot;)
+    fig.text(.032, .951, &quot;Matched spleen T cells&quot;, weight=&quot;bold&quot;, fontsize=19)
+    metrics = [(&quot;active&quot;, &quot;Active-cell fraction&quot;, 1., .10), (&quot;mean&quot;, &quot;Mean loading&quot;, .5, .25)]
     for i, gsm in enumerate(samples):
         data = profiles[profiles.GSM == gsm].set_index(&quot;GP&quot;)
         assert data.index.is_unique and set(data.index) == {f&quot;GP{k}&quot; for k in range(1, 201)}
@@ -1754,13 +1849,13 @@ ImmGenT ranking to highlight the same 12 GPs in every panel.</p>
         info = data.iloc[0]
         mid = np.mean(axes[i, 0].get_position().intervaly)
         for dy, text, size, color in [
-            (.032, info.population, 14, INK), (.010, gsm, 11, BLUE),
-            (-.017, f&quot;External   {info.n_query:,}&quot;, 10.5, MUTED),
-            (-.037, f&quot;ImmGenT   {info.n_atlas:,}&quot;, 10.5, MUTED)
+            (.024, info.population, 12, INK), (.008, gsm, 10, BLUE),
+            (-.010, f&quot;External   {info.n_query:,}&quot;, 9.5, MUTED),
+            (-.024, f&quot;ImmGenT   {info.n_atlas:,}&quot;, 9.5, MUTED)
         ]:
-            fig.text(.045, mid + dy, text, va=&quot;center&quot;, fontsize=size, color=color,
+            fig.text(.032, mid + dy, text, va=&quot;center&quot;, fontsize=size, color=color,
                      weight=&quot;bold&quot; if dy &gt; 0 else &quot;normal&quot;)
-        for j, (metric, title, limit) in enumerate(metrics):
+        for j, (metric, title, limit, threshold) in enumerate(metrics):
             ax = axes[i, j]
             x, y = data[metric + &quot;_atlas&quot;], data[metric + &quot;_query&quot;]
             # Each mouse contributes in proportion to its number of matched cells.
@@ -1768,8 +1863,9 @@ ImmGenT ranking to highlight the same 12 GPs in every panel.</p>
             assert np.allclose(x, np.average(per_mouse, axis=1, weights=counts))
             assert x.between(0, limit).all() and y.between(0, limit).all()
             ticks = np.linspace(0, limit, 5 if j == 0 else 6)
-            ax.set(xticks=ticks, yticks=ticks, aspect=&quot;equal&quot;,
-                   xlim=(-.035*limit, 1.045*limit), ylim=(-.035*limit, 1.045*limit))
+            # Leave room along the axes for labels near the origin.
+            bounds = (-.13 if metric == &quot;active&quot; else -.035*limit, 1.045*limit)
+            ax.set(xticks=ticks, yticks=ticks, aspect=&quot;equal&quot;, xlim=bounds, ylim=bounds)
             ax.tick_params(length=2, pad=3, labelsize=8.5)
             ax.grid(color=&quot;#e9eff4&quot;)
             ax.plot([0, limit], [0, limit], ls=&quot;--&quot;, color=&quot;#8293a1&quot;, lw=1)
@@ -1777,21 +1873,24 @@ ImmGenT ranking to highlight the same 12 GPs in every panel.</p>
                        linewidth=.35, zorder=3, label=&quot;Other 188 GPs&quot;)
             ax.scatter(x[top], y[top], s=11, color=ORANGE, edgecolors=&quot;white&quot;,
                        linewidth=.28, zorder=4, label=&quot;12 most batch-associated GPs&quot;)
-            ax.text(.44, 1.045, f&quot;r₁₈₈ = {x[~top].corr(y[~top]):.3f}&quot;, color=BLUE,
+            label_gps(ax, gsm, metric, limit, threshold, x, y, top)
+            ax.text(.44, 1.04, f&quot;r₁₈₈ = {x[~top].corr(y[~top]):.3f}&quot;, color=BLUE,
                     ha=&quot;right&quot;, fontsize=9.8, weight=&quot;bold&quot;, transform=ax.transAxes)
-            ax.text(.56, 1.045, f&quot;r₂₀₀ = {x.corr(y):.3f}&quot;, color=INK,
+            ax.text(.56, 1.04, f&quot;r₂₀₀ = {x.corr(y):.3f}&quot;, color=INK,
                     ha=&quot;left&quot;, fontsize=9.8, weight=&quot;bold&quot;, transform=ax.transAxes)
             if i == 0:
-                ax.text(.5, 1.20, title, ha=&quot;center&quot;, transform=ax.transAxes,
+                ax.text(.5, 1.19, title, ha=&quot;center&quot;, transform=ax.transAxes,
                         weight=&quot;bold&quot;, fontsize=12)
+                ax.text(.5, 1.12, f&quot;Labels above {threshold:.2f} on either axis&quot;,
+                        transform=ax.transAxes, ha=&quot;center&quot;, fontsize=9, color=MUTED)
             if j == 0:
                 ax.set_ylabel(&quot;External&quot;, fontsize=10)
             if i == len(samples) - 1:
                 ax.set_xlabel(&quot;ImmGenT  ·  pooled cells&quot;, fontsize=10)
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc=&quot;center left&quot;, bbox_to_anchor=(.024, .914),
+    fig.legend(handles, labels, loc=&quot;center left&quot;, bbox_to_anchor=(.012, .932),
                ncol=2, handletextpad=.15, columnspacing=1.2, markerscale=1.5, fontsize=10.5)
-    fig.text(.045, .015, &quot;Pearson r₁₈₈ uses the blue points. Pearson r₂₀₀ uses all points. &quot;
+    fig.text(.032, .012, &quot;Pearson r₁₈₈ uses the blue points. Pearson r₂₀₀ uses all points. &quot;
              &quot;The dashed line marks y = x.&quot;, fontsize=9.5, color=MUTED)
     return fig
 
@@ -1815,7 +1914,11 @@ The dashed line marks equality (<em>y</em> = <em>x</em>).
 <strong>Left</strong>, the fraction of cells with loading above 10% of
 each GP’s maximum across 634,037 non-thymocyte ImmGenT training cells.
 Both datasets use the same cutoff. <strong>Right</strong>, mean loading
-across all included cells. Several GPs overlap near the origin.</p>
+across all included cells. We label a GP if either the external sample
+or the pooled ImmGenT cells have an active-cell fraction <strong>above
+0.10</strong> (left) or a mean loading <strong>above 0.25</strong>
+(right). Labels follow the point colors. Several GPs overlap near the
+origin.</p>
 </div>
 <p>Excluding the 12 highlighted GPs increased both correlations in all
 five samples. For CD8 T cells, the mean loading correlation rose from
