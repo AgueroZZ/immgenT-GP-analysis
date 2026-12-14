@@ -529,15 +529,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree2d9c9794c13a244b4f59b4d6b50348de11716573targetblank2d9c979a">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree7d524a9d25a1f84fd06a853318cf4f749d7c672ftargetblank7d524a9a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/2d9c9794c13a244b4f59b4d6b50348de11716573" target="_blank">2d9c979</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/7d524a9d25a1f84fd06a853318cf4f749d7c672f" target="_blank">7d524a9</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree2d9c9794c13a244b4f59b4d6b50348de11716573targetblank2d9c979a"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree7d524a9d25a1f84fd06a853318cf4f749d7c672ftargetblank7d524a9a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -547,7 +547,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/2d9c9794c13a244b4f59b4d6b50348de11716573" target="_blank">2d9c979</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/7d524a9d25a1f84fd06a853318cf4f749d7c672f" target="_blank">7d524a9</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -613,6 +613,41 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/7d524a9d25a1f84fd06a853318cf4f749d7c672f/analysis/data_integration.Rmd" target="_blank">7d524a9</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-14
+</td>
+<td>
+Compare five GSE129030 samples with pooled ImmGenT cells and show both
+GP correlations
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/978cc61ed78da045f7ca9f55a32c45de40946b65/docs/data_integration.html" target="_blank">978cc61</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-14
+</td>
+<td>
+Build the integration page with the four fitted trends
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -1456,8 +1491,9 @@ Document GP projection methods with per-figure code and captions
 <p>We projected cells from eight held-out ImmGenT batches and 17
 external studies onto the <a href="Methods_FlashierFit.html">200 ImmGenT
 gene programs (GPs)</a>. We evaluated the batch correction, examined how
-the projected loadings tracked cell composition, and compared an
-external spleen sample with four matched ImmGenT samples.</p>
+the projected loadings tracked cell composition, and compared five
+external spleen samples with matched cells pooled across four ImmGenT
+mice.</p>
 <div id="method" class="section level2">
 <h2>Batch-aware projection</h2>
 <p>We keep the gene weights of all 200 reference GPs fixed and add
@@ -1507,7 +1543,7 @@ import pandas as pd
 ASSETS = Path(&quot;analysis/assets/DataIntegration&quot;)
 INK, MUTED, GRID = &quot;#183348&quot;, &quot;#496477&quot;, &quot;#dee7eb&quot;
 HELD, EXTERNAL = &quot;#74479d&quot;, &quot;#087d79&quot;
-BLUE, ORANGE = &quot;#24748c&quot;, &quot;#c45214&quot;
+BLUE, ORANGE = &quot;#186394&quot;, &quot;#df681b&quot;
 COHORTS = [(&quot;Held-out&quot;, &quot;Held-out ImmGenT&quot;, HELD, &quot;s&quot;), (&quot;External&quot;, &quot;External&quot;, EXTERNAL, &quot;o&quot;)]
 plt.rcParams.update({&quot;pdf.fonttype&quot;: 42, &quot;font.size&quot;: 11, &quot;axes.labelcolor&quot;: INK,
                      &quot;text.color&quot;: INK, &quot;axes.titlecolor&quot;: INK, &quot;axes.titleweight&quot;: &quot;bold&quot;,
@@ -1671,97 +1707,97 @@ summaries for Figures 1 and 2 (CSV)</a></p>
 </div>
 <div id="matched" class="section level2">
 <h2>Figure 3. Matched spleen T cells</h2>
-<p>We compared <strong>GSM3691934</strong> from GSE129030 with four
-ImmGenT spleen samples from male C57BL/6 mice under baseline conditions.
-We projected all 26,402 cells in GSE129030 and evaluated only
-GSM3691934. The evidence lower bound (ELBO) met the convergence
-criterion after 1,351 sweeps in M1 and 115 sweeps in M2.</p>
-<p><strong>Matching.</strong> GSM3691934 contains TCRαβ-positive cells
-sorted from spleen. We excluded cells annotated as γδ T cells on both
-sides to approximate this gate, leaving 4,119 query cells and 6,098
-reference cells. The ImmGenT samples used broader gates, allT for I11H2
-and I12H2 and CD45p for I30H1 and I55H18. We computed each summary
-within each mouse and averaged the four values with equal weights.</p>
+<p>We projected all 26,402 cells from <a
+href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE129030">GSE129030</a>
+together as one batch. The evidence lower bound (ELBO) met the
+convergence criterion after 1,351 sweeps in M1 and 115 in M2. Five of
+the seven samples had a baseline spleen counterpart in ImmGenT. We
+omitted the two samples activated ex vivo from the comparison. All five
+rows share the same fit.</p>
+<p><strong>Matching.</strong> We used four baseline spleen samples from
+8-week-old male C57BL/6 mice. ImmGenT used broader sorting gates (allT
+for I11H2 and I12H2, CD45p for I30H1 and I55H18). To approximate the
+external sorts, we applied the same lineage filters to both datasets. We
+excluded γδ T cells for the TCRαβ+ comparison, included regulatory T
+cells in the CD4 comparison and selected CD8 cells for the CD8
+comparison. For both double-negative (DN) samples, we retained only
+cells annotated as DN, excluding Tz and γδ T cells.</p>
+<p><strong>Pooling.</strong> Within each row, we pooled the matched
+ImmGenT cells across mice and gave each cell equal weight. For example,
+the four mice contributed 44, 34, 29 and 4 DN cells. The last mouse
+contributes 4 of 111 cells (3.6%) to both DN comparisons. We summarized
+each external sample separately.</p>
 <p><strong>Batch association.</strong> We ranked the 200 reference GPs
 by the fraction of loading variance explained by batch (IGT) in 47,253
 standard-spleen cells across 35 ImmGenT batches, as in <a
-href="FigureS1.html#figs1c">Extended Data Fig. 1c</a>. This ranking uses
-only ImmGenT data. The 12 highest-ranked GPs include <strong>GP4, GP166
-and GP49</strong>, the three GPs with the largest absolute differences
-between GSM3691934 and ImmGenT for both measures.</p>
+href="FigureS1.html#figs1c">Extended Data Fig. 1c</a>. We used this
+ImmGenT ranking to highlight the same 12 GPs in every panel.</p>
 <pre class="python"><code>def matched(profiles):
-    # The reference ranking comes from standard-spleen cells in ImmGenT (Fig. S1c).
-    assert profiles.index.is_unique and set(profiles.index) == {f&quot;GP{k}&quot; for k in range(1, 201)}
-    assert (profiles.IGT_rank == profiles.IGT_eta2.rank(ascending=False)).all()
-    top = profiles.IGT_rank &lt;= 12
-    assert top.sum() == 12
-    fig, axes = plt.subplots(2, 2, figsize=(10.5, 10.6))
-    fig.subplots_adjust(left=.096, right=.978, top=.855, bottom=.078, hspace=.26, wspace=.23)
-    # Point labels are for orientation only. All observations enter each panel&#39;s r.
-    labels = [
-        dict(GP49=(0, 10), GP166=(-23, 7), GP4=(17, -12), GP9=(-16, 8),
-             GP43=(0, 10), GP32=(0, 9), GP51=(-10, 9), GP41=(11, 8), GP80=(14, 7), GP58=(17, -11)),
-        dict(GP4=(0, 10), GP166=(0, 10), GP49=(13, 8), GP43=(-17, 9),
-             GP58=(12, -17), GP80=(9, -16), GP41=(1, -15)),
-        dict(GP41=(-3, 10), GP58=(8, -15), GP80=(0, 9), GP25=(-12, 10), GP15=(10, -15)),
-        dict(GP58=(-6, 10), GP41=(0, 9), GP80=(11, -15), GP2=(-3, 10), GP30=(12, -15))]
-    for col, (metric, title, scales) in enumerate([
-        (&quot;active&quot;, &quot;Proportion of active cells&quot;, [(1., .2), (.6, .1)]),
-        (&quot;mean&quot;, &quot;Mean loading&quot;, [(.4, .1), (.22, .05)])
-    ]):
-        x, y = profiles[metric + &quot;_atlas&quot;], profiles[metric + &quot;_query&quot;]
-        mice = profiles.filter(regex=f&quot;^{metric}_I&quot;)
-        assert mice.shape[1] == 4 and np.allclose(x, mice.mean(axis=1))
-        # Use tighter limits for the 188-GP panels. Within each panel, one unit
-        # has the same physical length on both axes and y = x is at 45 degrees.
-        for row, subset in enumerate([profiles.index, profiles.index[~top]]):
-            limit, step = scales[row]
-            assert x.loc[subset].between(0, limit).all() and y.loc[subset].between(0, limit).all()
-            ax = axes[row, col]
-            panel = 2*row + col
-            name = &quot;All 200 GPs&quot; if row == 0 else &quot;Remaining 188 GPs&quot;
-            ax.set_title(f&quot;({&#39;abcd&#39;[panel]})  {name}&quot;, loc=&quot;left&quot;, fontsize=12, pad=10)
-            r = x.loc[subset].corr(y.loc[subset])
-            ax.set_title(f&quot;r = {r:.3f}&quot;, loc=&quot;right&quot;, fontsize=12, pad=10)
-            ax.set_aspect(&quot;equal&quot;)
-            ticks = np.arange(0, limit + step * .1, step)
-            ax.set(xticks=ticks, yticks=ticks, xlim=(-.023*limit, 1.035*limit),
-                   ylim=(-.023*limit, 1.035*limit))
-            if metric == &quot;active&quot;:
-                for axis in (ax.xaxis, ax.yaxis):
-                    axis.set_major_formatter(PercentFormatter(1, decimals=0))
-            ax.tick_params(labelsize=10.5)
-            ax.grid()
-            ax.plot([0, limit], [0, limit], ls=(0, (5, 3)), color=&quot;#566571&quot;, lw=1.4,
-                    label=&quot;y = x&quot;, zorder=2)
-            for mask, color, shape, size, label in [
-                (top, ORANGE, &quot;D&quot;, 46, &quot;12 GPs with highest batch association&quot;),
-                (~top, BLUE, &quot;o&quot;, 40, &quot;Other 188 GPs&quot;)
-            ]:
-                ids = subset[mask.loc[subset]]
-                if ids.empty:
-                    continue
-                ax.scatter(x.loc[ids], y.loc[ids], s=size, color=color, marker=shape, label=label,
-                           linewidth=.7, edgecolor=&quot;white&quot;, zorder=4 if shape == &quot;D&quot; else 3)
-            for gp, offset in labels[panel].items():
-                assert gp in subset
-                ax.annotate(gp, (x[gp], y[gp]), xytext=offset, textcoords=&quot;offset points&quot;,
-                            ha=&quot;center&quot;, fontsize=10.5, color=&quot;#a7440f&quot; if top[gp] else INK,
-                            zorder=5, bbox=dict(facecolor=&quot;white&quot;, edgecolor=&quot;none&quot;, pad=.25, alpha=.9))
-            if col == 0:
-                ax.set_ylabel(&quot;GSM3691934 (M2)&quot;, labelpad=7, fontsize=12)
-            if row == 1:
-                ax.set_xlabel(&quot;ImmGenT (four-mouse mean)&quot;, labelpad=9, fontsize=12)
-        axes[0, col].text(.5, 1.175, title, transform=axes[0, col].transAxes, fontsize=15,
-                          weight=&quot;bold&quot;, ha=&quot;center&quot;)
-    handles, titles = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles[1:] + handles[:1], titles[1:] + titles[:1], loc=&quot;upper center&quot;, ncol=3,
-               bbox_to_anchor=(.535, .998), handletextpad=.5, columnspacing=2, fontsize=11)
+    # Five queries from one projection, with a common ImmGenT batch ranking.
+    samples = [&quot;GSM3691934&quot;, &quot;GSM3691937&quot;, &quot;GSM3691938&quot;, &quot;GSM3691935&quot;, &quot;GSM4849476&quot;]
+    mice = [&quot;I11H2&quot;, &quot;I12H2&quot;, &quot;I30H1&quot;, &quot;I55H18&quot;]
+    assert set(profiles.GSM) == set(samples)
+    assert profiles.groupby(&quot;GP&quot;)[[&quot;IGT_eta2&quot;, &quot;IGT_rank&quot;, &quot;cutoff&quot;]].nunique().eq(1).all().all()
+    fig, axes = plt.subplots(len(samples), 2, figsize=(9, 13.8))
+    fig.subplots_adjust(left=.29, right=.985, bottom=.065, top=.848, hspace=.43, wspace=.06)
+    fig.text(.045, .969, &quot;GSE129030    /    M2    /    POOLED CELLS&quot;, color=BLUE, weight=&quot;bold&quot;)
+    fig.text(.045, .936, &quot;Matched spleen T cells&quot;, weight=&quot;bold&quot;, fontsize=19)
+    metrics = [(&quot;active&quot;, &quot;Active-cell fraction&quot;, 1.), (&quot;mean&quot;, &quot;Mean loading&quot;, .5)]
+    for i, gsm in enumerate(samples):
+        data = profiles[profiles.GSM == gsm].set_index(&quot;GP&quot;)
+        assert data.index.is_unique and set(data.index) == {f&quot;GP{k}&quot; for k in range(1, 201)}
+        assert (data.IGT_rank == data.IGT_eta2.rank(ascending=False)).all()
+        top = data.IGT_rank &lt;= 12
+        counts = data[[&quot;n_&quot; + m for m in mice]]
+        assert top.sum() == 12 and (counts.sum(axis=1) == data.n_atlas).all()
+        assert data[[&quot;population&quot;, &quot;n_query&quot;, &quot;n_atlas&quot;]].nunique().eq(1).all()
+        info = data.iloc[0]
+        mid = np.mean(axes[i, 0].get_position().intervaly)
+        for dy, text, size, color in [
+            (.032, info.population, 14, INK), (.010, gsm, 11, BLUE),
+            (-.017, f&quot;External   {info.n_query:,}&quot;, 10.5, MUTED),
+            (-.037, f&quot;ImmGenT   {info.n_atlas:,}&quot;, 10.5, MUTED)
+        ]:
+            fig.text(.045, mid + dy, text, va=&quot;center&quot;, fontsize=size, color=color,
+                     weight=&quot;bold&quot; if dy &gt; 0 else &quot;normal&quot;)
+        for j, (metric, title, limit) in enumerate(metrics):
+            ax = axes[i, j]
+            x, y = data[metric + &quot;_atlas&quot;], data[metric + &quot;_query&quot;]
+            # Each mouse contributes in proportion to its number of matched cells.
+            per_mouse = data[[metric + &quot;_&quot; + m for m in mice]]
+            assert np.allclose(x, np.average(per_mouse, axis=1, weights=counts))
+            assert x.between(0, limit).all() and y.between(0, limit).all()
+            ticks = np.linspace(0, limit, 5 if j == 0 else 6)
+            ax.set(xticks=ticks, yticks=ticks, aspect=&quot;equal&quot;,
+                   xlim=(-.035*limit, 1.045*limit), ylim=(-.035*limit, 1.045*limit))
+            ax.tick_params(length=2, pad=3, labelsize=8.5)
+            ax.grid(color=&quot;#e9eff4&quot;)
+            ax.plot([0, limit], [0, limit], ls=&quot;--&quot;, color=&quot;#8293a1&quot;, lw=1)
+            ax.scatter(x[~top], y[~top], s=19, color=BLUE, alpha=.8, edgecolors=&quot;white&quot;,
+                       linewidth=.35, zorder=3, label=&quot;Other 188 GPs&quot;)
+            ax.scatter(x[top], y[top], s=11, color=ORANGE, edgecolors=&quot;white&quot;,
+                       linewidth=.28, zorder=4, label=&quot;12 most batch-associated GPs&quot;)
+            ax.text(.44, 1.045, f&quot;r₁₈₈ = {x[~top].corr(y[~top]):.3f}&quot;, color=BLUE,
+                    ha=&quot;right&quot;, fontsize=9.8, weight=&quot;bold&quot;, transform=ax.transAxes)
+            ax.text(.56, 1.045, f&quot;r₂₀₀ = {x.corr(y):.3f}&quot;, color=INK,
+                    ha=&quot;left&quot;, fontsize=9.8, weight=&quot;bold&quot;, transform=ax.transAxes)
+            if i == 0:
+                ax.text(.5, 1.20, title, ha=&quot;center&quot;, transform=ax.transAxes,
+                        weight=&quot;bold&quot;, fontsize=12)
+            if j == 0:
+                ax.set_ylabel(&quot;External&quot;, fontsize=10)
+            if i == len(samples) - 1:
+                ax.set_xlabel(&quot;ImmGenT  ·  pooled cells&quot;, fontsize=10)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc=&quot;center left&quot;, bbox_to_anchor=(.024, .914),
+               ncol=2, handletextpad=.15, columnspacing=1.2, markerscale=1.5, fontsize=10.5)
+    fig.text(.045, .015, &quot;Pearson r₁₈₈ uses the blue points. Pearson r₂₀₀ uses all points. &quot;
+             &quot;The dashed line marks y = x.&quot;, fontsize=9.5, color=MUTED)
     return fig
 
 if __name__ == &quot;__main__&quot;:
     batches = pd.read_csv(ASSETS / &quot;projection-batches.csv&quot;)
-    profiles = pd.read_csv(ASSETS / &quot;matched-spleen.csv&quot;, index_col=&quot;GP&quot;)
+    profiles = pd.read_csv(ASSETS / &quot;matched-spleen.csv&quot;)
     assert batches.label.is_unique and not batches.isna().any().any()
     assert batches.cohort.value_counts().to_dict() == {&quot;Held-out&quot;: 8, &quot;External&quot;: 44}
     save(correction(batches), ASSETS / &quot;batch-correction.pdf&quot;)
@@ -1769,30 +1805,26 @@ if __name__ == &quot;__main__&quot;:
     save(matched(profiles), ASSETS / &quot;matched-spleen.pdf&quot;)</code></pre>
 <p><a href="assets/DataIntegration/matched-spleen.pdf"><img
 src="assets/DataIntegration/matched-spleen.png"
-alt="GSM3691934 versus the four-mouse ImmGenT mean. Active-cell fractions are on the left and mean loadings on the right. The lower panels exclude the 12 most batch-associated reference GPs." /></a></p>
+alt="Five GSE129030 samples versus pooled ImmGenT cells. Each row compares active-cell fractions and mean loadings. Small orange dots mark the 12 most batch-associated GPs." /></a></p>
 <div class="figcaption">
-<p><strong>Fig. 3.</strong> Each point is one reference GP. <strong>(a,
-b)</strong> All 200 GPs. Orange diamonds mark the 12 GPs with the
-highest batch association. <strong>(c, d)</strong> The remaining 188
-GPs, shown with tighter axis limits. Each panel has equal horizontal and
-vertical scales. The dashed line marks equality (<em>y</em> =
-<em>x</em>). The left column shows the fraction of cells with loadings
-above 10% of each GP’s maximum across 634,037 non-thymocyte ImmGenT
-training cells. We use the same cutoff in both datasets. The right
-column shows mean loading across all included cells. Pearson <em>r</em>
-includes all points in each panel. In the left column, 76 GPs overlap at
-the origin.</p>
+<p><strong>Fig. 3.</strong> Each point represents one reference GP.
+Small orange dots mark the 12 GPs with the highest batch association.
+Pearson <em>r</em><sub>188</sub> uses the blue points alone and
+<em>r</em><sub>200</sub> uses all points, with the same fitted loadings.
+The dashed line marks equality (<em>y</em> = <em>x</em>).
+<strong>Left</strong>, the fraction of cells with loading above 10% of
+each GP’s maximum across 634,037 non-thymocyte ImmGenT training cells.
+Both datasets use the same cutoff. <strong>Right</strong>, mean loading
+across all included cells. Several GPs overlap near the origin.</p>
 </div>
-<p>Excluding the 12 GPs from the comparison raised Pearson <em>r</em>
-from <strong>0.859 to 0.954</strong> for active-cell fractions and from
-<strong>0.878 to 0.958</strong> for mean loadings. This comparison uses
-the same fitted loadings in both rows. Even among the remaining 188 GPs,
-individual differences are visible. For example, GP80 was active in
-13.5% of GSM3691934 cells and 35.9% of ImmGenT cells on average across
-mice.</p>
-<p><a href="assets/DataIntegration/matched-spleen.csv">GP summaries,
-activity cutoffs, batch ranks and per-mouse values for Figure 3
-(CSV)</a></p>
+<p>Excluding the 12 highlighted GPs increased both correlations in all
+five samples. For CD8 T cells, the mean loading correlation rose from
+<strong>0.890 to 0.991</strong>. Individual GPs can still differ
+substantially. In the second DN sample (GSM4849476), GP11 was active in
+66.9% of external cells and 0.9% of the 111 ImmGenT DN cells.</p>
+<p><a href="assets/DataIntegration/matched-spleen.csv">Figure 3 data
+with cell counts, pooled and per-mouse summaries, activity cutoffs and
+batch ranks (CSV)</a></p>
 <br>
 <p>
 <button type="button" class="btn btn-default btn-workflowr btn-workflowr-sessioninfo" data-toggle="collapse" data-target="#workflowr-sessioninfo" style="display: block;">
@@ -1810,18 +1842,18 @@ Matrix products: default
 BLAS/LAPACK: /software/python-anaconda-2022.05-el8-x86_64/lib/libopenblasp-r0.3.27.so;  LAPACK version 3.12.0
 
 locale:
- [1] LC_CTYPE=en_US.utf8       LC_NUMERIC=C             
- [3] LC_TIME=en_US.utf8        LC_COLLATE=en_US.utf8    
- [5] LC_MONETARY=en_US.utf8    LC_MESSAGES=en_US.utf8   
- [7] LC_PAPER=en_US.utf8       LC_NAME=C                
- [9] LC_ADDRESS=C              LC_TELEPHONE=C           
-[11] LC_MEASUREMENT=en_US.utf8 LC_IDENTIFICATION=C      
+ [1] LC_CTYPE=en_US.utf8       LC_NUMERIC=C
+ [3] LC_TIME=en_US.utf8        LC_COLLATE=en_US.utf8
+ [5] LC_MONETARY=en_US.utf8    LC_MESSAGES=en_US.utf8
+ [7] LC_PAPER=en_US.utf8       LC_NAME=C
+ [9] LC_ADDRESS=C              LC_TELEPHONE=C
+[11] LC_MEASUREMENT=en_US.utf8 LC_IDENTIFICATION=C
 
 time zone: UTC
 tzcode source: system (glibc)
 
 attached base packages:
-[1] stats     graphics  grDevices utils     datasets  methods   base     
+[1] stats     graphics  grDevices utils     datasets  methods   base
 
 loaded via a namespace (and not attached):
  [1] Matrix_1.6-5      jsonlite_1.8.8    compiler_4.3.3    promises_1.5.0
