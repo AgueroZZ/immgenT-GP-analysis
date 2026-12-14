@@ -43,9 +43,9 @@ Rscript -e 'workflowr::wflow_build(files = "analysis/data_integration.Rmd", view
   Both datasets use the same per-GP training cutoff. The 12 small orange dots
   follow the marginal IGT ranking in S1C. Each panel shows Pearson correlations
   for the remaining 188 GPs and for all 200, with an identity line and equal
-  axis scaling. A label appears if either coordinate exceeds 0.10 for the
-  active-cell fraction or 0.25 for mean loading. The plotting script checks
-  the hand-placed labels against these thresholds. Per-mouse values and
+  axis scaling. In both columns, a label appears if either coordinate
+  exceeds 0.25. The plotting script checks the hand-placed labels against
+  this threshold. Per-mouse values and
   counts allow the pooled summaries to be reconstructed.
 - To rebuild both inputs from the local caches, run
   `Rscript --vanilla script/data_integration_batch_inputs.R` before plotting.

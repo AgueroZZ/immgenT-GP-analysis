@@ -210,10 +210,9 @@ blue points alone and *r*~200~ uses all points, with the same fitted
 loadings. The dashed line marks equality (*y* = *x*). **Left**, the fraction
 of cells with loading above 10% of each GP's maximum across 634,037
 non-thymocyte ImmGenT training cells. Both datasets use the same cutoff.
-**Right**, mean loading across all included cells. We label a GP if
-either the external sample or the pooled ImmGenT cells have an active-cell
-fraction **above 0.10** (left) or a mean loading **above 0.25** (right).
-Labels follow the point colors. Several GPs overlap near the origin.
+**Right**, mean loading across all included cells. In each panel, we label
+a GP if **either coordinate exceeds 0.25**. Labels follow the point colors.
+Several GPs overlap near the origin.
 :::
 
 Excluding the 12 highlighted GPs increased both correlations in all five
