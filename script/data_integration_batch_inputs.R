@@ -77,8 +77,10 @@ for (key in names(keys)) stopifnot(max(abs(batches[[key]] - base[[keys[key]]])) 
 for (key in names(pct)) stopifnot(max(abs(100 * batches[[key]] - base[[pct[key]]])) < 1e-7)
 stopifnot(!anyNA(batches), sum(batches$cohort == "Held-out") == 8L)
 
+write.csv(batches, file.path(assets, "projection-batches.csv"), row.names=FALSE)
+
 # --- doc:matched-input ---
-# The matched analysis used the two-stage fit run to the original ELBO tolerance.
+# The matched analysis uses the converged study-wide fit and fixed training cutoffs.
 read_gp <- function(file) {
   tab <- read.csv(file.path(matched, file), row.names = "GP")
   stopifnot(setequal(rownames(tab), paste0("GP", 1:200)))
@@ -86,21 +88,54 @@ read_gp <- function(file) {
 }
 overlap <- read_gp("batch_overlap.csv")
 props <- read_gp("active_cells.csv")
-means <- read_gp("GP_means.csv")
-profiles <- read_gp("profiles.csv")
-mice <- c("I11H2","I12H2","I30H1","I55H18")
 check <- read.csv(file.path(matched, "verified.csv"), row.names = "model")
+cells <- read_cells("inputs_ext_only/GSE129030")
+fit <- readRDS(file.path(matched, "M2.rds"))
 stopifnot(all(check[c("M1","M2"), "converged"]), all(props$threshold == 0.1),
           all(check[c("M1","M2"), "sweeps"] == c(1351, 115)),
           all(overlap$rank_IGT == rank(-overlap$IGT)),
-          max(abs(rowMeans(props[mice]) - props$atlas)) < 1e-12,
-          max(abs(rowMeans(profiles[mice]) - means$atlas)) < 1e-12,
-          max(abs(props$atlas - overlap$atlas), abs(props$M2 - overlap$M2),
-              abs(means$M2 - profiles$M2_115), abs(means$M2 - means$atlas - overlap$M2_diff_mean)) < 1e-12)
-pairs <- data.frame(GP=rownames(overlap), IGT_eta2=overlap$IGT, IGT_rank=overlap$rank_IGT,
-                    cutoff=props$cutoff, active_query=props$M2, active_atlas=props$atlas,
-                    mean_query=means$M2, mean_atlas=means$atlas)
-pairs[paste0("active_", mice)] <- props[mice]
-pairs[paste0("mean_", mice)] <- profiles[mice]
-write.csv(batches, file.path(assets, "projection-batches.csv"), row.names=FALSE)
+          fit$converged, fit$max_ref_F_err == 0, nrow(fit$trace) == 115L,
+          nrow(cells) == 26402L, identical(cells$cell, rownames(fit$L_ref)),
+          identical(colnames(fit$L_ref), rownames(props)))
+
+mice <- c("I11H2", "I12H2", "I30H1", "I55H18")
+meta <- readRDS("experiments/external_query/meta/training_cell_meta.rds")
+atlas <- readRDS("data/L_pm_filtered.rds")
+meta <- meta[meta$IGTHT %in% mice & rownames(meta) %in% rownames(atlas), ]
+atlas <- atlas[rownames(meta), ]
+stopifnot(identical(colnames(atlas), paste0("K", 1:200)),
+          identical(rownames(atlas), rownames(meta)),
+          all(meta$organ == "spleen"), all(meta$condition_detailed == "baseline"))
+
+# Keep the same annotated lineages in each query and in the four pooled references.
+gates <- list("TCRαβ+ T cells" = c("CD4", "CD8", "CD8aa", "DN", "DP", "Treg", "Tz"),
+              "CD4 + Treg" = c("CD4", "Treg"), "CD8 T cells" = "CD8",
+              "DN 1" = "DN", "DN 2" = "DN")
+samples <- c("GSM3691934", "GSM3691937", "GSM3691938", "GSM3691935", "GSM4849476")
+summarize_cells <- function(x) {
+  stopifnot(nrow(x) > 0L)
+  data.frame(active = colMeans(sweep(x, 2, props$cutoff, ">")), mean = colMeans(x))
+}
+pairs <- do.call(rbind, lapply(seq_along(samples), function(i) {
+  sample <- startsWith(cells$sample_id, paste0("Batch1_", samples[i], "_"))
+  query <- sample & cells$lineage %in% gates[[i]]
+  ref <- meta$annotation_level1 %in% gates[[i]]
+  q <- summarize_cells(fit$L_ref[query, ])
+  a <- summarize_cells(atlas[ref, ])
+  tab <- data.frame(GSM = samples[i], population = names(gates)[i], n_projected = sum(sample),
+                    n_query = sum(query), n_atlas = sum(ref), GP = rownames(overlap),
+                    IGT_eta2 = overlap$IGT, IGT_rank = overlap$rank_IGT, cutoff = props$cutoff,
+                    active_query = q$active, active_atlas = a$active,
+                    mean_query = q$mean, mean_atlas = a$mean)
+  for (mouse in mice) {
+    within_mouse <- ref & meta$IGTHT == mouse
+    m <- summarize_cells(atlas[within_mouse, ])
+    tab[[paste0("n_", mouse)]] <- sum(within_mouse)
+    tab[[paste0("active_", mouse)]] <- m$active
+    tab[[paste0("mean_", mouse)]] <- m$mean
+  }
+  tab
+}))
+stopifnot(nrow(pairs) == 1000L, !anyNA(pairs),
+          max(abs(pairs$active_query[pairs$GSM == "GSM3691934"] - props$M2)) < 1e-12)
 write.csv(pairs, file.path(assets, "matched-spleen.csv"), row.names=FALSE)

@@ -15,17 +15,20 @@ batches <- read.csv("assets/DataIntegration/projection-batches.csv")
 profiles <- read.csv("assets/DataIntegration/matched-spleen.csv")
 held <- batches$cohort == "Held-out"
 external <- batches$cohort == "External"
-keep <- profiles$IGT_rank > 12
 stopifnot(sum(held) == 8L, sum(external) == 44L, length(unique(batches$study[external])) == 17L,
           sum(batches$n_cells[held]) == 69583L, sum(batches$n_cells[external]) == 317806L,
           all(batches$sweeps == 100), !any(batches$converged),
-          nrow(profiles) == 200L, sum(keep) == 188L)
-gp80 <- profiles[profiles$GP == "GP80", ]
-zero <- sum(profiles$active_atlas == 0 & profiles$active_query == 0)
-largest <- function(x, y) sort(profiles$GP[order(abs(x - y), decreasing = TRUE)[1:3]])
-stopifnot(nrow(gp80) == 1L, gp80$IGT_rank > 12,
-          setequal(largest(profiles$active_atlas, profiles$active_query), c("GP4", "GP49", "GP166")),
-          setequal(largest(profiles$mean_atlas, profiles$mean_query), c("GP4", "GP49", "GP166")))
+          nrow(profiles) == 1000L, length(unique(profiles$GSM)) == 5L,
+          all(table(profiles$GSM, profiles$GP) == 1L))
+for (sample in split(profiles, profiles$GSM)) {
+  keep <- sample$IGT_rank > 12
+  stopifnot(sum(keep) == 188L,
+            with(sample, cor(mean_atlas[keep], mean_query[keep]) > cor(mean_atlas, mean_query)),
+            with(sample, cor(active_atlas[keep], active_query[keep]) > cor(active_atlas, active_query)))
+}
+cd8 <- subset(profiles, GSM == "GSM3691938")
+gp11 <- subset(profiles, GSM == "GSM4849476" & GP == "GP11")
+stopifnot(nrow(cd8) == 200L, nrow(gp11) == 1L, gp11$IGT_rank > 12, gp11$n_atlas == 111L)
 med <- function(x, selected, scale = 1) sprintf("%.3g", median(x[selected]) * scale)
 pct <- function(x) sprintf("%.1f%%", 100 * x)
 r <- function(x, y, selected = seq_along(x)) sprintf("%.3f", cor(x[selected], y[selected]))
@@ -60,8 +63,8 @@ r <- function(x, y, selected = seq_along(x)) sprintf("%.3f", cor(x[selected], y[
 We projected cells from eight held-out ImmGenT batches and 17 external
 studies onto the [200 ImmGenT gene programs (GPs)](Methods_FlashierFit.html).
 We evaluated the batch correction, examined how the projected
-loadings tracked cell composition, and compared an external spleen sample
-with four matched ImmGenT samples.
+loadings tracked cell composition, and compared five external spleen samples
+with matched cells pooled across four ImmGenT mice.
 
 ## Batch-aware projection {#method}
 
@@ -171,51 +174,51 @@ with unassigned activation states remain in the denominator.
 
 ## Figure 3. Matched spleen T cells {#matched}
 
-We compared **GSM3691934** from GSE129030 with four ImmGenT spleen
-samples from male C57BL/6 mice under baseline conditions. We projected all
-26,402 cells in GSE129030 and evaluated only GSM3691934. The evidence
-lower bound (ELBO) met the convergence criterion after 1,351 sweeps in M1
-and 115 sweeps in M2.
+We projected all 26,402 cells from [GSE129030](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE129030)
+together as one batch. The evidence lower bound (ELBO) met the convergence
+criterion after 1,351 sweeps in M1 and 115 in M2. Five of the seven samples
+had a baseline spleen counterpart in ImmGenT. We omitted the two samples
+activated ex vivo from the comparison. All five rows share the same fit.
 
-**Matching.** GSM3691934 contains TCRαβ-positive cells sorted from
-spleen. We excluded cells annotated as γδ T cells on both sides to approximate this gate,
-leaving 4,119 query cells and 6,098 reference cells. The ImmGenT samples
-used broader gates, allT for I11H2 and I12H2 and CD45p for I30H1 and
-I55H18. We computed each summary within each mouse and averaged the four
-values with equal weights.
+**Matching.** We used four baseline spleen samples from 8-week-old male
+C57BL/6 mice. ImmGenT used broader sorting gates (allT for I11H2 and I12H2,
+CD45p for I30H1 and I55H18). To approximate the external sorts, we applied
+the same lineage filters to both datasets. We excluded γδ T cells for the
+TCRαβ+ comparison, included regulatory T cells in the CD4 comparison and
+selected CD8 cells for the CD8 comparison. For both double-negative (DN)
+samples, we retained only cells annotated as DN, excluding Tz and γδ T cells.
+
+**Pooling.** Within each row, we pooled the matched ImmGenT cells across
+mice and gave each cell equal weight. For example, the four mice contributed
+44, 34, 29 and 4 DN cells. The last mouse contributes 4 of 111 cells (3.6%)
+to both DN comparisons. We summarized each external sample separately.
 
 **Batch association.** We ranked the 200 reference GPs by the fraction of
 loading variance explained by batch (IGT) in 47,253 standard-spleen cells
 across 35 ImmGenT batches, as in [Extended Data Fig. 1c](FigureS1.html#figs1c).
-This ranking uses only ImmGenT data. The 12 highest-ranked GPs include
-**GP4, GP166 and GP49**, the three GPs with the largest absolute
-differences between GSM3691934 and ImmGenT for both measures.
+We used this ImmGenT ranking to highlight the same 12 GPs in every panel.
 
 ```{python matched-code, code=code_for(plot_script, c("doc:matched", "doc:render")), eval=FALSE}
 ```
 
-[![GSM3691934 versus the four-mouse ImmGenT mean. Active-cell fractions are on the left and mean loadings on the right. The lower panels exclude the 12 most batch-associated reference GPs.](assets/DataIntegration/matched-spleen.png)](assets/DataIntegration/matched-spleen.pdf)
+[![Five GSE129030 samples versus pooled ImmGenT cells. Each row compares active-cell fractions and mean loadings. Small orange dots mark the 12 most batch-associated GPs.](assets/DataIntegration/matched-spleen.png)](assets/DataIntegration/matched-spleen.pdf)
 
 ::: {.figcaption}
-**Fig. 3.** Each point is one reference GP. **(a, b)** All 200 GPs.
-Orange diamonds mark the 12 GPs with the highest batch association.
-**(c, d)** The remaining 188 GPs, shown with tighter axis limits. Each
-panel has equal horizontal and vertical scales. The dashed line marks
-equality (*y* = *x*). The left column shows the fraction of cells with loadings
-above 10% of each GP's maximum across 634,037 non-thymocyte ImmGenT
-training cells. We use the same cutoff in both datasets. The right column
-shows mean loading across all included cells. Pearson *r* includes all points in each panel. In the
-left column, `r zero` GPs overlap at the origin.
+**Fig. 3.** Each point represents one reference GP. Small orange dots mark
+the 12 GPs with the highest batch association. Pearson *r*~188~ uses the
+blue points alone and *r*~200~ uses all points, with the same fitted
+loadings. The dashed line marks equality (*y* = *x*). **Left**, the fraction
+of cells with loading above 10% of each GP's maximum across 634,037
+non-thymocyte ImmGenT training cells. Both datasets use the same cutoff.
+**Right**, mean loading across all included cells. Several GPs overlap
+near the origin.
 :::
 
-Excluding the 12 GPs from the comparison raised Pearson *r* from
-**`r r(profiles$active_atlas, profiles$active_query)` to `r r(profiles$active_atlas, profiles$active_query, keep)`**
-for active-cell fractions and from
-**`r r(profiles$mean_atlas, profiles$mean_query)` to `r r(profiles$mean_atlas, profiles$mean_query, keep)`**
-for mean loadings. This comparison uses the same fitted loadings in both rows.
-Even among the remaining 188 GPs, individual differences are visible.
-For example, GP80 was active in
-`r pct(gp80$active_query)` of GSM3691934 cells and `r pct(gp80$active_atlas)`
-of ImmGenT cells on average across mice.
+Excluding the 12 highlighted GPs increased both correlations in all five
+samples. For CD8 T cells, the mean loading correlation rose from
+**`r r(cd8$mean_atlas, cd8$mean_query)` to `r r(cd8$mean_atlas, cd8$mean_query, cd8$IGT_rank > 12)`**.
+Individual GPs can still differ substantially. In the second DN sample
+(GSM4849476), GP11 was active in `r pct(gp11$active_query)` of external
+cells and `r pct(gp11$active_atlas)` of the 111 ImmGenT DN cells.
 
-[GP summaries, activity cutoffs, batch ranks and per-mouse values for Figure 3 (CSV)](assets/DataIntegration/matched-spleen.csv)
+[Figure 3 data with cell counts, pooled and per-mouse summaries, activity cutoffs and batch ranks (CSV)](assets/DataIntegration/matched-spleen.csv)

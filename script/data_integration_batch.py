@@ -11,7 +11,7 @@ import pandas as pd
 ASSETS = Path("analysis/assets/DataIntegration")
 INK, MUTED, GRID = "#183348", "#496477", "#dee7eb"
 HELD, EXTERNAL = "#74479d", "#087d79"
-BLUE, ORANGE = "#24748c", "#c45214"
+BLUE, ORANGE = "#186394", "#df681b"
 COHORTS = [("Held-out", "Held-out ImmGenT", HELD, "s"), ("External", "External", EXTERNAL, "o")]
 plt.rcParams.update({"pdf.fonttype": 42, "font.size": 11, "axes.labelcolor": INK,
                      "text.color": INK, "axes.titlecolor": INK, "axes.titleweight": "bold",
@@ -123,80 +123,73 @@ def composition(batches):
 
 # --- doc:matched ---
 def matched(profiles):
-    # The reference ranking comes from standard-spleen cells in ImmGenT (Fig. S1c).
-    assert profiles.index.is_unique and set(profiles.index) == {f"GP{k}" for k in range(1, 201)}
-    assert (profiles.IGT_rank == profiles.IGT_eta2.rank(ascending=False)).all()
-    top = profiles.IGT_rank <= 12
-    assert top.sum() == 12
-    fig, axes = plt.subplots(2, 2, figsize=(10.5, 10.6))
-    fig.subplots_adjust(left=.096, right=.978, top=.855, bottom=.078, hspace=.26, wspace=.23)
-    # Point labels are for orientation only. All observations enter each panel's r.
-    labels = [
-        dict(GP49=(0, 10), GP166=(-23, 7), GP4=(17, -12), GP9=(-16, 8),
-             GP43=(0, 10), GP32=(0, 9), GP51=(-10, 9), GP41=(11, 8), GP80=(14, 7), GP58=(17, -11)),
-        dict(GP4=(0, 10), GP166=(0, 10), GP49=(13, 8), GP43=(-17, 9),
-             GP58=(12, -17), GP80=(9, -16), GP41=(1, -15)),
-        dict(GP41=(-3, 10), GP58=(8, -15), GP80=(0, 9), GP25=(-12, 10), GP15=(10, -15)),
-        dict(GP58=(-6, 10), GP41=(0, 9), GP80=(11, -15), GP2=(-3, 10), GP30=(12, -15))]
-    for col, (metric, title, scales) in enumerate([
-        ("active", "Proportion of active cells", [(1., .2), (.6, .1)]),
-        ("mean", "Mean loading", [(.4, .1), (.22, .05)])
-    ]):
-        x, y = profiles[metric + "_atlas"], profiles[metric + "_query"]
-        mice = profiles.filter(regex=f"^{metric}_I")
-        assert mice.shape[1] == 4 and np.allclose(x, mice.mean(axis=1))
-        # Use tighter limits for the 188-GP panels. Within each panel, one unit
-        # has the same physical length on both axes and y = x is at 45 degrees.
-        for row, subset in enumerate([profiles.index, profiles.index[~top]]):
-            limit, step = scales[row]
-            assert x.loc[subset].between(0, limit).all() and y.loc[subset].between(0, limit).all()
-            ax = axes[row, col]
-            panel = 2*row + col
-            name = "All 200 GPs" if row == 0 else "Remaining 188 GPs"
-            ax.set_title(f"({'abcd'[panel]})  {name}", loc="left", fontsize=12, pad=10)
-            r = x.loc[subset].corr(y.loc[subset])
-            ax.set_title(f"r = {r:.3f}", loc="right", fontsize=12, pad=10)
-            ax.set_aspect("equal")
-            ticks = np.arange(0, limit + step * .1, step)
-            ax.set(xticks=ticks, yticks=ticks, xlim=(-.023*limit, 1.035*limit),
-                   ylim=(-.023*limit, 1.035*limit))
-            if metric == "active":
-                for axis in (ax.xaxis, ax.yaxis):
-                    axis.set_major_formatter(PercentFormatter(1, decimals=0))
-            ax.tick_params(labelsize=10.5)
-            ax.grid()
-            ax.plot([0, limit], [0, limit], ls=(0, (5, 3)), color="#566571", lw=1.4,
-                    label="y = x", zorder=2)
-            for mask, color, shape, size, label in [
-                (top, ORANGE, "D", 46, "12 GPs with highest batch association"),
-                (~top, BLUE, "o", 40, "Other 188 GPs")
-            ]:
-                ids = subset[mask.loc[subset]]
-                if ids.empty:
-                    continue
-                ax.scatter(x.loc[ids], y.loc[ids], s=size, color=color, marker=shape, label=label,
-                           linewidth=.7, edgecolor="white", zorder=4 if shape == "D" else 3)
-            for gp, offset in labels[panel].items():
-                assert gp in subset
-                ax.annotate(gp, (x[gp], y[gp]), xytext=offset, textcoords="offset points",
-                            ha="center", fontsize=10.5, color="#a7440f" if top[gp] else INK,
-                            zorder=5, bbox=dict(facecolor="white", edgecolor="none", pad=.25, alpha=.9))
-            if col == 0:
-                ax.set_ylabel("GSM3691934 (M2)", labelpad=7, fontsize=12)
-            if row == 1:
-                ax.set_xlabel("ImmGenT (four-mouse mean)", labelpad=9, fontsize=12)
-        axes[0, col].text(.5, 1.175, title, transform=axes[0, col].transAxes, fontsize=15,
-                          weight="bold", ha="center")
-    handles, titles = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles[1:] + handles[:1], titles[1:] + titles[:1], loc="upper center", ncol=3,
-               bbox_to_anchor=(.535, .998), handletextpad=.5, columnspacing=2, fontsize=11)
+    # Five queries from one projection, with a common ImmGenT batch ranking.
+    samples = ["GSM3691934", "GSM3691937", "GSM3691938", "GSM3691935", "GSM4849476"]
+    mice = ["I11H2", "I12H2", "I30H1", "I55H18"]
+    assert set(profiles.GSM) == set(samples)
+    assert profiles.groupby("GP")[["IGT_eta2", "IGT_rank", "cutoff"]].nunique().eq(1).all().all()
+    fig, axes = plt.subplots(len(samples), 2, figsize=(9, 13.8))
+    fig.subplots_adjust(left=.29, right=.985, bottom=.065, top=.848, hspace=.43, wspace=.06)
+    fig.text(.045, .969, "GSE129030    /    M2    /    POOLED CELLS", color=BLUE, weight="bold")
+    fig.text(.045, .936, "Matched spleen T cells", weight="bold", fontsize=19)
+    metrics = [("active", "Active-cell fraction", 1.), ("mean", "Mean loading", .5)]
+    for i, gsm in enumerate(samples):
+        data = profiles[profiles.GSM == gsm].set_index("GP")
+        assert data.index.is_unique and set(data.index) == {f"GP{k}" for k in range(1, 201)}
+        assert (data.IGT_rank == data.IGT_eta2.rank(ascending=False)).all()
+        top = data.IGT_rank <= 12
+        counts = data[["n_" + m for m in mice]]
+        assert top.sum() == 12 and (counts.sum(axis=1) == data.n_atlas).all()
+        assert data[["population", "n_query", "n_atlas"]].nunique().eq(1).all()
+        info = data.iloc[0]
+        mid = np.mean(axes[i, 0].get_position().intervaly)
+        for dy, text, size, color in [
+            (.032, info.population, 14, INK), (.010, gsm, 11, BLUE),
+            (-.017, f"External   {info.n_query:,}", 10.5, MUTED),
+            (-.037, f"ImmGenT   {info.n_atlas:,}", 10.5, MUTED)
+        ]:
+            fig.text(.045, mid + dy, text, va="center", fontsize=size, color=color,
+                     weight="bold" if dy > 0 else "normal")
+        for j, (metric, title, limit) in enumerate(metrics):
+            ax = axes[i, j]
+            x, y = data[metric + "_atlas"], data[metric + "_query"]
+            # Each mouse contributes in proportion to its number of matched cells.
+            per_mouse = data[[metric + "_" + m for m in mice]]
+            assert np.allclose(x, np.average(per_mouse, axis=1, weights=counts))
+            assert x.between(0, limit).all() and y.between(0, limit).all()
+            ticks = np.linspace(0, limit, 5 if j == 0 else 6)
+            ax.set(xticks=ticks, yticks=ticks, aspect="equal",
+                   xlim=(-.035*limit, 1.045*limit), ylim=(-.035*limit, 1.045*limit))
+            ax.tick_params(length=2, pad=3, labelsize=8.5)
+            ax.grid(color="#e9eff4")
+            ax.plot([0, limit], [0, limit], ls="--", color="#8293a1", lw=1)
+            ax.scatter(x[~top], y[~top], s=19, color=BLUE, alpha=.8, edgecolors="white",
+                       linewidth=.35, zorder=3, label="Other 188 GPs")
+            ax.scatter(x[top], y[top], s=11, color=ORANGE, edgecolors="white",
+                       linewidth=.28, zorder=4, label="12 most batch-associated GPs")
+            ax.text(.44, 1.045, f"r₁₈₈ = {x[~top].corr(y[~top]):.3f}", color=BLUE,
+                    ha="right", fontsize=9.8, weight="bold", transform=ax.transAxes)
+            ax.text(.56, 1.045, f"r₂₀₀ = {x.corr(y):.3f}", color=INK,
+                    ha="left", fontsize=9.8, weight="bold", transform=ax.transAxes)
+            if i == 0:
+                ax.text(.5, 1.20, title, ha="center", transform=ax.transAxes,
+                        weight="bold", fontsize=12)
+            if j == 0:
+                ax.set_ylabel("External", fontsize=10)
+            if i == len(samples) - 1:
+                ax.set_xlabel("ImmGenT  ·  pooled cells", fontsize=10)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="center left", bbox_to_anchor=(.024, .914),
+               ncol=2, handletextpad=.15, columnspacing=1.2, markerscale=1.5, fontsize=10.5)
+    fig.text(.045, .015, "Pearson r₁₈₈ uses the blue points. Pearson r₂₀₀ uses all points. "
+             "The dashed line marks y = x.", fontsize=9.5, color=MUTED)
     return fig
 
 
 # --- doc:render ---
 if __name__ == "__main__":
     batches = pd.read_csv(ASSETS / "projection-batches.csv")
-    profiles = pd.read_csv(ASSETS / "matched-spleen.csv", index_col="GP")
+    profiles = pd.read_csv(ASSETS / "matched-spleen.csv")
     assert batches.label.is_unique and not batches.isna().any().any()
     assert batches.cohort.value_counts().to_dict() == {"Held-out": 8, "External": 44}
     save(correction(batches), ASSETS / "batch-correction.pdf")

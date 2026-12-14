@@ -37,17 +37,21 @@ Rscript -e 'workflowr::wflow_build(files = "analysis/data_integration.Rmd", view
   fractions. In each panel the gray line is an ordinary least-squares fit
   with an intercept over all 52 batches. Each batch contributes equally to
   the fit and the correlations.
-- `matched-spleen.csv` contains one row per reference GP. Figure 3 uses the
-  converged GSE129030 fit, an equal average over four mice and the same per-GP
-  training cutoff for the query and reference. The 12 highlighted GPs follow
-  the marginal IGT ranking in S1C. The upper panels show all 200 reference
-  GPs. The lower panels use tighter limits for the remaining 188. Each panel
-  reports Pearson's r and shows the identity line with equal axis scaling.
+- `matched-spleen.csv` contains one row per sample and reference GP. Figure 3
+  uses five samples from the same converged GSE129030 fit. Matched cells from
+  four ImmGenT mice are pooled within each lineage. Each cell has equal weight.
+  Both datasets use the same per-GP training cutoff. The 12 small orange dots
+  follow the marginal IGT ranking in S1C. Each panel shows Pearson correlations
+  for the remaining 188 GPs and for all 200, with an identity line and equal
+  axis scaling. Per-mouse values and counts allow the pooled summaries to be
+  reconstructed.
 - To rebuild both inputs from the local caches, run
   `Rscript --vanilla script/data_integration_batch_inputs.R` before plotting.
   This optional step uses the fixed-mode fits and annotations under
-  `experiments/adaptive_batch_query/` and the verified matched summaries under
-  `experiments/gsm3691934_mean_loading/convergence/`. The older
+  `experiments/adaptive_batch_query/`, the converged M2 fit, cutoffs and ranks
+  under `experiments/gsm3691934_mean_loading/convergence/`, ImmGenT metadata
+  in `experiments/external_query/meta/training_cell_meta.rds` and reference
+  loadings in `data/L_pm_filtered.rds`. The older
   `data_integration.R`, `data_integration_method_b.R`,
   `data_integration_lineage_auc.R` and `data_integration_immune.R` serve the
   previous version of the companion page.
