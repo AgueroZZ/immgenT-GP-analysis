@@ -529,15 +529,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree4a37baef8dafe8b16dbbae559b9a3cd1dd2954b3targetblank4a37baea">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree2d9c9794c13a244b4f59b4d6b50348de11716573targetblank2d9c979a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/4a37baef8dafe8b16dbbae559b9a3cd1dd2954b3" target="_blank">4a37bae</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/2d9c9794c13a244b4f59b4d6b50348de11716573" target="_blank">2d9c979</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree4a37baef8dafe8b16dbbae559b9a3cd1dd2954b3targetblank4a37baea"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree2d9c9794c13a244b4f59b4d6b50348de11716573targetblank2d9c979a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -547,7 +547,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/4a37baef8dafe8b16dbbae559b9a3cd1dd2954b3" target="_blank">4a37bae</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/2d9c9794c13a244b4f59b4d6b50348de11716573" target="_blank">2d9c979</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -613,6 +613,41 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/2d9c9794c13a244b4f59b4d6b50348de11716573/analysis/data_integration.Rmd" target="_blank">2d9c979</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-14
+</td>
+<td>
+Show batch-level linear fits for cell composition in integration Figure
+2
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/db7be307069b50388e8bfe8056c748ef4fe7bec9/docs/data_integration.html" target="_blank">db7be30</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-14
+</td>
+<td>
+Build the batch-aware data integration page
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -1596,6 +1631,11 @@ regulatory T-cell fraction (<em>r</em> = 0.878).</p>
             ax.scatter(group[x], group[gp], s=59, color=color, marker=marker, alpha=.88,
                        linewidth=.75, edgecolor=&quot;white&quot;, label=f&quot;{name}  (n = {len(group)})&quot;,
                        zorder=4 if color == HELD else 3)
+        # Pooled ordinary least squares with an intercept, over the observed range.
+        slope, intercept = np.polyfit(batches[x], batches[gp], deg=1)
+        xs = np.array([batches[x].min(), batches[x].max()])
+        ax.plot(xs, intercept + slope * xs, color=&quot;#505e68&quot;, lw=1.7, zorder=2,
+                label=f&quot;Linear fit (all {len(batches)} batches)&quot;)
         ax.grid()
         ax.tick_params(labelsize=10.5)
         ax.set_ylabel(&quot;Mean loading&quot;, labelpad=6)
@@ -1604,18 +1644,22 @@ regulatory T-cell fraction (<em>r</em> = 0.878).</p>
         ax.set_xlim(-.035, .73 if x == &quot;Tz&quot; else 1.035)
         ax.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
         ax.yaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 2.5, 5, 10]))
-    fig.legend(*axes[0, 0].get_legend_handles_labels(), ncol=2, loc=&quot;upper center&quot;,
-               bbox_to_anchor=(.52, .996), handletextpad=.3, columnspacing=2.4, fontsize=12)
+    fig.legend(*axes[0, 0].get_legend_handles_labels(), ncol=3, loc=&quot;upper center&quot;,
+               bbox_to_anchor=(.52, .996), handletextpad=.55, columnspacing=1.8, fontsize=11.5)
     return fig</code></pre>
 <p><a href="assets/DataIntegration/reference-loadings.pdf"><img
 src="assets/DataIntegration/reference-loadings.png"
-alt="Mean loading of GP26, GP30, GP58 and GP68 versus the fractions of activated, Tz, CD8 and regulatory T cells in each batch." /></a></p>
+alt="Mean loadings of GP26, GP30, GP58 and GP68 versus the corresponding cell fractions. A gray line shows the pooled linear fit in each panel." /></a></p>
 <div class="figcaption">
 <p><strong>Fig. 2.</strong> Each point represents one query batch. Both
 the mean M2 loading and the cell fraction use all projected cells in
-that batch. Pearson correlations give each batch equal weight and are
-shown for all batches and for each cohort separately. Studies with more
-batches contribute more points.</p>
+that batch. Each gray line is an ordinary least-squares fit with an
+intercept across all 52 batches, drawn over the observed range of cell
+fractions. Pearson <em>r</em> is shown for all batches and for each
+cohort separately. The fits and correlations give each batch equal
+weight, so studies with more batches contribute more points. In both (a)
+and (d), the three rightmost points come from the same study,
+GSE196338.</p>
 </div>
 <p>We used ImmGenT annotations for held-out cells and T-RBI annotations
 for external cells. We mapped the external <code>nonconv</code> label to
