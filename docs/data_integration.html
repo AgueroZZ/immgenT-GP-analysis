@@ -56,7 +56,8 @@ div.section {
   div.column{display: inline-block; vertical-align: top; width: 50%;}
   div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
   ul.task-list{list-style: none;}
-    </style>
+      .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
 
 <style type="text/css">code{white-space: pre;}</style>
 <script type="text/javascript">
@@ -396,7 +397,7 @@ class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span>
 <div class="tab-content">
 <div id="summary" class="tab-pane fade in active">
 <p>
-<strong>Last updated:</strong> 2026-12-01
+<strong>Last updated:</strong> 2026-12-14
 </p>
 <p>
 <strong>Checks:</strong> <span
@@ -528,15 +529,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree8a0ce2099f23c10464e28c2f1d367674ff905dd9targetblank8a0ce20a">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree4a37baef8dafe8b16dbbae559b9a3cd1dd2954b3targetblank4a37baea">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/8a0ce2099f23c10464e28c2f1d367674ff905dd9" target="_blank">8a0ce20</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/4a37baef8dafe8b16dbbae559b9a3cd1dd2954b3" target="_blank">4a37bae</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree8a0ce2099f23c10464e28c2f1d367674ff905dd9targetblank8a0ce20a"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistree4a37baef8dafe8b16dbbae559b9a3cd1dd2954b3targetblank4a37baea"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -546,7 +547,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/8a0ce2099f23c10464e28c2f1d367674ff905dd9" target="_blank">8a0ce20</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/4a37baef8dafe8b16dbbae559b9a3cd1dd2954b3" target="_blank">4a37bae</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -612,6 +613,40 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/4a37baef8dafe8b16dbbae559b9a3cd1dd2954b3/analysis/data_integration.Rmd" target="_blank">4a37bae</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-14
+</td>
+<td>
+Present batch-aware ImmGenT projections and matched spleen comparisons
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/4b7cd1a6c1edacaada2533540d5c0e84a84c8158/docs/data_integration.html" target="_blank">4b7cd1a</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-01
+</td>
+<td>
+Build revised Figure 6 on the reorganized integration page
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -1359,1558 +1394,361 @@ Document GP projection methods with per-figure code and captions
 </div>
 </div>
 <style type="text/css">
-#TOC {
-  font-size: 0.9em;
-}
-
-.main-container h2 {
-  font-size: 26px;
-  border-bottom: 1px solid #e1e8ed;
-  padding-bottom: 6px;
-  margin-top: 40px;
-  color: #243844;
-}
-
-.main-container h3 {
-  font-size: 20px;
-  margin-top: 30px;
-  color: #243844;
-}
-
-.main-container h4 {
-  font-size: 16.5px;
-  margin-top: 22px;
-  color: #304b56;
-  font-weight: 600;
-}
-
-.di-method {
-  background-color: #f5f9fa;
-  border: 1px solid #dce6ea;
-  border-left: 4px solid #17756F;
-  border-radius: 4px;
-  padding: 14px 18px;
-  margin: 14px 0 18px 0;
-}
-
-.di-method p:last-child,
-.di-method ul:last-child {
-  margin-bottom: 0;
-}
-
-.di-note {
-  background-color: #f8f9fb;
-  border: 1px solid #e3e8ee;
-  border-left: 4px solid #77868B;
-  border-radius: 4px;
-  padding: 12px 16px;
-  margin: 16px 0 20px 0;
-  font-size: 0.95em;
-}
-
-.di-note p:last-child {
-  margin-bottom: 0;
-}
-
-.di-details {
-  background-color: #fafbfc;
-  border: 1px solid #e1e8ed;
-  border-radius: 4px;
-  padding: 10px 16px;
-  margin: 14px 0 22px 0;
-  font-size: 0.93em;
-}
-
-.di-details summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: #243844;
-}
-
-.di-details ul {
-  margin-top: 8px;
-  margin-bottom: 4px;
-}
-
-.di-table {
-  overflow-x: auto;
-  margin: 14px 0 22px 0;
-}
-
-.di-table table,
-.di-table table.table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-bottom: 0;
-  font-size: 0.88em;
-  line-height: 1.45;
-}
-
-.di-table th,
-.di-table table.table > thead > tr > th {
-  background-color: #eef3f6;
-  color: #243844;
-  font-weight: 600;
-  padding: 8px 10px;
-  border-top: 1px solid #dce6ea;
-  border-bottom: 2px solid #cfdbe2;
-  vertical-align: bottom;
-}
-
-.di-table td,
-.di-table table.table > tbody > tr > td {
-  padding: 8px 10px;
-  border-top: 1px solid #e4ebef;
-  border-bottom: 1px solid #e4ebef;
-  vertical-align: top;
-}
-
-.di-table table.table > tbody > tr > td:first-child {
+#TOC { font-size: .87em; }
+.di-model {
+  display: flex;
+  align-items: baseline;
   white-space: nowrap;
-}
-
-.di-table tbody tr:hover {
-  background-color: #f8fbfc;
-}
-
-.di-meta {
-  font-size: 0.9em;
-  color: #5b6d75;
-  margin: -4px 0 12px 0;
-}
-
-.di-fig {
-  margin: 6px 0 6px 0;
+  justify-content: center;
+  gap: .55em;
+  margin: 1em auto;
+  font: 1.4em Georgia, "Times New Roman", serif;
   text-align: center;
 }
-
-.di-fig p {
-  margin: 0;
+.di-model small {
+  display: block;
+  margin-top: .55em;
+  padding-top: .32em;
+  border-top: 1px solid #8897a5;
+  color: #3d5266;
+  font: 0.62em "Helvetica Neue", Arial, sans-serif;
 }
-
-.di-fig a {
-  display: inline-block;
-  width: 100%;
-}
-
-.di-fig-sm a {
-  width: 66%;
-  max-width: 540px;
-}
-
-.di-fig-md a {
-  width: 84%;
-  max-width: 700px;
-}
-
-.di-fig-full a {
-  width: 100%;
-}
-
-.di-fig img {
-  width: 100%;
-  height: auto;
-  border: 1px solid transparent;
-  border-radius: 3px;
-  transition: border-color 0.15s ease;
-}
-
-.di-fig a:hover img {
-  border-color: #c5d5dc;
-}
-
-@media (max-width: 768px) {
-  .di-fig-sm a,
-  .di-fig-md a {
-    width: 100%;
-    max-width: 100%;
-  }
+@media (max-width: 480px) {
+  .di-model { font-size: 1.2em; gap: .4em; }
+  .main-container h2 { font-size: 24px; }
 }
 </style>
-<div id="overview" class="section level2">
-<h2>Overview</h2>
-<p>To test how well the 200 ImmGen-T reference gene programs (GPs)
-generalize beyond the training atlas (80 batches in
-<code>IGT1–96</code>, 19,805 genes), we projected two new T-cell
-collections onto the fixed reference gene-weight matrix <span
-class="math inline">\(F\)</span>:</p>
-<ol style="list-style-type: decimal">
-<li><strong>Held-out ImmGen-T batches (<code>IGT97–104</code>)</strong>
-— 69,583 cells from eight unseen batches sharing all 19,805 training
-genes, projected jointly across all 200 GPs (<strong>Method
-A</strong>).</li>
-<li><strong>External T-RBI studies (17 studies)</strong> — 317,809 T
-cells pooled across independent studies sharing 8,737 training genes,
-projected one GP at a time from each GP’s positive signature
-(<strong>Method B</strong>), evaluated both globally and across six
-immune case studies.</li>
-</ol>
-<div class="di-table">
-<table>
-<colgroup>
-<col width="17%" />
-<col width="41%" />
-<col width="41%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th></th>
-<th>Method A · Joint projection</th>
-<th>Method B · Single-GP up-signature</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Target cohort</strong></td>
-<td>8 held-out ImmGen-T batches (<code>IGT97–104</code>; 69,583
-cells)</td>
-<td>17 external T-RBI studies (317,809 T cells)</td>
-</tr>
-<tr class="even">
-<td><strong>Why this method</strong></td>
-<td>Shares the full 19,805-gene training space on the same platform</td>
-<td>Only 8,737 training genes appear across all 17 external studies</td>
-</tr>
-<tr class="odd">
-<td><strong>GPs projected</strong></td>
-<td>All 200 GPs jointly</td>
-<td>198 GPs independently (<code>GP24</code> and <code>GP167</code> have
-no shared up-signature genes)</td>
-</tr>
-<tr class="even">
-<td><strong>Genes per fit</strong></td>
-<td>All 19,805 training genes</td>
-<td>Shared up-signature genes (<span class="math inline">\(F_{jk} &gt;
-0.1 \max_g \lvert F_{gk} \rvert\)</span>)</td>
-</tr>
-<tr class="odd">
-<td><strong>Inference</strong></td>
-<td>NNLS init → 200 EBMF backfitting iterations (fixed <span
-class="math inline">\(F\)</span>)</td>
-<td>Single-GP NNLS → rank-1 EBMF backfitting (fixed <span
-class="math inline">\(F\)</span>, ELBO tol <code>1e-6</code>)</td>
-</tr>
-<tr class="even">
-<td><strong>Results</strong></td>
-<td><a href="#held-out">Section 1</a> (Figures 1–5)</td>
-<td><a href="#external">Section 2</a> (Figures 6–7) &amp; <a
-href="#case-studies">Section 3</a> (Figures 8–13)</td>
-</tr>
-</tbody>
-</table>
+<p>We projected cells from eight held-out ImmGenT batches and 17
+external studies onto the <a href="Methods_FlashierFit.html">200 ImmGenT
+gene programs (GPs)</a>. We evaluated the batch correction, examined how
+the projected loadings tracked cell composition, and compared an
+external spleen sample with four matched ImmGenT samples.</p>
+<div id="method" class="section level2">
+<h2>Batch-aware projection</h2>
+<p>We keep the gene weights of all 200 reference GPs fixed and add
+<strong>one correction GP per query batch</strong>. For each batch
+<em>b</em>, we approximate the matrix of log-normalized expression
+(cells × genes) with two terms.</p>
+<div class="di-model" role="math" aria-label="Expression in batch b is approximated by the sum of the reference loadings times the transposed reference weights and the batch loadings times the transposed batch weights.">
+  <span><i>Y</i><sub>b</sub> ≈</span>
+  <span><i>L</i><sub>b</sub> <i>F</i><sup>T</sup><small>Reference GPs</small></span>
+  <span>+</span>
+  <span><i>u</i><sub>b</sub> <i>v</i><sub>b</sub><sup>T</sup><small>Batch GP</small></span>
 </div>
-<div class="di-note">
-<p><strong>Shared preprocessing.</strong> All held-out and external
-expression matrices were normalized identically to the training fit:
-each gene’s UMI count was divided by the cell’s total RNA UMIs across
-all measured genes, multiplied by 3,021 (the rounded mean total UMI
-count per training cell), and transformed with <code>log1p</code>. Every
-empirical Bayes matrix factorization (EBMF) projection held the training
-gene weights <span class="math inline">\(F\)</span> fixed and reused the
-training fit’s residual standard deviation lower bound
-(<code>noise_floor_sd</code>).</p>
-</div>
-<details class="di-details">
-<summary>
-Scripts and reproduction commands (click to expand)
-</summary>
-<p>Select <strong>Show</strong> above any figure to inspect its plotting
-code, and click any figure image to open the vector PDF. From the
-repository root:</p>
-<ul>
-<li><strong>Fit Method B on the pooled external data:</strong>
-<code>Rscript script/data_integration_method_b.R</code> (<a
-href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_method_b.R">script</a>)</li>
-<li><strong>Redraw Figures 1–7 from internal projection
-outputs:</strong> <code>Rscript script/data_integration.R</code> (<a
-href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration.R">script</a>
-· <a
-href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_lineage_auc.R">Figure
-4 script</a>)</li>
-<li><strong>Redraw Figures 8–13 from summary statistics:</strong>
-<code>Rscript script/data_integration_immune.R</code> (<a
-href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_immune.R">script</a>
-· <a href="assets/DataIntegration/immune-loading-summary.csv">summary
-CSV</a>)</li>
-</ul>
-</details>
-</div>
-<div id="held-out" class="section level2">
-<h2>1. Held-out ImmGen-T validation (Method A)</h2>
-<p>We first evaluated whether the 200 GPs learned from
-<code>IGT1–96</code> transfer to 69,583 cells from eight held-out
-ImmGen-T batches (<code>IGT97–104</code>). We checked two criteria: how
-closely the GPs reconstruct held-out gene expression relative to
-training (Figures 1–2), and whether the projected loadings recover the
-same T-cell lineages and fine-grained clusters (Figures 3–5).</p>
-<div class="di-method">
-<p><strong>Method A · Joint 200-GP projection.</strong> Holding the
-19,805-gene training factor matrix <span
-class="math inline">\(F\)</span> fixed, we projected all 200 GPs
-simultaneously:</p>
-<ul>
-<li><strong>Initialization:</strong> Cell loadings were initialized with
-nonnegative least squares (NNLS).</li>
-<li><strong>Refinement:</strong> Cell loadings (point-exponential prior)
-and gene-specific residual variances were updated jointly by EBMF
-backfitting (<code>flashier</code>, up to 200 iterations). The joint fit
-reached the 200-iteration limit before meeting the strict convergence
-tolerance.</li>
-</ul>
-</div>
-<pre class="r"><code># Y is the normalized cell-by-gene matrix, in the gene order of the training F.
-gram &lt;- crossprod(F)
-cross &lt;- Y %*% F
-L0 &lt;- pmax(t(qr.solve(F, t(Y))), 0)
-for (sweep_id in seq_len(100L)) {
-  before &lt;- L0
-  for (k in seq_len(ncol(F))) {
-    L0[, k] &lt;- pmax(0, L0[, k] + (cross[, k] - L0 %*% gram[, k]) / gram[k, k])
-  }
-  if (max(abs(L0 - before)) &lt; 1e-7) break
-}
+<p><strong>Reference projection (M1).</strong> We normalize each cell to
+3,021 RNA UMIs, apply <code>log1p</code> and retain genes shared with
+the reference. Starting from a ridge estimate (λ = 50) truncated at
+zero, we use empirical Bayes matrix factorization to estimate the 200
+nonnegative loadings <em>L</em><sub>b</sub> per cell. The gene weights
+<em>F</em>, loading priors and gene-specific residual standard
+deviations come from the ImmGenT fit and remain fixed.</p>
+<p><strong>Batch-aware projection (M2).</strong> We initialize the batch
+gene vector <em>v</em><sub>b</sub> with the mean M1 residual in batch
+<em>b</em>. We then update the reference loadings
+<em>L</em><sub>b</sub>, the signed weights <em>v</em><sub>b</sub> and
+the nonnegative batch loadings <em>u</em><sub>b</sub> jointly. A
+correction GP can load only on cells in its own batch. We estimate
+point-Laplace priors for its weights and point-exponential priors for
+its loadings from the query.</p>
+<p>Figures 1 and 2 use a limit of 100 sweeps per stage. Every M2 fit in
+this survey reached the limit before convergence. Figure 3 uses a
+separate fit that met the convergence criterion in both stages.</p>
+<p>Select <strong>Show</strong> above a figure to see its plotting code,
+or select the figure to open the PDF. The <a
+href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_batch.py">plotting
+script</a> recreates all three figures from the two summary tables
+linked below.</p>
+<p><strong>Plotting setup</strong></p>
+<pre class="python"><code>&quot;&quot;&quot;Render the data integration companion figures from two aggregate CSV files.&quot;&quot;&quot;
+from pathlib import Path
 
-library(flashier)
-fit &lt;- flash_init(Y, S = noise_floor_sd, var_type = 2L)
-fit &lt;- flash_factors_init(fit, list(L0, F),
-                          ebnm_fn = c(ebnm_point_exponential, ebnm_point_laplace))
-fit &lt;- flash_factors_fix(fit, kset = seq_len(ncol(F)), which_dim = &quot;factors&quot;)
-fit &lt;- flash_backfit(fit, maxiter = 200L, tol = length(Y) * sqrt(.Machine$double.eps),
-                     extrapolate = TRUE, warmstart = TRUE)</code></pre>
-<div id="residual-ratio" class="section level3">
-<h3>Figure 1. Unexplained variance across genes</h3>
-<p>Using all 200 GPs, we reconstructed normalized expression (<span
-class="math inline">\(\hat Y = \hat L\hat F^\top\)</span>) and measured
-the fraction of each gene’s variance left unexplained: <span
-class="math inline">\(\operatorname{Var}_i(Y_{ij}-\hat
-Y_{ij})/\operatorname{Var}_i(Y_{ij})\)</span>, computed across cells
-separately in training and held-out cohorts. Lower values indicate more
-variance captured by the GPs, and similar distributions across cohorts
-indicate that reconstruction transfers without severe overfitting. We
-compared two matched gene sets defined in the held-out cohort: all 9,222
-genes detected in at least 1% of held-out cells, and the 1,000 genes
-with the highest held-out expression variance.</p>
-<pre class="r"><code># Draw the held-out validation and external integration figures from the fitted projection results.
-# Prepare the inputs from the repository root with:
-#   Rscript script/data_integration_inputs.R
-#   Rscript script/data_integration_method_b.R
-library(ggplot2)
-library(ggrepel)
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator, PercentFormatter
+import numpy as np
+import pandas as pd
 
-inputs &lt;- &quot;experiments/data_integration/site_inputs&quot;
-assets &lt;- &quot;analysis/assets/DataIntegration&quot;
-ink &lt;- &quot;#243844&quot;
-teal &lt;- &quot;#17756F&quot;
-cohort_colors &lt;- c(Training = &quot;#8C9CA8&quot;, `Held-out` = teal, External = &quot;#B36F36&quot;)
-figure_theme &lt;- theme_classic(base_size = 12) +
-  theme(axis.title = element_text(colour = ink),
-        axis.text = element_text(colour = ink),
-        axis.line = element_line(colour = &quot;#87969B&quot;, linewidth = 0.35),
-        strip.background = element_blank(),
-        strip.text = element_text(face = &quot;bold&quot;, colour = ink),
-        plot.margin = margin(8, 12, 8, 8))
+ASSETS = Path(&quot;analysis/assets/DataIntegration&quot;)
+INK, MUTED, GRID = &quot;#183348&quot;, &quot;#496477&quot;, &quot;#dee7eb&quot;
+HELD, EXTERNAL = &quot;#74479d&quot;, &quot;#087d79&quot;
+BLUE, ORANGE = &quot;#24748c&quot;, &quot;#c45214&quot;
+COHORTS = [(&quot;Held-out&quot;, &quot;Held-out ImmGenT&quot;, HELD, &quot;s&quot;), (&quot;External&quot;, &quot;External&quot;, EXTERNAL, &quot;o&quot;)]
+plt.rcParams.update({&quot;pdf.fonttype&quot;: 42, &quot;font.size&quot;: 11, &quot;axes.labelcolor&quot;: INK,
+                     &quot;text.color&quot;: INK, &quot;axes.titlecolor&quot;: INK, &quot;axes.titleweight&quot;: &quot;bold&quot;,
+                     &quot;axes.spines.top&quot;: False, &quot;axes.spines.right&quot;: False,
+                     &quot;axes.edgecolor&quot;: &quot;#acbac2&quot;, &quot;axes.axisbelow&quot;: True,
+                     &quot;xtick.color&quot;: MUTED, &quot;ytick.color&quot;: MUTED, &quot;grid.color&quot;: GRID,
+                     &quot;grid.linewidth&quot;: .7, &quot;legend.frameon&quot;: False})
 
-# centred_resid_var is the sample variance across cells of Y[, j] - (L %*% t(F))[, j].
-moments &lt;- read.csv(file.path(inputs, &quot;reconstruction.csv.gz&quot;))
-heldout &lt;- subset(moments, dataset == &quot;Held-out IGT97-104&quot;)
-training &lt;- subset(moments, dataset == &quot;Training (IGT1-96)&quot;)
-heldout$heldout_ratio &lt;- with(heldout, ifelse(data_var &gt; 0, centred_resid_var / data_var, NA_real_))
-training$training_ratio &lt;- with(training, ifelse(data_var &gt; 0, centred_resid_var / data_var, NA_real_))
-stopifnot(!anyDuplicated(training$gene), !anyDuplicated(heldout$gene))
-heldout$training_ratio &lt;- training$training_ratio[match(heldout$gene, training$gene)]
-detected &lt;- subset(heldout, detect &gt;= 0.01)
-top &lt;- head(heldout[order(-heldout$data_var, heldout$gene), ], 1000)
-gene_sets &lt;- rbind(transform(detected, set = &quot;Detected in ≥1% of held-out cells&quot;),
-                   transform(top, set = &quot;Highest held-out expression variance&quot;))
-stopifnot(all(is.finite(gene_sets$training_ratio)), all(is.finite(gene_sets$heldout_ratio)))
-ratios &lt;- rbind(transform(gene_sets, fit = &quot;Training&quot;, ratio = training_ratio),
-                transform(gene_sets, fit = &quot;Held-out&quot;, ratio = heldout_ratio))
-ratios$fit &lt;- factor(ratios$fit, levels = c(&quot;Training&quot;, &quot;Held-out&quot;))
-medians &lt;- aggregate(ratio ~ set + fit, ratios, median)
 
-p &lt;- ggplot(ratios, aes(fit, ratio)) +
-  geom_hline(yintercept = 1, colour = &quot;#77868B&quot;, linetype = 2, linewidth = 0.45) +
-  geom_boxplot(aes(fill = fit), width = 0.38, colour = ink, alpha = 0.55,
-               outlier.size = 0.6, outlier.alpha = 0.4) +
-  geom_text(data = medians, aes(label = sprintf(&quot;%.3f&quot;, ratio)), nudge_x = 0.23,
-            hjust = 0, size = 3.5, colour = ink) +
-  facet_wrap(~set) + scale_fill_manual(values = cohort_colors) +
-  scale_x_discrete(expand = expansion(add = c(0.45, 0.7))) +
-  scale_y_continuous(breaks = seq(0, 1.2, 0.2)) +
-  labs(x = NULL, y = expression(Var(Y - hat(Y)) / Var(Y))) +
-  figure_theme + theme(legend.position = &quot;none&quot;)
-ggsave(file.path(assets, &quot;residual-ratio.pdf&quot;), p, width = 8.1, height = 4.1, device = cairo_pdf)</code></pre>
-<div class="di-fig di-fig-md">
-<p><a href="assets/DataIntegration/residual-ratio.pdf"><img
-src="assets/DataIntegration/residual-ratio.png"
-alt="Training and held-out unexplained variance fractions for the same 9,222 detected genes and 1,000 highly variable genes" /></a></p>
+def save(fig, path):
+    fig.savefig(path, metadata={&quot;CreationDate&quot;: None, &quot;ModDate&quot;: None})
+    plt.close(fig)</code></pre>
 </div>
+<div id="correction" class="section level2">
+<h2>Figure 1. Batch correction GPs</h2>
+<p>We fit each of the eight held-out ImmGenT batches (IGT97–IGT104,
+69,583 cells) separately. For the external data, we fit one model per
+study across 44 batches and 317,806 cells in total. The median loading
+of the correction GP was <strong>1.05 in external batches</strong> and
+<strong>0.0133 in held-out batches</strong>. Median active-cell
+fractions were 7.25% and 0.105%.</p>
+<pre class="python"><code>def correction(batches):
+    # Each batch has its own fitted gene vector. The input uses unit-norm vectors.
+    fig, axes = plt.subplots(1, 2, figsize=(11, 12.4), sharey=True)
+    fig.subplots_adjust(left=.224, right=.965, top=.915, bottom=.05, wspace=.14)
+    cols = [&quot;batch_mean&quot;, &quot;batch_active&quot;]
+    if (batches[cols] &lt;= 0).any().any():
+        raise ValueError(&quot;Log axes require positive batch summaries.&quot;)
+    for ax, name, lo, hi, ticks, labels in zip(
+        axes, [&quot;Mean loading&quot;, &quot;Proportion of active cells&quot;], [.0006, .00006], [13, 1.4],
+        [[.001, .01, .1, 1, 10], [.0001, .001, .01, .1, 1]],
+        [[&quot;0.001&quot;, &quot;0.01&quot;, &quot;0.1&quot;, &quot;1&quot;, &quot;10&quot;], [&quot;0.01%&quot;, &quot;0.1%&quot;, &quot;1%&quot;, &quot;10%&quot;, &quot;100%&quot;]]
+    ):
+        ax.set_title(name, pad=34, fontsize=14)
+        ax.set_xscale(&quot;log&quot;)
+        ax.set_xlim(lo, hi)
+        ax.set_xticks(ticks, labels)
+        ax.minorticks_off()
+        ax.tick_params(axis=&quot;x&quot;, labeltop=True, top=True, length=0, pad=6)
+        ax.tick_params(axis=&quot;y&quot;, length=0, pad=10, labelsize=10)
+        ax.spines[[&quot;bottom&quot;, &quot;left&quot;]].set_visible(False)
+        ax.grid(axis=&quot;x&quot;)
+    axes[0].text(-.54, 1.044, &quot;Query batch&quot;, transform=axes[0].transAxes,
+                 weight=&quot;bold&quot;, fontsize=14)
+    positions, labels = [], []
+    header = 0
+    for key, title, color, marker in COHORTS:
+        group = batches[batches.cohort == key].sort_values(&quot;batch_mean&quot;, ascending=False)
+        y = header + 1.35 + np.arange(len(group))
+        positions.extend(y)
+        labels.extend(group.label)
+        axes[0].text(-.54, header, f&quot;{title} ({len(group)})&quot;, color=color,
+                     transform=axes[0].get_yaxis_transform(), va=&quot;center&quot;, weight=&quot;bold&quot;)
+        for ax, col in zip(axes, cols):
+            median = group[col].median()
+            value = f&quot;{median:.3g}&quot; if col == &quot;batch_mean&quot; else f&quot;{median*100:.3g}%&quot;
+            ax.axhspan(header-.62, header+.62, xmin=-.56 if ax is axes[0] else -.07,
+                       xmax=1.07 if ax is axes[0] else 1, clip_on=False,
+                       facecolor=color, edgecolor=&quot;none&quot;, alpha=.085)
+            ax.text(.5, header, f&quot;Median  {value}&quot;, transform=ax.get_yaxis_transform(),
+                    va=&quot;center&quot;, ha=&quot;center&quot;, color=color, weight=&quot;bold&quot;)
+            ax.hlines(y, *ax.get_xlim(), color=GRID, lw=.55)
+            ax.vlines(median, y[0]-.45, y[-1]+.45, color=color, lw=1.2, ls=&quot;--&quot;)
+            ax.scatter(group[col], y, s=46, color=color, marker=marker, zorder=3,
+                       edgecolor=&quot;white&quot;, linewidth=.65)
+        header = y[-1] + 1.6
+    axes[0].set_yticks(positions, labels)
+    axes[0].set_ylim(positions[-1]+.75, -.7)
+    fig.text(.5, .009, &quot;Logarithmic axes    ·    Dashed lines mark cohort medians    ·    TM = Tabula Muris&quot;,
+             ha=&quot;center&quot;, color=MUTED, fontsize=10)
+    return fig</code></pre>
+<p><a href="assets/DataIntegration/batch-correction.pdf"><img
+src="assets/DataIntegration/batch-correction.png"
+alt="Mean loading and active-cell fraction for each of 8 held-out and 44 external batch correction GPs." /></a></p>
 <div class="figcaption">
-<p><strong>Figure 1.</strong> Unexplained variance fraction per gene in
-training versus held-out cells. Left: 9,222 genes detected in ≥1% of
-held-out cells (median 0.975 in training vs. 0.982 in held-out). Right:
-top 1,000 genes by held-out expression variance (median 0.875
-vs. 0.904). The dashed line marks a ratio of 1.</p>
+<p><strong>Fig. 1.</strong> Each row shows one batch, ordered by mean
+loading within cohort. The left panel shows the mean loading for each
+correction GP. To put loadings on a common scale, we divide each gene
+vector by its Euclidean norm and multiply its loadings by the same norm.
+The right panel shows the fraction of cells with loadings above 10% of
+the maximum for that batch GP. Both axes are logarithmic. Dashed lines
+mark cohort medians. TM denotes Tabula Muris.</p>
 </div>
+<p>Thirteen external studies contributed one batch each. GSE182275,
+GSE196338, GSE244487 and Tabula Muris contributed 6, 3, 3 and 19
+batches, respectively. We retained Tabula Muris groups with at least 50
+cells. Batches from the same study share a fit. Where batch labels
+coincide with donors or conditions, the correction GP can also capture
+biological variation.</p>
 </div>
-<div id="marker-variance" class="section level3">
-<h3>Figure 2. Unexplained variance in T-cell markers and TFs</h3>
-<p>We applied the same metric to prespecified T-cell markers (29
-detected in ≥1% of held-out cells) and transcription factors (23
-detected), pairing each gene across cohorts. The 200 GPs explain a much
-larger share of variance for these canonical genes than genome-wide,
-with closely matched reconstruction in held-out batches.</p>
-<pre class="r"><code>markers &lt;- c(&quot;Cd3e&quot;, &quot;Cd3d&quot;, &quot;Cd3g&quot;, &quot;Cd2&quot;, &quot;Cd5&quot;, &quot;Cd28&quot;, &quot;Thy1&quot;, &quot;Cd4&quot;, &quot;Cd8a&quot;, &quot;Cd8b1&quot;,
-             &quot;Il2ra&quot;, &quot;Ctla4&quot;, &quot;Izumo1r&quot;, &quot;Sell&quot;, &quot;Ccr7&quot;, &quot;Il7r&quot;, &quot;Cd44&quot;, &quot;Cd69&quot;, &quot;Klrg1&quot;,
-             &quot;Pdcd1&quot;, &quot;Icos&quot;, &quot;Cxcr5&quot;, &quot;Klrb1c&quot;, &quot;Gzma&quot;, &quot;Gzmb&quot;, &quot;Gzmk&quot;, &quot;Ifng&quot;, &quot;Il17a&quot;, &quot;Il4&quot;, &quot;Nkg7&quot;)
-tfs &lt;- c(&quot;Tcf7&quot;, &quot;Lef1&quot;, &quot;Bcl11b&quot;, &quot;Gata3&quot;, &quot;Tbx21&quot;, &quot;Eomes&quot;, &quot;Rorc&quot;, &quot;Foxp3&quot;, &quot;Bcl6&quot;, &quot;Zbtb16&quot;,
-         &quot;Zbtb7b&quot;, &quot;Runx3&quot;, &quot;Id2&quot;, &quot;Id3&quot;, &quot;Prdm1&quot;, &quot;Tox&quot;, &quot;Ikzf2&quot;, &quot;Batf&quot;, &quot;Irf4&quot;, &quot;Maf&quot;,
-         &quot;Sox13&quot;, &quot;Klf2&quot;, &quot;Satb1&quot;, &quot;Ets1&quot;)
-selected &lt;- subset(detected, gene %in% c(markers, tfs))
-selected$group &lt;- ifelse(selected$gene %in% markers, &quot;T-cell markers&quot;, &quot;Transcription factors&quot;)
-paired &lt;- rbind(transform(selected, fit = &quot;Training&quot;, ratio = training_ratio),
-                transform(selected, fit = &quot;Held-out&quot;, ratio = heldout_ratio))
-paired$fit &lt;- factor(paired$fit, levels = c(&quot;Training&quot;, &quot;Held-out&quot;))
-p &lt;- ggplot(paired, aes(fit, ratio)) +
-  geom_hline(yintercept = 1, colour = &quot;#77868B&quot;, linetype = 2, linewidth = 0.45) +
-  geom_boxplot(aes(fill = fit), width = 0.32, alpha = 0.4, outlier.shape = NA) +
-  geom_line(aes(group = gene), colour = &quot;#929EA3&quot;, linewidth = 0.32) +
-  geom_point(aes(colour = fit), size = 1.5) +
-  geom_text_repel(data = subset(paired, fit == &quot;Held-out&quot;), aes(label = gene),
-                  direction = &quot;y&quot;, nudge_x = 0.30, hjust = 0, min.segment.length = 0,
-                  max.overlaps = Inf, max.time = Inf, seed = 1, size = 2.7,
-                  box.padding = 0.09, segment.size = 0.2, colour = ink) +
-  facet_wrap(~group) + scale_x_discrete(expand = expansion(add = c(0.4, 0.9))) +
-  scale_fill_manual(values = cohort_colors) + scale_colour_manual(values = cohort_colors) +
-  labs(x = NULL, y = expression(Var(Y - hat(Y)) / Var(Y))) +
-  figure_theme + theme(legend.position = &quot;none&quot;)
-ggsave(file.path(assets, &quot;marker-variance.pdf&quot;), p, width = 8.4, height = 6.0, device = cairo_pdf)</code></pre>
-<div class="di-fig di-fig-md">
-<p><a href="assets/DataIntegration/marker-variance.pdf"><img
-src="assets/DataIntegration/marker-variance.png"
-alt="Paired training and held-out unexplained variance fractions for 29 T-cell markers and 23 transcription factors" /></a></p>
-</div>
+<div id="composition" class="section level2">
+<h2>Figure 2. Cell composition</h2>
+<p>We next examined four <strong>reference GPs</strong> after batch
+correction. Batches with higher proportions of activated cells tended to
+have higher mean <a href="FigureS3.html#figs3b">GP26</a> loadings. Mean
+<a href="FigureS2.html#figs2a">GP30</a>, <a
+href="FigureS2.html#figs2b">GP58</a> and GP68 loadings tracked the
+proportions of Tz, CD8 and regulatory T cells, respectively. The
+strongest association across the 52 batches was between GP68 and the
+regulatory T-cell fraction (<em>r</em> = 0.878).</p>
+<pre class="python"><code>def composition(batches):
+    pairs = [(&quot;GP26&quot;, &quot;activated&quot;, &quot;Effector / activated cells&quot;),
+             (&quot;GP30&quot;, &quot;Tz&quot;, &quot;Tz cells&quot;),
+             (&quot;GP58&quot;, &quot;CD8&quot;, &quot;CD8 T cells&quot;),
+             (&quot;GP68&quot;, &quot;Treg&quot;, &quot;Regulatory T cells&quot;)]
+    fig, axes = plt.subplots(2, 2, figsize=(10.6, 8.7))
+    fig.subplots_adjust(left=.09, right=.975, bottom=.085, top=.84, hspace=.68, wspace=.3)
+    groups = [batches[batches.cohort == key] for key, *_ in COHORTS]
+    for ax, letter, (gp, x, label) in zip(axes.flat, &quot;abcd&quot;, pairs):
+        ax.set_title(f&quot;({letter})  {gp}&quot;, loc=&quot;left&quot;, fontsize=14, pad=27)
+        # Correlations use one observation per batch, including groups from the same study.
+        for pos, align, group, name, color in [
+            (0, &quot;left&quot;, batches, &quot;All&quot;, INK),
+            (.455, &quot;center&quot;, groups[0], &quot;Held-out&quot;, HELD),
+            (1, &quot;right&quot;, groups[1], &quot;External&quot;, EXTERNAL)
+        ]:
+            r = group[x].corr(group[gp])
+            ax.text(pos, 1.043, f&quot;{name}  r = {r:.3f}&quot;, transform=ax.transAxes,
+                    color=color, ha=align, fontsize=10.5)
+        for (_, name, color, marker), group in zip(COHORTS, groups):
+            ax.scatter(group[x], group[gp], s=59, color=color, marker=marker, alpha=.88,
+                       linewidth=.75, edgecolor=&quot;white&quot;, label=f&quot;{name}  (n = {len(group)})&quot;,
+                       zorder=4 if color == HELD else 3)
+        ax.grid()
+        ax.tick_params(labelsize=10.5)
+        ax.set_ylabel(&quot;Mean loading&quot;, labelpad=6)
+        ax.set_xlabel(label, labelpad=7)
+        ax.set_xticks(np.arange(0, 1.01, .2))
+        ax.set_xlim(-.035, .73 if x == &quot;Tz&quot; else 1.035)
+        ax.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 2.5, 5, 10]))
+    fig.legend(*axes[0, 0].get_legend_handles_labels(), ncol=2, loc=&quot;upper center&quot;,
+               bbox_to_anchor=(.52, .996), handletextpad=.3, columnspacing=2.4, fontsize=12)
+    return fig</code></pre>
+<p><a href="assets/DataIntegration/reference-loadings.pdf"><img
+src="assets/DataIntegration/reference-loadings.png"
+alt="Mean loading of GP26, GP30, GP58 and GP68 versus the fractions of activated, Tz, CD8 and regulatory T cells in each batch." /></a></p>
 <div class="figcaption">
-<p><strong>Figure 2.</strong> Paired unexplained variance fractions in
-training and held-out cells for 29 T-cell markers (left; median 0.667
-vs. 0.717) and 23 transcription factors (right; median 0.761 vs. 0.762).
-Lines connect the same gene across cohorts.</p>
+<p><strong>Fig. 2.</strong> Each point represents one query batch. Both
+the mean M2 loading and the cell fraction use all projected cells in
+that batch. Pearson correlations give each batch equal weight and are
+shown for all batches and for each cohort separately. Studies with more
+batches contribute more points.</p>
 </div>
+<p>We used ImmGenT annotations for held-out cells and T-RBI annotations
+for external cells. We mapped the external <code>nonconv</code> label to
+Tz. The effector fraction counts cells whose level-2 annotation maps to
+<code>activated</code>. Cells with unassigned activation states remain
+in the denominator.</p>
+<p><a href="assets/DataIntegration/projection-batches.csv">Batch
+summaries for Figures 1 and 2 (CSV)</a></p>
 </div>
-<div id="lineage-loadings" class="section level3">
-<h3>Figure 3. Lineage GP structure plots</h3>
-<p>To compare single-cell GP profiles directly, we aligned all 67,113
-held-out cells from seven major lineages directly beneath the
-10,000-cell training structure plot from <a
-href="Figure3.html#fig3b">Manuscript Figure 3B</a>. Within each lineage,
-each held-out cell was matched to its nearest displayed training cell by
-Euclidean distance across the six lineage-associated GPs, and cells were
-ordered to mirror the training layout. Each lineage occupies the same
-horizontal width in both rows so activity profiles align vertically.</p>
-<div class="di-meta">
-<p>References: <a href="Figure3.html#fig3b">Manuscript Figure 3B</a> ·
-<a
-href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/code/R/figure3b_bar_order.R">Training
-bar order code</a></p>
-</div>
-<pre class="r"><code>programs &lt;- read.csv(file.path(inputs, &quot;lineage_gp_selection.csv&quot;))
-train &lt;- readRDS(&quot;data/L_pm_filtered.rds&quot;)
-colnames(train) &lt;- sub(&quot;^K&quot;, &quot;GP&quot;, colnames(train))
-train &lt;- train[, programs$gp, drop = FALSE]
-meta &lt;- readRDS(&quot;experiments/external_query/meta/training_cell_meta.rds&quot;)
-lineage &lt;- meta[rownames(train), &quot;annotation_level1&quot;]
-stopifnot(!anyNA(lineage), is.factor(lineage))
-# Repeat the sampling from manuscript Figure 3B.
-set.seed(1234)
-common &lt;- which(lineage %in% c(&quot;CD4&quot;, &quot;CD8&quot;))
-pool &lt;- sort(c(sample(common, 100000), which(!lineage %in% c(&quot;CD4&quot;, &quot;CD8&quot;, &quot;thymocyte&quot;, &quot;DP&quot;))))
-sampled &lt;- pool[sample.int(length(pool), 10000)]
-topics &lt;- colnames(train)[order(colMeans(train[pool, , drop = FALSE]))]
-colors &lt;- setNames(programs$color, programs$gp)[topics]
-lineages &lt;- c(&quot;CD8&quot;, &quot;CD4&quot;, &quot;Treg&quot;, &quot;gdT&quot;, &quot;CD8aa&quot;, &quot;Tz&quot;, &quot;DN&quot;)
+<div id="matched" class="section level2">
+<h2>Figure 3. Matched spleen T cells</h2>
+<p>We compared <strong>GSM3691934</strong> from GSE129030 with four
+ImmGenT spleen samples from male C57BL/6 mice under baseline conditions.
+We projected all 26,402 cells in GSE129030 and evaluated only
+GSM3691934. The evidence lower bound (ELBO) met the convergence
+criterion after 1,351 sweeps in M1 and 115 sweeps in M2.</p>
+<p><strong>Matching.</strong> GSM3691934 contains TCRαβ-positive cells
+sorted from spleen. We excluded cells annotated as γδ T cells on both
+sides to approximate this gate, leaving 4,119 query cells and 6,098
+reference cells. The ImmGenT samples used broader gates, allT for I11H2
+and I12H2 and CD45p for I30H1 and I55H18. We computed each summary
+within each mouse and averaged the four values with equal weights.</p>
+<p><strong>Batch association.</strong> We ranked the 200 reference GPs
+by the fraction of loading variance explained by batch (IGT) in 47,253
+standard-spleen cells across 35 ImmGenT batches, as in <a
+href="FigureS1.html#figs1c">Extended Data Fig. 1c</a>. This ranking uses
+only ImmGenT data. The 12 highest-ranked GPs include <strong>GP4, GP166
+and GP49</strong>, the three GPs with the largest absolute differences
+between GSM3691934 and ImmGenT for both measures.</p>
+<pre class="python"><code>def matched(profiles):
+    # The reference ranking comes from standard-spleen cells in ImmGenT (Fig. S1c).
+    assert profiles.index.is_unique and set(profiles.index) == {f&quot;GP{k}&quot; for k in range(1, 201)}
+    assert (profiles.IGT_rank == profiles.IGT_eta2.rank(ascending=False)).all()
+    top = profiles.IGT_rank &lt;= 12
+    assert top.sum() == 12
+    fig, axes = plt.subplots(2, 2, figsize=(10.5, 10.6))
+    fig.subplots_adjust(left=.096, right=.978, top=.855, bottom=.078, hspace=.26, wspace=.23)
+    # Point labels are for orientation only. All observations enter each panel&#39;s r.
+    labels = [
+        dict(GP49=(0, 10), GP166=(-23, 7), GP4=(17, -12), GP9=(-16, 8),
+             GP43=(0, 10), GP32=(0, 9), GP51=(-10, 9), GP41=(11, 8), GP80=(14, 7), GP58=(17, -11)),
+        dict(GP4=(0, 10), GP166=(0, 10), GP49=(13, 8), GP43=(-17, 9),
+             GP58=(12, -17), GP80=(9, -16), GP41=(1, -15)),
+        dict(GP41=(-3, 10), GP58=(8, -15), GP80=(0, 9), GP25=(-12, 10), GP15=(10, -15)),
+        dict(GP58=(-6, 10), GP41=(0, 9), GP80=(11, -15), GP2=(-3, 10), GP30=(12, -15))]
+    for col, (metric, title, scales) in enumerate([
+        (&quot;active&quot;, &quot;Proportion of active cells&quot;, [(1., .2), (.6, .1)]),
+        (&quot;mean&quot;, &quot;Mean loading&quot;, [(.4, .1), (.22, .05)])
+    ]):
+        x, y = profiles[metric + &quot;_atlas&quot;], profiles[metric + &quot;_query&quot;]
+        mice = profiles.filter(regex=f&quot;^{metric}_I&quot;)
+        assert mice.shape[1] == 4 and np.allclose(x, mice.mean(axis=1))
+        # Use tighter limits for the 188-GP panels. Within each panel, one unit
+        # has the same physical length on both axes and y = x is at 45 degrees.
+        for row, subset in enumerate([profiles.index, profiles.index[~top]]):
+            limit, step = scales[row]
+            assert x.loc[subset].between(0, limit).all() and y.loc[subset].between(0, limit).all()
+            ax = axes[row, col]
+            panel = 2*row + col
+            name = &quot;All 200 GPs&quot; if row == 0 else &quot;Remaining 188 GPs&quot;
+            ax.set_title(f&quot;({&#39;abcd&#39;[panel]})  {name}&quot;, loc=&quot;left&quot;, fontsize=12, pad=10)
+            r = x.loc[subset].corr(y.loc[subset])
+            ax.set_title(f&quot;r = {r:.3f}&quot;, loc=&quot;right&quot;, fontsize=12, pad=10)
+            ax.set_aspect(&quot;equal&quot;)
+            ticks = np.arange(0, limit + step * .1, step)
+            ax.set(xticks=ticks, yticks=ticks, xlim=(-.023*limit, 1.035*limit),
+                   ylim=(-.023*limit, 1.035*limit))
+            if metric == &quot;active&quot;:
+                for axis in (ax.xaxis, ax.yaxis):
+                    axis.set_major_formatter(PercentFormatter(1, decimals=0))
+            ax.tick_params(labelsize=10.5)
+            ax.grid()
+            ax.plot([0, limit], [0, limit], ls=(0, (5, 3)), color=&quot;#566571&quot;, lw=1.4,
+                    label=&quot;y = x&quot;, zorder=2)
+            for mask, color, shape, size, label in [
+                (top, ORANGE, &quot;D&quot;, 46, &quot;12 GPs with highest batch association&quot;),
+                (~top, BLUE, &quot;o&quot;, 40, &quot;Other 188 GPs&quot;)
+            ]:
+                ids = subset[mask.loc[subset]]
+                if ids.empty:
+                    continue
+                ax.scatter(x.loc[ids], y.loc[ids], s=size, color=color, marker=shape, label=label,
+                           linewidth=.7, edgecolor=&quot;white&quot;, zorder=4 if shape == &quot;D&quot; else 3)
+            for gp, offset in labels[panel].items():
+                assert gp in subset
+                ax.annotate(gp, (x[gp], y[gp]), xytext=offset, textcoords=&quot;offset points&quot;,
+                            ha=&quot;center&quot;, fontsize=10.5, color=&quot;#a7440f&quot; if top[gp] else INK,
+                            zorder=5, bbox=dict(facecolor=&quot;white&quot;, edgecolor=&quot;none&quot;, pad=.25, alpha=.9))
+            if col == 0:
+                ax.set_ylabel(&quot;GSM3691934 (M2)&quot;, labelpad=7, fontsize=12)
+            if row == 1:
+                ax.set_xlabel(&quot;ImmGenT (four-mouse mean)&quot;, labelpad=9, fontsize=12)
+        axes[0, col].text(.5, 1.175, title, transform=axes[0, col].transAxes, fontsize=15,
+                          weight=&quot;bold&quot;, ha=&quot;center&quot;)
+    handles, titles = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles[1:] + handles[:1], titles[1:] + titles[:1], loc=&quot;upper center&quot;, ncol=3,
+               bbox_to_anchor=(.535, .998), handletextpad=.5, columnspacing=2, fontsize=11)
+    return fig
 
-# Recover the fixed training display order from the manuscript PDF. A new t-SNE
-# run can reorder cells even with the same seed on a different software build.
-source(&quot;code/R/figure3b_bar_order.R&quot;)
-bar_order &lt;- figure3b_bar_order(data.frame(lineage = lineage[sampled], train[sampled, , drop = FALSE]),
-                                lineages)
-stopifnot(identical(sort(bar_order), seq_along(sampled)))
-ref_values &lt;- train[sampled[bar_order], topics, drop = FALSE]
-ref_lineage &lt;- factor(lineage[sampled[bar_order]], levels = lineages)
-ref_x &lt;- seq_along(ref_lineage) + 40 * (as.integer(ref_lineage) - 1)
-ticks &lt;- as.numeric(tapply(ref_x, ref_lineage, mean))
-
-held &lt;- read.csv(&quot;experiments/data_integration/data/lineage_gp_loadings.csv&quot;)
-held &lt;- subset(held, level1 %in% lineages)
-# Sort each held-out lineage by its closest training profile on the six raw loadings.
-# Give its bars the same total width as the corresponding training block.
-held_blocks &lt;- lapply(lineages, function(group) {
-  ix &lt;- which(ref_lineage == group)
-  values &lt;- as.matrix(held[held$level1 == group, topics, drop = FALSE])
-  nearest &lt;- RANN::nn2(ref_values[ix, , drop = FALSE], values, k = 1)
-  values &lt;- values[order(nearest$nn.idx[, 1], nearest$nn.dists[, 1]), , drop = FALSE]
-  width &lt;- length(ix) / nrow(values)
-  x &lt;- min(ref_x[ix]) - 0.5 + (seq_len(nrow(values)) - 0.5) * width
-  list(values = values, x = x, width = width)
-})
-
-# Stack the six raw loadings in the manuscript legend order, on one common y-axis.
-rectangles &lt;- function(values, x, width, cohort) {
-  bottom &lt;- numeric(nrow(values))
-  layers &lt;- vector(&quot;list&quot;, length(topics))
-  for (i in rev(seq_along(topics))) {
-    top &lt;- bottom + values[, topics[i]]
-    layers[[i]] &lt;- data.frame(xmin = x - width / 2, xmax = x + width / 2,
-                              ymin = bottom, ymax = top, topic = topics[i], cohort = cohort)
-    bottom &lt;- top
-  }
-  do.call(rbind, layers)
-}
-panels &lt;- rbind(rectangles(ref_values, ref_x, 1, &quot;Training&quot;),
-                do.call(rbind, lapply(held_blocks, function(b)
-                  rectangles(b$values, b$x, b$width, &quot;Held-out&quot;))))
-panels$cohort &lt;- factor(panels$cohort, levels = c(&quot;Training&quot;, &quot;Held-out&quot;))
-# Use the training detail range in both rows and flag bars that extend beyond it.
-display_max &lt;- 1.5
-overflow &lt;- subset(panels, topic == topics[1] &amp; ymax &gt; display_max)
-p &lt;- ggplot(panels, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = topic)) +
-  ggrastr::rasterise(geom_rect(colour = NA), dpi = 320) +
-  geom_point(data = overflow, aes(x = (xmin + xmax) / 2, y = display_max),
-             inherit.aes = FALSE, shape = 17, size = 1.4, colour = ink) +
-  coord_cartesian(ylim = c(0, display_max + 0.035)) +
-  facet_grid(cohort ~ ., switch = &quot;y&quot;) +
-  scale_fill_manual(values = colors, breaks = topics) +
-  scale_x_continuous(breaks = ticks, labels = lineages, expand = c(0, 0)) +
-  scale_y_continuous(breaks = seq(0, display_max, 0.5), expand = c(0, 0)) +
-  labs(x = NULL, y = &quot;GP loading&quot;, fill = NULL) + figure_theme +
-  theme(legend.position = &quot;bottom&quot;, strip.placement = &quot;outside&quot;,
-        panel.spacing.y = grid::unit(0.35, &quot;cm&quot;)) +
-  guides(fill = guide_legend(nrow = 1))
-ggsave(file.path(assets, &quot;lineage-loadings.pdf&quot;), p, width = 9, height = 6, device = cairo_pdf)</code></pre>
-<div class="di-fig di-fig-full">
-<p><a href="assets/DataIntegration/lineage-loadings.pdf"><img
-src="assets/DataIntegration/lineage-loadings.png"
-alt="Stacked training and held-out structure plots of six GPs across the same seven T-cell lineages" /></a></p>
-</div>
+if __name__ == &quot;__main__&quot;:
+    batches = pd.read_csv(ASSETS / &quot;projection-batches.csv&quot;)
+    profiles = pd.read_csv(ASSETS / &quot;matched-spleen.csv&quot;, index_col=&quot;GP&quot;)
+    assert batches.label.is_unique and not batches.isna().any().any()
+    assert batches.cohort.value_counts().to_dict() == {&quot;Held-out&quot;: 8, &quot;External&quot;: 44}
+    save(correction(batches), ASSETS / &quot;batch-correction.pdf&quot;)
+    save(composition(batches), ASSETS / &quot;reference-loadings.pdf&quot;)
+    save(matched(profiles), ASSETS / &quot;matched-spleen.pdf&quot;)</code></pre>
+<p><a href="assets/DataIntegration/matched-spleen.pdf"><img
+src="assets/DataIntegration/matched-spleen.png"
+alt="GSM3691934 versus the four-mouse ImmGenT mean. Active-cell fractions are on the left and mean loadings on the right. The lower panels exclude the 12 most batch-associated reference GPs." /></a></p>
 <div class="figcaption">
-<p><strong>Figure 3.</strong> Structure plots of raw loadings for six
-lineage-associated GPs on a shared y-axis in training (top, 10,000
-sampled cells) and held-out batches (bottom, 67,113 cells). Each
-vertical bar is one cell. Triangles mark 12 held-out cells whose summed
-loading exceeds the 1.5 display cap (maximum 9.73).</p>
+<p><strong>Fig. 3.</strong> Each point is one reference GP. <strong>(a,
+b)</strong> All 200 GPs. Orange diamonds mark the 12 GPs with the
+highest batch association. <strong>(c, d)</strong> The remaining 188
+GPs, shown with tighter axis limits. Each panel has equal horizontal and
+vertical scales. The dashed line marks equality (<em>y</em> =
+<em>x</em>). The left column shows the fraction of cells with loadings
+above 10% of each GP’s maximum across 634,037 non-thymocyte ImmGenT
+training cells. We use the same cutoff in both datasets. The right
+column shows mean loading across all included cells. Pearson <em>r</em>
+includes all points in each panel. In the left column, 76 GPs overlap at
+the origin.</p>
 </div>
-<div class="di-note">
-<p><strong>Classification benchmark setup (Figures 4–5).</strong> To
-quantify how faithfully individual GPs preserve cell identity, we
-evaluated <strong>58,457 held-out T cells</strong> (excluding
-thymocytes, non-T and unclear labels, and NOD pancreas samples from the
-69,583 held-out cells). For each GP, we identified the lineage or
-cluster with the highest one-vs-rest training AUC (higher loading
-predicting membership), retained pairs with training AUC ≥ 0.8, and
-scored the exact same GP–category pair in held-out cells.</p>
-</div>
-</div>
-<div id="held-out-auc" class="section level3">
-<h3>Figure 4. Held-out lineage AUC</h3>
-<p>Among lineages with at least 1,000 training cells and 50 held-out
-cells, seven GPs achieved training AUC ≥ 0.8. All seven retained high
-lineage separation in held-out batches (median held-out AUC 0.949).</p>
-<pre class="r"><code>library(ggplot2)
-library(ggrepel)
-ink &lt;- &quot;#243844&quot;
-teal &lt;- &quot;#17756F&quot;
-auc_table &lt;- read.csv(&quot;experiments/data_integration/site_inputs/heldout-auc.csv&quot;)
-d &lt;- subset(auc_table, dimension == &quot;lineage&quot; &amp; training_max_auc &gt;= 0.8)
-d$zero &lt;- d$test_nonzero_fraction == 0
-stopifnot(nrow(d) == 7L, !anyDuplicated(d$gp), all(is.finite(d$test_auc_same_category)),
-          all(d$test_auc_same_category[d$zero] == 0.5))
-p &lt;- ggplot(d, aes(training_max_auc, test_auc_same_category)) +
-  geom_abline(slope = 1, intercept = 0, colour = &quot;#77868B&quot;, linetype = 2) +
-  geom_hline(yintercept = 0.5, colour = &quot;#A7B1B5&quot;, linetype = 3) +
-  geom_point(data = subset(d, !zero), colour = teal, size = 2.4) +
-  geom_point(data = subset(d, zero), colour = ink, shape = 4, size = 2.4) +
-  geom_text_repel(aes(label = paste(gp, training_category)), seed = 1,
-                  max.overlaps = Inf, max.time = Inf, max.iter = 30000, size = 3.3,
-                  min.segment.length = 0, segment.size = 0.25, box.padding = 0.35,
-                  point.padding = 0.22, segment.colour = &quot;#889A9F&quot;, colour = ink) +
-  scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
-  scale_y_continuous(breaks = seq(0.5, 1, 0.1), limits = c(0.47, 1.035)) +
-  labs(x = &quot;Training lineage AUC&quot;, y = &quot;Held-out lineage AUC&quot;) +
-  theme_classic(base_size = 12) +
-  theme(axis.title = element_text(colour = ink),
-        axis.text = element_text(colour = ink),
-        axis.line = element_line(colour = &quot;#87969B&quot;, linewidth = 0.35),
-        plot.margin = margin(8, 12, 8, 8))
-ggsave(&quot;analysis/assets/DataIntegration/heldout-auc.pdf&quot;, p, width = 7, height = 4.8, device = cairo_pdf)</code></pre>
-<div class="di-fig di-fig-sm">
-<p><a href="assets/DataIntegration/heldout-auc.pdf"><img
-src="assets/DataIntegration/heldout-auc.png"
-alt="Training versus held-out lineage AUC for seven GPs" /></a></p>
-</div>
-<div class="figcaption">
-<p><strong>Figure 4.</strong> Training versus held-out one-vs-rest
-lineage AUC for the seven GPs with training AUC ≥ 0.8, each labeled with
-its training-selected lineage. The dashed diagonal marks equal AUC and
-the dotted line marks chance (0.5). Median held-out AUC is 0.949.</p>
-</div>
-</div>
-<div id="cluster-auc" class="section level3">
-<h3>Figure 5. Held-out cluster AUC</h3>
-<p>Across 63 shared fine-grained clusters (≥100 training and ≥50
-held-out cells per cluster), 67 GPs met training AUC ≥ 0.8. Nearly all
-generalized cleanly to held-out cells (median held-out AUC 0.948
-overall; 0.950 across the 64 GPs with nonzero held-out loadings).</p>
-<pre class="r"><code>aucs &lt;- read.csv(file.path(inputs, &quot;heldout-auc.csv&quot;))
-clusters &lt;- subset(aucs, dimension == &quot;cluster&quot; &amp; training_max_auc &gt;= 0.8)
-clusters$zero &lt;- clusters$test_nonzero_fraction == 0
-p &lt;- ggplot(clusters, aes(training_max_auc, test_auc_same_category)) +
-  geom_abline(slope = 1, intercept = 0, colour = &quot;#77868B&quot;, linetype = 2) +
-  geom_hline(yintercept = 0.8, colour = &quot;#A7B1B5&quot;, linetype = 3) +
-  geom_point(data = subset(clusters, !zero), colour = teal, size = 2) +
-  geom_point(data = subset(clusters, zero), colour = ink, shape = 4, size = 2.4) +
-  geom_text_repel(aes(label = paste(gp, training_category)), size = 2.65, colour = ink,
-                  seed = 1, max.overlaps = Inf, max.time = Inf, max.iter = 30000,
-                  min.segment.length = 0, segment.size = 0.2, segment.colour = &quot;#99A7A9&quot;,
-                  box.padding = 0.24, point.padding = 0.12) +
-  scale_x_continuous(breaks = seq(0.8, 1, 0.05), limits = c(0.79, 1.01)) +
-  scale_y_continuous(breaks = seq(0.5, 1, 0.1), limits = c(0.47, 1.035)) +
-  labs(x = &quot;Training AUC&quot;, y = &quot;Held-out AUC for the same cluster&quot;) + figure_theme
-ggsave(file.path(assets, &quot;cluster-auc.pdf&quot;), p, width = 8.5, height = 6.8, device = cairo_pdf)</code></pre>
-<div class="di-fig di-fig-md">
-<p><a href="assets/DataIntegration/cluster-auc.pdf"><img
-src="assets/DataIntegration/cluster-auc.png"
-alt="Training versus held-out AUC for 67 GPs, each labeled with its training-selected cluster" /></a></p>
-</div>
-<div class="figcaption">
-<p><strong>Figure 5.</strong> Training versus held-out one-vs-rest
-cluster AUC for 67 GP–cluster pairs (training AUC ≥ 0.8). The dashed
-diagonal marks equal AUC and the dotted line marks held-out AUC 0.8.
-Crosses mark three GPs (<code>GP37</code>, <code>GP156</code>,
-<code>GP183</code>) whose held-out loadings shrank to zero (AUC 0.5).
-Median held-out AUC is 0.948 overall and 0.950 among the 64 nonzero
-GPs.</p>
-</div>
-</div>
-</div>
-<div id="external" class="section level2">
-<h2>2. External benchmark across 17 T-RBI studies (Method B)</h2>
-<p>We next projected 317,809 T cells pooled across 17 external studies
-from the T-RBI collection. Because only 8,737 of the 19,805 training
-genes are present across all 17 external expression matrices, we used a
-lightweight single-GP projection based on each GP’s shared positive
-signature genes.</p>
-<div class="di-method">
-<p><strong>Method B · Single-GP up-signature projection.</strong></p>
-<ul>
-<li><strong>Up-signature genes:</strong> For each GP <span
-class="math inline">\(k\)</span>, we selected genes with positive
-training weights above 10% of that GP’s largest absolute weight (<span
-class="math inline">\(F_{jk} &gt; 0.1 \max_g |F_{gk}|\)</span>),
-restricted to the 8,737 genes shared by all 17 external studies.</li>
-<li><strong>Projected GPs:</strong> <code>GP24</code> and
-<code>GP167</code> had no up-signature genes in this shared set and were
-excluded, leaving 198 projected GPs.</li>
-<li><strong>Rank-1 EBMF fit:</strong> Each GP was scored independently
-by initializing cell loadings with single-GP NNLS and jointly updating
-cell loadings and per-gene residual variances via 1-factor EBMF
-(<code>flashier</code>, fixed <span class="math inline">\(F\)</span>,
-training <code>noise_floor_sd</code>).</li>
-<li><strong>Convergence:</strong> Fits allowed up to 200 backfitting
-iterations and stopped once ELBO improvement dropped to
-<code>1e-6</code> or less. All 198 GPs converged in 2–29 iterations
-(median 13).</li>
-</ul>
-<p><a
-href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_method_b.R">Method
-B fitting script</a></p>
-</div>
-<pre class="r"><code>fit_method_b &lt;- function(y, f, floor_sd) {
-  initial &lt;- pmax(as.numeric(y %*% f) / sum(f^2), 0)
-  model &lt;- flash_init(y, S = floor_sd, var_type = 2L)
-  model &lt;- flash_factors_init(model, list(matrix(initial, ncol = 1), f),
-                              ebnm_fn = c(ebnm_point_exponential, ebnm_point_laplace))
-  model &lt;- flash_factors_fix(model, 1L, which_dim = &quot;factors&quot;)
-  elbo_changes &lt;- numeric()
-  record_change &lt;- function(current, previous, k) {
-    change &lt;- flash_conv_crit_elbo_diff(current, previous, k)
-    elbo_changes &lt;&lt;- c(elbo_changes, change)
-    change
-  }
-  model &lt;- flash_set_conv_crit(model, record_change, tol = 1e-6)
-  model &lt;- flash_backfit(model, maxiter = 200L, warmstart = TRUE, extrapolate = TRUE, verbose = 0L)
-  loading &lt;- as.numeric(model$L_pm)
-  stopifnot(length(loading) == nrow(y), all(is.finite(loading)), all(loading &gt;= 0),
-            max(abs(model$F_pm - f)) == 0)
-  list(loading = loading, elbo_changes = elbo_changes)
-}</code></pre>
-<div id="external-single-lineage" class="section level3">
-<h3>Figure 6. External lineage AUC</h3>
-<p>Using the same training-selected target rule as Section 1 across
-eight lineages (≥1,000 training cells and ≥20 pooled external cells), we
-evaluated the nine GPs with training AUC ≥ 0.75 against T-RBI lineage
-annotations across the pooled 317,809 external cells.</p>
-<pre class="r"><code>source(&quot;script/data_integration_method_b.R&quot;)
-cells &lt;- as.data.frame(data.table::fread(method_b_cells))
-cell_hash &lt;- unname(tools::md5sum(method_b_cells))
-meta_file &lt;- &quot;experiments/external_query/meta/trbi_17studies_metadata.csv.gz&quot;
-labels &lt;- data.table::fread(cmd = paste(&quot;gzip -dc&quot;, meta_file),
-                           select = c(&quot;cell&quot;, &quot;dataset&quot;, &quot;level1_final&quot;))
-ix &lt;- match(cells$cell, labels$cell)
-stopifnot(!anyDuplicated(labels$cell), !anyDuplicated(cells$cell), !anyNA(ix),
-          identical(cells$dataset, labels$dataset[ix]),
-          nrow(cells) == 317809L, length(unique(cells$dataset)) == 17L)
-cells$lineage &lt;- labels$level1_final[ix]
-cells$lineage[cells$lineage == &quot;nonconv&quot;] &lt;- &quot;Tz&quot;
-stopifnot(!anyNA(cells$lineage), !anyNA(cells$cluster))
-
-training_dir &lt;- &quot;experiments/auc_transfer/data&quot;
-counts &lt;- read.csv(file.path(training_dir, &quot;training_category_counts.csv&quot;))
-
-training_targets &lt;- function(dimension, min_training, min_auc = 0.8) {
-  training &lt;- read.csv(file.path(training_dir, paste0(&quot;training_auc_&quot;, dimension, &quot;_up.csv&quot;)),
-                       row.names = 1)
-  query_label &lt;- cells[[dimension]]
-  query_counts &lt;- table(query_label)
-  eligible &lt;- intersect(counts$category[counts$dimension == dimension &amp; counts$Freq &gt;= min_training],
-                        names(query_counts)[query_counts &gt;= 20])
-  training &lt;- as.matrix(training[rownames(training) %in% eligible, , drop = FALSE])
-  best &lt;- apply(training, 2, which.max)
-  pairs &lt;- data.frame(gp = colnames(training), target = rownames(training)[best],
-                      training_auc = training[cbind(best, seq_along(best))])
-  subset(pairs, training_auc &gt;= min_auc)
-}
-
-score_targets &lt;- function(dimension, min_training, min_auc = 0.8) {
-  pairs &lt;- training_targets(dimension, min_training, min_auc)
-  pairs$label &lt;- paste(pairs$gp, pairs$target)
-  pairs$external_auc &lt;- NA_real_
-  pairs$all_zero &lt;- FALSE
-  for (j in seq_len(nrow(pairs))) {
-    loading &lt;- method_b_scores(pairs$gp[j], cell_hash, nrow(cells))
-    member &lt;- cells[[dimension]] == pairs$target[j]
-    n &lt;- as.double(sum(member))
-    ranks &lt;- rank(loading, ties.method = &quot;average&quot;)
-    pairs$external_auc[j] &lt;- (sum(ranks[member]) - n * (n + 1) / 2) / (n * (length(member) - n))
-    pairs$all_zero[j] &lt;- all(loading == 0)
-  }
-  pairs
-}
-
-external_auc_plot &lt;- function(data, metric, x_label, y_label, min_auc = 0.8) {
-  ggplot(data, aes(training_auc, .data[[metric]])) +
-    geom_abline(slope = 1, intercept = 0, colour = &quot;#77868B&quot;, linetype = 2) +
-    geom_hline(yintercept = 0.5, colour = &quot;#A7B1B5&quot;, linetype = 3) +
-    geom_point(data = subset(data, !all_zero), colour = teal, size = 2) +
-    geom_point(data = subset(data, all_zero), colour = ink, shape = 4, size = 2.4) +
-    geom_text_repel(aes(label = label), colour = ink, size = 3.3, seed = 1,
-                    max.overlaps = Inf, max.time = Inf, max.iter = 30000,
-                    box.padding = 0.3, point.padding = 0.22, min.segment.length = 0,
-                    segment.size = 0.25, segment.colour = &quot;#889A9F&quot;) +
-    scale_x_continuous(breaks = seq(min_auc, 1, 0.05), limits = c(min_auc - 0.01, 1.01)) +
-    scale_y_continuous(breaks = seq(0.3, 1, 0.1), limits = c(0.29, 1.025)) +
-    labs(x = x_label, y = y_label) + figure_theme
-}
-
-single_lineages &lt;- score_targets(&quot;lineage&quot;, 1000, min_auc = 0.75)
-p &lt;- external_auc_plot(single_lineages, &quot;external_auc&quot;, &quot;Training lineage AUC&quot;, &quot;Pooled external lineage AUC&quot;, min_auc = 0.75)
-ggsave(file.path(assets, &quot;external-single-lineage.pdf&quot;), p, width = 7, height = 4.8, device = cairo_pdf)</code></pre>
-<div class="di-fig di-fig-sm">
-<p><a href="assets/DataIntegration/external-single-lineage.pdf"><img
-src="assets/DataIntegration/external-single-lineage.png"
-alt="Training versus pooled external lineage AUC for nine labeled GP–lineage pairs using Method B" /></a></p>
-</div>
-<div class="figcaption">
-<p><strong>Figure 6.</strong> Training versus pooled external
-one-vs-rest lineage AUC for nine GP–lineage pairs projected with Method
-B (training AUC ≥ 0.75). The dashed diagonal marks equal AUC and the
-dotted line marks chance (0.5). Median pooled external AUC is 0.803.</p>
-</div>
-</div>
-<div id="external-auc" class="section level3">
-<h3>Figure 7. External cluster AUC</h3>
-<p>At finer resolution, we evaluated 87 shared clusters (≥100 training
-cells and ≥20 pooled external cells), using T-RBI’s scANVI-predicted
-cluster labels mapped to ImmGen-T names. Across all 65 GP–cluster pairs
-with training AUC ≥ 0.8, median pooled external AUC was 0.833.</p>
-<pre class="r"><code>source(&quot;script/data_integration_method_b.R&quot;)
-cells &lt;- as.data.frame(data.table::fread(method_b_cells))
-cell_hash &lt;- unname(tools::md5sum(method_b_cells))
-meta_file &lt;- &quot;experiments/external_query/meta/trbi_17studies_metadata.csv.gz&quot;
-labels &lt;- data.table::fread(cmd = paste(&quot;gzip -dc&quot;, meta_file),
-                           select = c(&quot;cell&quot;, &quot;dataset&quot;, &quot;level1_final&quot;))
-ix &lt;- match(cells$cell, labels$cell)
-stopifnot(!anyDuplicated(labels$cell), !anyDuplicated(cells$cell), !anyNA(ix),
-          identical(cells$dataset, labels$dataset[ix]),
-          nrow(cells) == 317809L, length(unique(cells$dataset)) == 17L)
-cells$lineage &lt;- labels$level1_final[ix]
-cells$lineage[cells$lineage == &quot;nonconv&quot;] &lt;- &quot;Tz&quot;
-stopifnot(!anyNA(cells$lineage), !anyNA(cells$cluster))
-
-training_dir &lt;- &quot;experiments/auc_transfer/data&quot;
-counts &lt;- read.csv(file.path(training_dir, &quot;training_category_counts.csv&quot;))
-
-training_targets &lt;- function(dimension, min_training, min_auc = 0.8) {
-  training &lt;- read.csv(file.path(training_dir, paste0(&quot;training_auc_&quot;, dimension, &quot;_up.csv&quot;)),
-                       row.names = 1)
-  query_label &lt;- cells[[dimension]]
-  query_counts &lt;- table(query_label)
-  eligible &lt;- intersect(counts$category[counts$dimension == dimension &amp; counts$Freq &gt;= min_training],
-                        names(query_counts)[query_counts &gt;= 20])
-  training &lt;- as.matrix(training[rownames(training) %in% eligible, , drop = FALSE])
-  best &lt;- apply(training, 2, which.max)
-  pairs &lt;- data.frame(gp = colnames(training), target = rownames(training)[best],
-                      training_auc = training[cbind(best, seq_along(best))])
-  subset(pairs, training_auc &gt;= min_auc)
-}
-
-score_targets &lt;- function(dimension, min_training, min_auc = 0.8) {
-  pairs &lt;- training_targets(dimension, min_training, min_auc)
-  pairs$label &lt;- paste(pairs$gp, pairs$target)
-  pairs$external_auc &lt;- NA_real_
-  pairs$all_zero &lt;- FALSE
-  for (j in seq_len(nrow(pairs))) {
-    loading &lt;- method_b_scores(pairs$gp[j], cell_hash, nrow(cells))
-    member &lt;- cells[[dimension]] == pairs$target[j]
-    n &lt;- as.double(sum(member))
-    ranks &lt;- rank(loading, ties.method = &quot;average&quot;)
-    pairs$external_auc[j] &lt;- (sum(ranks[member]) - n * (n + 1) / 2) / (n * (length(member) - n))
-    pairs$all_zero[j] &lt;- all(loading == 0)
-  }
-  pairs
-}
-
-external_auc_plot &lt;- function(data, metric, x_label, y_label, min_auc = 0.8) {
-  ggplot(data, aes(training_auc, .data[[metric]])) +
-    geom_abline(slope = 1, intercept = 0, colour = &quot;#77868B&quot;, linetype = 2) +
-    geom_hline(yintercept = 0.5, colour = &quot;#A7B1B5&quot;, linetype = 3) +
-    geom_point(data = subset(data, !all_zero), colour = teal, size = 2) +
-    geom_point(data = subset(data, all_zero), colour = ink, shape = 4, size = 2.4) +
-    geom_text_repel(aes(label = label), colour = ink, size = 3.3, seed = 1,
-                    max.overlaps = Inf, max.time = Inf, max.iter = 30000,
-                    box.padding = 0.3, point.padding = 0.22, min.segment.length = 0,
-                    segment.size = 0.25, segment.colour = &quot;#889A9F&quot;) +
-    scale_x_continuous(breaks = seq(min_auc, 1, 0.05), limits = c(min_auc - 0.01, 1.01)) +
-    scale_y_continuous(breaks = seq(0.3, 1, 0.1), limits = c(0.29, 1.025)) +
-    labs(x = x_label, y = y_label) + figure_theme
-}
-
-external &lt;- score_targets(&quot;cluster&quot;, 100)
-stopifnot(nrow(external) == 65L)
-pooled &lt;- external_auc_plot(external, &quot;external_auc&quot;, &quot;Training cluster AUC&quot;, &quot;Pooled external cluster AUC&quot;)
-ggsave(file.path(assets, &quot;external-auc.pdf&quot;), pooled, width = 10, height = 8, device = cairo_pdf)</code></pre>
-<div class="di-fig di-fig-md">
-<p><a href="assets/DataIntegration/external-auc.pdf"><img
-src="assets/DataIntegration/external-auc.png"
-alt="Training versus pooled external cluster AUC for 65 labeled GP–cluster pairs using Method B" /></a></p>
-</div>
-<div class="figcaption">
-<p><strong>Figure 7.</strong> Training versus pooled external
-one-vs-rest cluster AUC for 65 GP–cluster pairs projected with Method B
-(training AUC ≥ 0.8). The dashed diagonal marks equal AUC and the dotted
-line marks chance (0.5). Median pooled external AUC is 0.833.</p>
-</div>
-</div>
-</div>
-<div id="case-studies" class="section level2">
-<h2>3. Biological case studies in external cohorts</h2>
-<p>Beyond broad lineage and cluster labels, we tested whether Method B
-loadings reproduce specific biological responses—acute viral infection,
-mucosal bacterial infection, interferon signaling, reparative Treg
-states, and gut tissue residency. In Figures 8–13, each panel pairs the
-original ImmGen-T training contrast with an external Method B contrast
-on its own y-axis scale, with higher loading predicting the target group
-on the right.</p>
-<div class="di-meta">
-<p>Assets: <a
-href="assets/DataIntegration/immune-loading-summary.csv">Plotting
-summary CSV</a> · <a
-href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_immune.R">Plotting
-script</a></p>
-</div>
-<div class="di-table">
-<table>
-<colgroup>
-<col width="14%" />
-<col width="21%" />
-<col width="24%" />
-<col width="17%" />
-<col width="9%" />
-<col width="12%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Figure · GP</th>
-<th>Program biology</th>
-<th>Contrast</th>
-<th>External cohort(s)</th>
-<th align="right">Train AUC</th>
-<th align="right">External AUC</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><a href="#gp181-acute-lcmv">Fig. 8</a> · <strong>GP181</strong></td>
-<td>Activated CD8 (<em>Gzmk</em>-led)</td>
-<td>Resting/naïve vs. day 7 LCMV CD8</td>
-<td><a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE164978">GSE164978</a></td>
-<td align="right">0.955</td>
-<td align="right">0.999</td>
-</tr>
-<tr class="even">
-<td><a href="#gp16-interferon">Fig. 9</a> · <strong>GP16</strong></td>
-<td>Interferon-stimulated genes</td>
-<td>IFN-responsive vs. other T cells</td>
-<td><a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE234317">GSE234317</a>,
-<a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196338">GSE196338</a>,
-<a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE244487">GSE244487</a></td>
-<td align="right">0.953</td>
-<td align="right">0.989 / 0.986 / 0.993</td>
-</tr>
-<tr class="odd">
-<td><a href="#gp27-treg">Fig. 10</a> · <strong>GP27</strong></td>
-<td>Effector / reparative Treg</td>
-<td>KLRG1⁺ / reparative vs. other Treg</td>
-<td><a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196338">GSE196338</a></td>
-<td align="right">0.872</td>
-<td align="right">0.850</td>
-</tr>
-<tr class="even">
-<td><a href="#gp36-citrobacter">Fig. 11</a> · <strong>GP36</strong></td>
-<td>IL-17 / <em>Il22</em> co-expression</td>
-<td>Control vs. <em>C. rodentium</em> colon CD4</td>
-<td><a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE160055">GSE160055</a></td>
-<td align="right">0.787</td>
-<td align="right">0.912</td>
-</tr>
-<tr class="odd">
-<td><a href="#gp162-citrobacter">Fig. 12</a> ·
-<strong>GP162</strong></td>
-<td><em>Il22</em> (IL-17–independent)</td>
-<td>Control vs. <em>C. rodentium</em> colon CD4</td>
-<td><a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE160055">GSE160055</a></td>
-<td align="right">0.758</td>
-<td align="right">0.773</td>
-</tr>
-<tr class="even">
-<td><a href="#gp3-intestine">Fig. 13</a> · <strong>GP3</strong></td>
-<td>Gut IEL (γδ T &amp; CD8αα)</td>
-<td>Spleen vs. small-intestine IEL</td>
-<td><a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE186164">GSE186164</a></td>
-<td align="right">0.948 / 0.866</td>
-<td align="right">0.987 / 0.998</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div id="gp181-acute-lcmv" class="section level3">
-<h3>Figure 8. GP181: Acute LCMV CD8 response</h3>
-<p><strong>GP181</strong> is a <em>Gzmk</em>-led activation program
-preferentially induced in CD8 T cells. We compared antigen-specific
-splenic CD8 T cells seven days after LCMV Armstrong infection against
-resting or naïve baseline CD8 T cells—using P14 cells in training batch
-<code>IGT36</code> and sorted NP396-tetramer⁺ cells in <a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE164978">GSE164978</a>
-(note that <code>GSE164978</code> provides one pooled library per time
-point).</p>
-<pre class="r"><code># Run from the repository root. The default redraws Figures 8–13 from the
-# distributed boxplot statistics. --prepare rebuilds those statistics from
-# original ImmGenT loadings and the internal per-cell Method B fits.
-library(data.table)
-library(ggplot2)
-library(patchwork)
-assets &lt;- &quot;analysis/assets/DataIntegration&quot;
-table_path &lt;- file.path(assets, &quot;immune-loading-summary.csv&quot;)
-
-summarize_groups &lt;- function(gp, cohort, study, population, loading, target, labels) {
-  stopifnot(is.logical(target), length(loading) == length(target), !anyNA(target),
-            all(is.finite(loading)), any(target), any(!target))
-  auc &lt;- as.numeric(pROC::auc(target, loading, levels = c(FALSE, TRUE),
-                              direction = &quot;&lt;&quot;, quiet = TRUE))
-  d &lt;- data.table(target, loading)
-  boxes &lt;- d[, {
-    q &lt;- quantile(loading, c(.05, .25, .5, .75, .95), names = FALSE)
-    list(n = .N, low = min(loading[loading &gt;= q[1]]), lower = q[2],
-         middle = q[3], upper = q[4], high = max(loading[loading &lt;= q[5]]))
-  }, by = target][order(target)]
-  boxes[, `:=`(gp = gp, cohort = cohort, study = study, population = population,
-               label = labels, auc = auc)]
-  boxes
-}
-
-gp181_groups &lt;- function(train, query) {
-  t &lt;- train[IGT == &quot;IGT36&quot; &amp; organ_simplified == &quot;spleen&quot; &amp; annotation_level1 == &quot;CD8&quot; &amp;
-             ((condition_detailed == &quot;baseline&quot; &amp; annotation_level2_group == &quot;resting&quot;) |
-              (condition_detailed == &quot;LCMVarm_D7&quot; &amp; Ag_spe %in% &quot;P14&quot;))]
-  q &lt;- query[gp == &quot;GP181&quot; &amp; dataset == &quot;GSE164978&quot; &amp;
-             IGTHT %in% c(&quot;batch1_acute_d00&quot;, &quot;batch1_acute_d07&quot;)]
-  rbind(summarize_groups(&quot;GP181&quot;, &quot;Training&quot;, &quot;IGT36&quot;, &quot;Splenic CD8&quot;,
-                         t$GP181, t$condition_detailed == &quot;LCMVarm_D7&quot;, c(&quot;Baseline · resting&quot;, &quot;Day 7 · P14&quot;)),
-        summarize_groups(&quot;GP181&quot;, &quot;External&quot;, &quot;GSE164978&quot;, &quot;Splenic CD8&quot;,
-                         q$loading, q$IGTHT == &quot;batch1_acute_d07&quot;, c(&quot;Day 0 · naïve&quot;, &quot;Day 7 · NP396⁺&quot;)))
-}
-
-draw_gp &lt;- function(stats, program, title, file) {
-  d &lt;- stats[gp == program]
-  # File order puts the training panel first, then the external cohorts.
-  d[, panel := paste(study, population)]
-  d[, panel := factor(panel, levels = unique(panel))]
-  panels &lt;- lapply(split(d, d$panel), function(s) {
-    s &lt;- s[order(target)]
-    stopifnot(identical(s$target, c(FALSE, TRUE)), uniqueN(s$auc) == 1L)
-    ticks &lt;- vapply(s$label, function(x) paste(strwrap(x, width = 17), collapse = &quot;\n&quot;), character(1))
-    ticks &lt;- paste0(ticks, &quot;\n&quot;, format(s$n, big.mark = &quot;,&quot;, trim = TRUE))
-    ggplot(s, aes(factor(target), group = target)) +
-      geom_errorbar(aes(ymin = low, ymax = high), width = .18, colour = &quot;#455D69&quot;) +
-      geom_boxplot(aes(ymin = low, lower = lower, middle = middle, upper = upper,
-                       ymax = high, fill = target), stat = &quot;identity&quot;, width = .48,
-                   colour = &quot;#304B56&quot;, linewidth = .45) +
-      scale_fill_manual(values = c(&quot;FALSE&quot; = &quot;#ADBDC5&quot;, &quot;TRUE&quot; = &quot;#198478&quot;), guide = &quot;none&quot;) +
-      scale_x_discrete(labels = unname(ticks)) +
-      scale_y_continuous(expand = expansion(mult = c(.05, .12))) +
-      labs(x = NULL, y = if (s$cohort[1] == &quot;Training&quot;) &quot;Original training loading&quot; else &quot;Method B loading&quot;,
-           title = paste(s$cohort[1], s$study[1], sep = &quot; · &quot;),
-           subtitle = sprintf(&quot;%s  |  AUC %.3f&quot;, s$population[1], s$auc[1])) +
-      theme_minimal(base_size = 11) +
-      theme(panel.grid.major.x = element_blank(), panel.grid.minor = element_blank(),
-            plot.title = element_text(size = 12, face = &quot;bold&quot;), plot.subtitle = element_text(size = 10),
-            axis.text.x = element_text(colour = &quot;#334D57&quot;), plot.margin = margin(8, 10, 6, 6))
-  })
-  fig &lt;- wrap_plots(panels, nrow = 1) +
-    plot_annotation(title = paste(program, title, sep = &quot; · &quot;),
-                    caption = &quot;Boxes show quartiles and medians. Whiskers span 5–95%. Counts are cells.&quot;,
-                    theme = theme(plot.title = element_text(face = &quot;bold&quot;, size = 15),
-                                  plot.caption = element_text(hjust = 0, size = 9),
-                                  plot.margin = margin(10, 12, 7, 9)))
-  ggsave(file.path(assets, file), fig, width = 3.45 * length(panels), height = 4.05,
-         device = cairo_pdf, bg = &quot;white&quot;)
-}
-
-stats &lt;- fread(table_path)
-
-draw_gp(stats, &quot;GP181&quot;, &quot;Acute CD8 response to LCMV&quot;, &quot;gp181-acute-lcmv.pdf&quot;)</code></pre>
-<div class="di-fig di-fig-sm">
-<p><a href="assets/DataIntegration/gp181-acute-lcmv.pdf"><img
-src="assets/DataIntegration/gp181-acute-lcmv.png"
-alt="GP181 loadings in baseline and day 7 antigen-specific CD8 cells in IGT36 and GSE164978" /></a></p>
-</div>
-<div class="figcaption">
-<p><strong>Figure 8.</strong> GP181 loadings are strongly elevated in
-day 7 antigen-specific CD8 responders in both training
-(<code>IGT36</code>, AUC 0.955) and external data
-(<code>GSE164978</code>, AUC 0.999). The external projection used all 13
-GP181 up-signature genes from training.</p>
-</div>
-</div>
-<div id="gp16-interferon" class="section level3">
-<h3>Figure 9. GP16: Interferon response</h3>
-<p><strong>GP16</strong> captures the interferon-stimulated gene (ISG)
-program (<em>Ifit1</em>, <em>Ifit3</em>, <em>Isg15</em>), which marks
-the <code>CD4.D</code> cluster in ImmGen-T. We compared
-<code>CD4.D</code> against all other training CD4 cells, then tested
-GP16 across three external tissues using each study’s own RNA-based
-interferon annotations: <a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE234317">meninges
-(GSE234317)</a>, <a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196338">muscle
-(GSE196338)</a>, and <a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE244487">liver
-(GSE244487)</a>.</p>
-<pre class="r"><code># Run from the repository root. The default redraws Figures 8–13 from the
-# distributed boxplot statistics. --prepare rebuilds those statistics from
-# original ImmGenT loadings and the internal per-cell Method B fits.
-library(data.table)
-library(ggplot2)
-library(patchwork)
-assets &lt;- &quot;analysis/assets/DataIntegration&quot;
-table_path &lt;- file.path(assets, &quot;immune-loading-summary.csv&quot;)
-
-summarize_groups &lt;- function(gp, cohort, study, population, loading, target, labels) {
-  stopifnot(is.logical(target), length(loading) == length(target), !anyNA(target),
-            all(is.finite(loading)), any(target), any(!target))
-  auc &lt;- as.numeric(pROC::auc(target, loading, levels = c(FALSE, TRUE),
-                              direction = &quot;&lt;&quot;, quiet = TRUE))
-  d &lt;- data.table(target, loading)
-  boxes &lt;- d[, {
-    q &lt;- quantile(loading, c(.05, .25, .5, .75, .95), names = FALSE)
-    list(n = .N, low = min(loading[loading &gt;= q[1]]), lower = q[2],
-         middle = q[3], upper = q[4], high = max(loading[loading &lt;= q[5]]))
-  }, by = target][order(target)]
-  boxes[, `:=`(gp = gp, cohort = cohort, study = study, population = population,
-               label = labels, auc = auc)]
-  boxes
-}
-
-gp16_groups &lt;- function(train, query) {
-  t &lt;- train[annotation_level1 == &quot;CD4&quot;]
-  q &lt;- query[gp == &quot;GP16&quot;]
-  meninges &lt;- q[dataset == &quot;GSE234317&quot; &amp; paper_annotation %in% c(&quot;Th1&quot;, &quot;IFN responsive Th1&quot;)]
-  muscle &lt;- q[dataset == &quot;GSE196338&quot; &amp; !is.na(CellType) &amp; startsWith(CellType, &quot;mTreg_&quot;)]
-  liver &lt;- q[dataset == &quot;GSE244487&quot; &amp; !is.na(FinalAnnotation) &amp; nzchar(FinalAnnotation)]
-  rbind(summarize_groups(&quot;GP16&quot;, &quot;Training&quot;, &quot;IGT1–96&quot;, &quot;CD4 T cells&quot;,
-                         t$GP16, t$annotation_level2 == &quot;CD4.D&quot;, c(&quot;Other CD4&quot;, &quot;CD4.D&quot;)),
-        summarize_groups(&quot;GP16&quot;, &quot;External&quot;, &quot;GSE234317&quot;, &quot;Meningeal Th1&quot;,
-                         meninges$loading, meninges$paper_annotation == &quot;IFN responsive Th1&quot;,
-                         c(&quot;Th1&quot;, &quot;IFN-responsive Th1&quot;)),
-        summarize_groups(&quot;GP16&quot;, &quot;External&quot;, &quot;GSE196338&quot;, &quot;Muscle Treg&quot;,
-                         muscle$loading, muscle$CellType == &quot;mTreg_ISG&quot;,
-                         c(&quot;Other muscle Treg&quot;, &quot;ISG-high Treg&quot;)),
-        summarize_groups(&quot;GP16&quot;, &quot;External&quot;, &quot;GSE244487&quot;, &quot;Liver T cells&quot;,
-                         liver$loading, liver$FinalAnnotation == &quot;CD3+IFN+&quot;,
-                         c(&quot;Other liver T cells&quot;, &quot;CD3⁺ IFN⁺&quot;)))
-}
-
-draw_gp &lt;- function(stats, program, title, file) {
-  d &lt;- stats[gp == program]
-  # File order puts the training panel first, then the external cohorts.
-  d[, panel := paste(study, population)]
-  d[, panel := factor(panel, levels = unique(panel))]
-  panels &lt;- lapply(split(d, d$panel), function(s) {
-    s &lt;- s[order(target)]
-    stopifnot(identical(s$target, c(FALSE, TRUE)), uniqueN(s$auc) == 1L)
-    ticks &lt;- vapply(s$label, function(x) paste(strwrap(x, width = 17), collapse = &quot;\n&quot;), character(1))
-    ticks &lt;- paste0(ticks, &quot;\n&quot;, format(s$n, big.mark = &quot;,&quot;, trim = TRUE))
-    ggplot(s, aes(factor(target), group = target)) +
-      geom_errorbar(aes(ymin = low, ymax = high), width = .18, colour = &quot;#455D69&quot;) +
-      geom_boxplot(aes(ymin = low, lower = lower, middle = middle, upper = upper,
-                       ymax = high, fill = target), stat = &quot;identity&quot;, width = .48,
-                   colour = &quot;#304B56&quot;, linewidth = .45) +
-      scale_fill_manual(values = c(&quot;FALSE&quot; = &quot;#ADBDC5&quot;, &quot;TRUE&quot; = &quot;#198478&quot;), guide = &quot;none&quot;) +
-      scale_x_discrete(labels = unname(ticks)) +
-      scale_y_continuous(expand = expansion(mult = c(.05, .12))) +
-      labs(x = NULL, y = if (s$cohort[1] == &quot;Training&quot;) &quot;Original training loading&quot; else &quot;Method B loading&quot;,
-           title = paste(s$cohort[1], s$study[1], sep = &quot; · &quot;),
-           subtitle = sprintf(&quot;%s  |  AUC %.3f&quot;, s$population[1], s$auc[1])) +
-      theme_minimal(base_size = 11) +
-      theme(panel.grid.major.x = element_blank(), panel.grid.minor = element_blank(),
-            plot.title = element_text(size = 12, face = &quot;bold&quot;), plot.subtitle = element_text(size = 10),
-            axis.text.x = element_text(colour = &quot;#334D57&quot;), plot.margin = margin(8, 10, 6, 6))
-  })
-  fig &lt;- wrap_plots(panels, nrow = 1) +
-    plot_annotation(title = paste(program, title, sep = &quot; · &quot;),
-                    caption = &quot;Boxes show quartiles and medians. Whiskers span 5–95%. Counts are cells.&quot;,
-                    theme = theme(plot.title = element_text(face = &quot;bold&quot;, size = 15),
-                                  plot.caption = element_text(hjust = 0, size = 9),
-                                  plot.margin = margin(10, 12, 7, 9)))
-  ggsave(file.path(assets, file), fig, width = 3.45 * length(panels), height = 4.05,
-         device = cairo_pdf, bg = &quot;white&quot;)
-}
-
-stats &lt;- fread(table_path)
-
-draw_gp(stats, &quot;GP16&quot;, &quot;Interferon response&quot;, &quot;gp16-interferon.pdf&quot;)</code></pre>
-<div class="di-fig di-fig-full">
-<p><a href="assets/DataIntegration/gp16-interferon.pdf"><img
-src="assets/DataIntegration/gp16-interferon.png"
-alt="GP16 in training CD4.D cells, IFN-responsive meningeal Th1, ISG-high muscle Treg and IFN-positive liver T cells" /></a></p>
-</div>
-<div class="figcaption">
-<p><strong>Figure 9.</strong> GP16 cleanly separates
-interferon-responsive T cells across tissues and lineages:
-<code>CD4.D</code> vs. other CD4 cells in training (AUC 0.953),
-IFN-responsive vs. other meningeal Th1 cells (AUC 0.989), ISG-high
-vs. other muscle Treg (AUC 0.986), and CD3⁺ IFN⁺ vs. other liver T cells
-(AUC 0.993). External projection used 120 of 145 GP16 up-signature
-genes.</p>
-</div>
-</div>
-<div id="gp27-treg" class="section level3">
-<h3>Figure 10. GP27: Effector and reparative Treg</h3>
-<p><strong>GP27</strong> represents an effector Treg program
-(<em>Areg</em>, <em>Tnfrsf4</em>) associated with surface KLRG1
-expression. In training Treg, we applied the KLRG1 protein gate from <a
-href="Figure7.html#fig7bc">Manuscript Figure 7</a> (log-normalized
-CITE-seq signal ≥ 3.5); in external muscle Treg (<a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196338">GSE196338</a>),
-we compared the study’s RNA-annotated reparative Treg state against all
-other muscle Treg.</p>
-<pre class="r"><code># Run from the repository root. The default redraws Figures 8–13 from the
-# distributed boxplot statistics. --prepare rebuilds those statistics from
-# original ImmGenT loadings and the internal per-cell Method B fits.
-library(data.table)
-library(ggplot2)
-library(patchwork)
-assets &lt;- &quot;analysis/assets/DataIntegration&quot;
-table_path &lt;- file.path(assets, &quot;immune-loading-summary.csv&quot;)
-
-summarize_groups &lt;- function(gp, cohort, study, population, loading, target, labels) {
-  stopifnot(is.logical(target), length(loading) == length(target), !anyNA(target),
-            all(is.finite(loading)), any(target), any(!target))
-  auc &lt;- as.numeric(pROC::auc(target, loading, levels = c(FALSE, TRUE),
-                              direction = &quot;&lt;&quot;, quiet = TRUE))
-  d &lt;- data.table(target, loading)
-  boxes &lt;- d[, {
-    q &lt;- quantile(loading, c(.05, .25, .5, .75, .95), names = FALSE)
-    list(n = .N, low = min(loading[loading &gt;= q[1]]), lower = q[2],
-         middle = q[3], upper = q[4], high = max(loading[loading &lt;= q[5]]))
-  }, by = target][order(target)]
-  boxes[, `:=`(gp = gp, cohort = cohort, study = study, population = population,
-               label = labels, auc = auc)]
-  boxes
-}
-
-gp27_groups &lt;- function(train, query) {
-  gate &lt;- fread(&quot;data/Thresholds_Selected_Proteins.csv&quot;)[Protein == &quot;KLRG1&quot;, Threshold_manual]
-  stopifnot(length(gate) == 1L, is.finite(gate))
-  t &lt;- train[cite_seq == TRUE &amp; annotation_level1 == &quot;Treg&quot;]
-  q &lt;- query[gp == &quot;GP27&quot; &amp; dataset == &quot;GSE196338&quot; &amp;
-             !is.na(CellType) &amp; startsWith(CellType, &quot;mTreg_&quot;)]
-  rbind(summarize_groups(&quot;GP27&quot;, &quot;Training&quot;, &quot;IGT1–96&quot;, &quot;CITE-seq Treg&quot;,
-                         t$GP27, t$KLRG1 &gt;= gate, c(&quot;KLRG1⁻ Treg&quot;, &quot;KLRG1⁺ Treg&quot;)),
-        summarize_groups(&quot;GP27&quot;, &quot;External&quot;, &quot;GSE196338&quot;, &quot;Muscle Treg&quot;,
-                         q$loading, q$CellType == &quot;mTreg_reparative&quot;,
-                         c(&quot;Other muscle Treg&quot;, &quot;Reparative Treg&quot;)))
-}
-
-draw_gp &lt;- function(stats, program, title, file) {
-  d &lt;- stats[gp == program]
-  # File order puts the training panel first, then the external cohorts.
-  d[, panel := paste(study, population)]
-  d[, panel := factor(panel, levels = unique(panel))]
-  panels &lt;- lapply(split(d, d$panel), function(s) {
-    s &lt;- s[order(target)]
-    stopifnot(identical(s$target, c(FALSE, TRUE)), uniqueN(s$auc) == 1L)
-    ticks &lt;- vapply(s$label, function(x) paste(strwrap(x, width = 17), collapse = &quot;\n&quot;), character(1))
-    ticks &lt;- paste0(ticks, &quot;\n&quot;, format(s$n, big.mark = &quot;,&quot;, trim = TRUE))
-    ggplot(s, aes(factor(target), group = target)) +
-      geom_errorbar(aes(ymin = low, ymax = high), width = .18, colour = &quot;#455D69&quot;) +
-      geom_boxplot(aes(ymin = low, lower = lower, middle = middle, upper = upper,
-                       ymax = high, fill = target), stat = &quot;identity&quot;, width = .48,
-                   colour = &quot;#304B56&quot;, linewidth = .45) +
-      scale_fill_manual(values = c(&quot;FALSE&quot; = &quot;#ADBDC5&quot;, &quot;TRUE&quot; = &quot;#198478&quot;), guide = &quot;none&quot;) +
-      scale_x_discrete(labels = unname(ticks)) +
-      scale_y_continuous(expand = expansion(mult = c(.05, .12))) +
-      labs(x = NULL, y = if (s$cohort[1] == &quot;Training&quot;) &quot;Original training loading&quot; else &quot;Method B loading&quot;,
-           title = paste(s$cohort[1], s$study[1], sep = &quot; · &quot;),
-           subtitle = sprintf(&quot;%s  |  AUC %.3f&quot;, s$population[1], s$auc[1])) +
-      theme_minimal(base_size = 11) +
-      theme(panel.grid.major.x = element_blank(), panel.grid.minor = element_blank(),
-            plot.title = element_text(size = 12, face = &quot;bold&quot;), plot.subtitle = element_text(size = 10),
-            axis.text.x = element_text(colour = &quot;#334D57&quot;), plot.margin = margin(8, 10, 6, 6))
-  })
-  fig &lt;- wrap_plots(panels, nrow = 1) +
-    plot_annotation(title = paste(program, title, sep = &quot; · &quot;),
-                    caption = &quot;Boxes show quartiles and medians. Whiskers span 5–95%. Counts are cells.&quot;,
-                    theme = theme(plot.title = element_text(face = &quot;bold&quot;, size = 15),
-                                  plot.caption = element_text(hjust = 0, size = 9),
-                                  plot.margin = margin(10, 12, 7, 9)))
-  ggsave(file.path(assets, file), fig, width = 3.45 * length(panels), height = 4.05,
-         device = cairo_pdf, bg = &quot;white&quot;)
-}
-
-stats &lt;- fread(table_path)
-
-draw_gp(stats, &quot;GP27&quot;, &quot;Effector and reparative Treg&quot;, &quot;gp27-treg.pdf&quot;)</code></pre>
-<div class="di-fig di-fig-sm">
-<p><a href="assets/DataIntegration/gp27-treg.pdf"><img
-src="assets/DataIntegration/gp27-treg.png"
-alt="GP27 in KLRG1-positive versus negative training Treg and reparative versus other external muscle Treg" /></a></p>
-</div>
-<div class="figcaption">
-<p><strong>Figure 10.</strong> GP27 loadings are elevated in KLRG1⁺
-vs. KLRG1⁻ training Treg (AUC 0.872) and in reparative vs. other muscle
-Treg in <code>GSE196338</code> (AUC 0.850). External projection used 97
-of 113 GP27 up-signature genes.</p>
-</div>
-</div>
-<div id="citrobacter" class="section level3">
-<h3>Figures 11–12. GP36 &amp; GP162: Citrobacter colon CD4 response</h3>
-<p>Two distinct mucosal defense programs respond in colonic CD4 T cells
-during <em>Citrobacter rodentium</em> infection: <strong>GP36</strong>
-(an IL-17–associated program co-expressing <em>Il22</em>) and
-<strong>GP162</strong> (an IL-17–independent <em>Il22</em> program). We
-evaluated both GPs on the same infected-versus-control colon CD4
-contrasts in training batch <code>IGT28</code> (vs. baseline) and
-external study <a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE160055">GSE160055</a>
-(vs. specific-pathogen-free controls).</p>
-<div id="gp36-citrobacter" class="section level4">
-<h4>Figure 11. GP36 (IL-17 / <em>Il22</em> co-expression)</h4>
-<pre class="r"><code># Run from the repository root. The default redraws Figures 8–13 from the
-# distributed boxplot statistics. --prepare rebuilds those statistics from
-# original ImmGenT loadings and the internal per-cell Method B fits.
-library(data.table)
-library(ggplot2)
-library(patchwork)
-assets &lt;- &quot;analysis/assets/DataIntegration&quot;
-table_path &lt;- file.path(assets, &quot;immune-loading-summary.csv&quot;)
-
-summarize_groups &lt;- function(gp, cohort, study, population, loading, target, labels) {
-  stopifnot(is.logical(target), length(loading) == length(target), !anyNA(target),
-            all(is.finite(loading)), any(target), any(!target))
-  auc &lt;- as.numeric(pROC::auc(target, loading, levels = c(FALSE, TRUE),
-                              direction = &quot;&lt;&quot;, quiet = TRUE))
-  d &lt;- data.table(target, loading)
-  boxes &lt;- d[, {
-    q &lt;- quantile(loading, c(.05, .25, .5, .75, .95), names = FALSE)
-    list(n = .N, low = min(loading[loading &gt;= q[1]]), lower = q[2],
-         middle = q[3], upper = q[4], high = max(loading[loading &lt;= q[5]]))
-  }, by = target][order(target)]
-  boxes[, `:=`(gp = gp, cohort = cohort, study = study, population = population,
-               label = labels, auc = auc)]
-  boxes
-}
-
-infection_groups &lt;- function(g, train, query) {
-  t &lt;- train[IGT == &quot;IGT28&quot; &amp; organ_simplified == &quot;colon LP&quot; &amp; annotation_level1 == &quot;CD4&quot; &amp;
-               condition_detailed %in% c(&quot;baseline&quot;, &quot;Crodentium&quot;)]
-  q &lt;- query[gp == g &amp; dataset == &quot;GSE160055&quot; &amp; level1_final == &quot;CD4&quot; &amp;
-               IGTHT %in% c(&quot;batch1_GSM4859313_SPF&quot;, &quot;batch1_GSM4859314_Citrobacter&quot;)]
-  rbind(summarize_groups(g, &quot;Training&quot;, &quot;IGT28&quot;, &quot;Colon CD4&quot;,
-                         t[[g]], t$condition_detailed == &quot;Crodentium&quot;, c(&quot;Baseline&quot;, &quot;Infected&quot;)),
-        summarize_groups(g, &quot;External&quot;, &quot;GSE160055&quot;, &quot;Colon CD4&quot;,
-                         q$loading, q$IGTHT == &quot;batch1_GSM4859314_Citrobacter&quot;, c(&quot;SPF control&quot;, &quot;Infected&quot;)))
-}
-
-draw_gp &lt;- function(stats, program, title, file) {
-  d &lt;- stats[gp == program]
-  # File order puts the training panel first, then the external cohorts.
-  d[, panel := paste(study, population)]
-  d[, panel := factor(panel, levels = unique(panel))]
-  panels &lt;- lapply(split(d, d$panel), function(s) {
-    s &lt;- s[order(target)]
-    stopifnot(identical(s$target, c(FALSE, TRUE)), uniqueN(s$auc) == 1L)
-    ticks &lt;- vapply(s$label, function(x) paste(strwrap(x, width = 17), collapse = &quot;\n&quot;), character(1))
-    ticks &lt;- paste0(ticks, &quot;\n&quot;, format(s$n, big.mark = &quot;,&quot;, trim = TRUE))
-    ggplot(s, aes(factor(target), group = target)) +
-      geom_errorbar(aes(ymin = low, ymax = high), width = .18, colour = &quot;#455D69&quot;) +
-      geom_boxplot(aes(ymin = low, lower = lower, middle = middle, upper = upper,
-                       ymax = high, fill = target), stat = &quot;identity&quot;, width = .48,
-                   colour = &quot;#304B56&quot;, linewidth = .45) +
-      scale_fill_manual(values = c(&quot;FALSE&quot; = &quot;#ADBDC5&quot;, &quot;TRUE&quot; = &quot;#198478&quot;), guide = &quot;none&quot;) +
-      scale_x_discrete(labels = unname(ticks)) +
-      scale_y_continuous(expand = expansion(mult = c(.05, .12))) +
-      labs(x = NULL, y = if (s$cohort[1] == &quot;Training&quot;) &quot;Original training loading&quot; else &quot;Method B loading&quot;,
-           title = paste(s$cohort[1], s$study[1], sep = &quot; · &quot;),
-           subtitle = sprintf(&quot;%s  |  AUC %.3f&quot;, s$population[1], s$auc[1])) +
-      theme_minimal(base_size = 11) +
-      theme(panel.grid.major.x = element_blank(), panel.grid.minor = element_blank(),
-            plot.title = element_text(size = 12, face = &quot;bold&quot;), plot.subtitle = element_text(size = 10),
-            axis.text.x = element_text(colour = &quot;#334D57&quot;), plot.margin = margin(8, 10, 6, 6))
-  })
-  fig &lt;- wrap_plots(panels, nrow = 1) +
-    plot_annotation(title = paste(program, title, sep = &quot; · &quot;),
-                    caption = &quot;Boxes show quartiles and medians. Whiskers span 5–95%. Counts are cells.&quot;,
-                    theme = theme(plot.title = element_text(face = &quot;bold&quot;, size = 15),
-                                  plot.caption = element_text(hjust = 0, size = 9),
-                                  plot.margin = margin(10, 12, 7, 9)))
-  ggsave(file.path(assets, file), fig, width = 3.45 * length(panels), height = 4.05,
-         device = cairo_pdf, bg = &quot;white&quot;)
-}
-
-stats &lt;- fread(table_path)
-
-draw_gp(stats, &quot;GP36&quot;, &quot;Citrobacter infection in colon CD4 T cells&quot;, &quot;gp36-citrobacter.pdf&quot;)</code></pre>
-<div class="di-fig di-fig-sm">
-<p><a href="assets/DataIntegration/gp36-citrobacter.pdf"><img
-src="assets/DataIntegration/gp36-citrobacter.png"
-alt="GP36 in the colonic CD4 response to Citrobacter in training and external data" /></a></p>
-</div>
-<div class="figcaption">
-<p><strong>Figure 11.</strong> GP36 loadings are higher in <em>C.
-rodentium</em>-infected than control colonic CD4 T cells in both
-<code>IGT28</code> (AUC 0.787) and <code>GSE160055</code> (AUC 0.912).
-External projection used 48 of 64 GP36 up-signature genes.</p>
-</div>
-</div>
-<div id="gp162-citrobacter" class="section level4">
-<h4>Figure 12. GP162 (IL-17–independent <em>Il22</em> program)</h4>
-<pre class="r"><code># Run from the repository root. The default redraws Figures 8–13 from the
-# distributed boxplot statistics. --prepare rebuilds those statistics from
-# original ImmGenT loadings and the internal per-cell Method B fits.
-library(data.table)
-library(ggplot2)
-library(patchwork)
-assets &lt;- &quot;analysis/assets/DataIntegration&quot;
-table_path &lt;- file.path(assets, &quot;immune-loading-summary.csv&quot;)
-
-summarize_groups &lt;- function(gp, cohort, study, population, loading, target, labels) {
-  stopifnot(is.logical(target), length(loading) == length(target), !anyNA(target),
-            all(is.finite(loading)), any(target), any(!target))
-  auc &lt;- as.numeric(pROC::auc(target, loading, levels = c(FALSE, TRUE),
-                              direction = &quot;&lt;&quot;, quiet = TRUE))
-  d &lt;- data.table(target, loading)
-  boxes &lt;- d[, {
-    q &lt;- quantile(loading, c(.05, .25, .5, .75, .95), names = FALSE)
-    list(n = .N, low = min(loading[loading &gt;= q[1]]), lower = q[2],
-         middle = q[3], upper = q[4], high = max(loading[loading &lt;= q[5]]))
-  }, by = target][order(target)]
-  boxes[, `:=`(gp = gp, cohort = cohort, study = study, population = population,
-               label = labels, auc = auc)]
-  boxes
-}
-
-infection_groups &lt;- function(g, train, query) {
-  t &lt;- train[IGT == &quot;IGT28&quot; &amp; organ_simplified == &quot;colon LP&quot; &amp; annotation_level1 == &quot;CD4&quot; &amp;
-               condition_detailed %in% c(&quot;baseline&quot;, &quot;Crodentium&quot;)]
-  q &lt;- query[gp == g &amp; dataset == &quot;GSE160055&quot; &amp; level1_final == &quot;CD4&quot; &amp;
-               IGTHT %in% c(&quot;batch1_GSM4859313_SPF&quot;, &quot;batch1_GSM4859314_Citrobacter&quot;)]
-  rbind(summarize_groups(g, &quot;Training&quot;, &quot;IGT28&quot;, &quot;Colon CD4&quot;,
-                         t[[g]], t$condition_detailed == &quot;Crodentium&quot;, c(&quot;Baseline&quot;, &quot;Infected&quot;)),
-        summarize_groups(g, &quot;External&quot;, &quot;GSE160055&quot;, &quot;Colon CD4&quot;,
-                         q$loading, q$IGTHT == &quot;batch1_GSM4859314_Citrobacter&quot;, c(&quot;SPF control&quot;, &quot;Infected&quot;)))
-}
-
-draw_gp &lt;- function(stats, program, title, file) {
-  d &lt;- stats[gp == program]
-  # File order puts the training panel first, then the external cohorts.
-  d[, panel := paste(study, population)]
-  d[, panel := factor(panel, levels = unique(panel))]
-  panels &lt;- lapply(split(d, d$panel), function(s) {
-    s &lt;- s[order(target)]
-    stopifnot(identical(s$target, c(FALSE, TRUE)), uniqueN(s$auc) == 1L)
-    ticks &lt;- vapply(s$label, function(x) paste(strwrap(x, width = 17), collapse = &quot;\n&quot;), character(1))
-    ticks &lt;- paste0(ticks, &quot;\n&quot;, format(s$n, big.mark = &quot;,&quot;, trim = TRUE))
-    ggplot(s, aes(factor(target), group = target)) +
-      geom_errorbar(aes(ymin = low, ymax = high), width = .18, colour = &quot;#455D69&quot;) +
-      geom_boxplot(aes(ymin = low, lower = lower, middle = middle, upper = upper,
-                       ymax = high, fill = target), stat = &quot;identity&quot;, width = .48,
-                   colour = &quot;#304B56&quot;, linewidth = .45) +
-      scale_fill_manual(values = c(&quot;FALSE&quot; = &quot;#ADBDC5&quot;, &quot;TRUE&quot; = &quot;#198478&quot;), guide = &quot;none&quot;) +
-      scale_x_discrete(labels = unname(ticks)) +
-      scale_y_continuous(expand = expansion(mult = c(.05, .12))) +
-      labs(x = NULL, y = if (s$cohort[1] == &quot;Training&quot;) &quot;Original training loading&quot; else &quot;Method B loading&quot;,
-           title = paste(s$cohort[1], s$study[1], sep = &quot; · &quot;),
-           subtitle = sprintf(&quot;%s  |  AUC %.3f&quot;, s$population[1], s$auc[1])) +
-      theme_minimal(base_size = 11) +
-      theme(panel.grid.major.x = element_blank(), panel.grid.minor = element_blank(),
-            plot.title = element_text(size = 12, face = &quot;bold&quot;), plot.subtitle = element_text(size = 10),
-            axis.text.x = element_text(colour = &quot;#334D57&quot;), plot.margin = margin(8, 10, 6, 6))
-  })
-  fig &lt;- wrap_plots(panels, nrow = 1) +
-    plot_annotation(title = paste(program, title, sep = &quot; · &quot;),
-                    caption = &quot;Boxes show quartiles and medians. Whiskers span 5–95%. Counts are cells.&quot;,
-                    theme = theme(plot.title = element_text(face = &quot;bold&quot;, size = 15),
-                                  plot.caption = element_text(hjust = 0, size = 9),
-                                  plot.margin = margin(10, 12, 7, 9)))
-  ggsave(file.path(assets, file), fig, width = 3.45 * length(panels), height = 4.05,
-         device = cairo_pdf, bg = &quot;white&quot;)
-}
-
-stats &lt;- fread(table_path)
-
-draw_gp(stats, &quot;GP162&quot;, &quot;Citrobacter infection in colon CD4 T cells&quot;, &quot;gp162-citrobacter.pdf&quot;)</code></pre>
-<div class="di-fig di-fig-sm">
-<p><a href="assets/DataIntegration/gp162-citrobacter.pdf"><img
-src="assets/DataIntegration/gp162-citrobacter.png"
-alt="GP162 in the colonic CD4 response to Citrobacter in training and external data" /></a></p>
-</div>
-<div class="figcaption">
-<p><strong>Figure 12.</strong> GP162 separates infected from control
-colonic CD4 T cells in <code>IGT28</code> (AUC 0.758) and
-<code>GSE160055</code> (AUC 0.773). External projection used 7 of 13
-GP162 up-signature genes.</p>
-</div>
-</div>
-</div>
-<div id="gp3-intestine" class="section level3">
-<h3>Figure 13. GP3: Intestinal vs. splenic T cells</h3>
-<p><strong>GP3</strong> is a gut intraepithelial lymphocyte (IEL)
-program (<em>Cd7</em>, <em>Fcer1g</em>, <em>Ctsw</em>, <em>Ccl5</em>,
-<em>Gzma</em>, <em>Gzmb</em>) shared by γδ T and CD8αα T cells. Within
-each lineage, we compared small-intestinal IEL against splenic T cells
-in baseline training samples and in <a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE186164">GSE186164</a>.
-Note that in <code>GSE186164</code>, gut IEL came from control mice
-whereas splenocytes came from LRF-knockout mice, so tissue and genotype
-co-vary in the external contrast.</p>
-<pre class="r"><code># Run from the repository root. The default redraws Figures 8–13 from the
-# distributed boxplot statistics. --prepare rebuilds those statistics from
-# original ImmGenT loadings and the internal per-cell Method B fits.
-library(data.table)
-library(ggplot2)
-library(patchwork)
-assets &lt;- &quot;analysis/assets/DataIntegration&quot;
-table_path &lt;- file.path(assets, &quot;immune-loading-summary.csv&quot;)
-
-summarize_groups &lt;- function(gp, cohort, study, population, loading, target, labels) {
-  stopifnot(is.logical(target), length(loading) == length(target), !anyNA(target),
-            all(is.finite(loading)), any(target), any(!target))
-  auc &lt;- as.numeric(pROC::auc(target, loading, levels = c(FALSE, TRUE),
-                              direction = &quot;&lt;&quot;, quiet = TRUE))
-  d &lt;- data.table(target, loading)
-  boxes &lt;- d[, {
-    q &lt;- quantile(loading, c(.05, .25, .5, .75, .95), names = FALSE)
-    list(n = .N, low = min(loading[loading &gt;= q[1]]), lower = q[2],
-         middle = q[3], upper = q[4], high = max(loading[loading &lt;= q[5]]))
-  }, by = target][order(target)]
-  boxes[, `:=`(gp = gp, cohort = cohort, study = study, population = population,
-               label = labels, auc = auc)]
-  boxes
-}
-
-gp3_groups &lt;- function(train, query) {
-  rbindlist(lapply(c(&quot;gdT&quot;, &quot;CD8aa&quot;), function(lin) {
-    t &lt;- train[condition_detailed == &quot;baseline&quot; &amp; annotation_level1 == lin &amp;
-                 organ_simplified %in% c(&quot;small intestine epi&quot;, &quot;spleen&quot;)]
-    q &lt;- query[gp == &quot;GP3&quot; &amp; dataset == &quot;GSE186164&quot; &amp; level1_final == lin]
-    in_gut &lt;- grepl(&quot;_Ctrl_IEL_&quot;, q$IGTHT)
-    stopifnot(all(xor(in_gut, grepl(&quot;_KO_splenocytes_&quot;, q$IGTHT))))
-    pop &lt;- if (lin == &quot;gdT&quot;) &quot;γδ T cells&quot; else &quot;CD8αα T cells&quot;
-    rbind(summarize_groups(&quot;GP3&quot;, &quot;Training&quot;, &quot;IGT1–96&quot;, pop, t$GP3,
-                           t$organ_simplified == &quot;small intestine epi&quot;, c(&quot;Spleen&quot;, &quot;Small intestine IEL&quot;)),
-          summarize_groups(&quot;GP3&quot;, &quot;External&quot;, &quot;GSE186164&quot;, pop, q$loading, in_gut,
-                           c(&quot;LRF-KO spleen&quot;, &quot;Control gut IEL&quot;)))
-  }))
-}
-
-draw_gp &lt;- function(stats, program, title, file) {
-  d &lt;- stats[gp == program]
-  # File order puts the training panel first, then the external cohorts.
-  d[, panel := paste(study, population)]
-  d[, panel := factor(panel, levels = unique(panel))]
-  panels &lt;- lapply(split(d, d$panel), function(s) {
-    s &lt;- s[order(target)]
-    stopifnot(identical(s$target, c(FALSE, TRUE)), uniqueN(s$auc) == 1L)
-    ticks &lt;- vapply(s$label, function(x) paste(strwrap(x, width = 17), collapse = &quot;\n&quot;), character(1))
-    ticks &lt;- paste0(ticks, &quot;\n&quot;, format(s$n, big.mark = &quot;,&quot;, trim = TRUE))
-    ggplot(s, aes(factor(target), group = target)) +
-      geom_errorbar(aes(ymin = low, ymax = high), width = .18, colour = &quot;#455D69&quot;) +
-      geom_boxplot(aes(ymin = low, lower = lower, middle = middle, upper = upper,
-                       ymax = high, fill = target), stat = &quot;identity&quot;, width = .48,
-                   colour = &quot;#304B56&quot;, linewidth = .45) +
-      scale_fill_manual(values = c(&quot;FALSE&quot; = &quot;#ADBDC5&quot;, &quot;TRUE&quot; = &quot;#198478&quot;), guide = &quot;none&quot;) +
-      scale_x_discrete(labels = unname(ticks)) +
-      scale_y_continuous(expand = expansion(mult = c(.05, .12))) +
-      labs(x = NULL, y = if (s$cohort[1] == &quot;Training&quot;) &quot;Original training loading&quot; else &quot;Method B loading&quot;,
-           title = paste(s$cohort[1], s$study[1], sep = &quot; · &quot;),
-           subtitle = sprintf(&quot;%s  |  AUC %.3f&quot;, s$population[1], s$auc[1])) +
-      theme_minimal(base_size = 11) +
-      theme(panel.grid.major.x = element_blank(), panel.grid.minor = element_blank(),
-            plot.title = element_text(size = 12, face = &quot;bold&quot;), plot.subtitle = element_text(size = 10),
-            axis.text.x = element_text(colour = &quot;#334D57&quot;), plot.margin = margin(8, 10, 6, 6))
-  })
-  fig &lt;- wrap_plots(panels, nrow = 1) +
-    plot_annotation(title = paste(program, title, sep = &quot; · &quot;),
-                    caption = &quot;Boxes show quartiles and medians. Whiskers span 5–95%. Counts are cells.&quot;,
-                    theme = theme(plot.title = element_text(face = &quot;bold&quot;, size = 15),
-                                  plot.caption = element_text(hjust = 0, size = 9),
-                                  plot.margin = margin(10, 12, 7, 9)))
-  ggsave(file.path(assets, file), fig, width = 3.45 * length(panels), height = 4.05,
-         device = cairo_pdf, bg = &quot;white&quot;)
-}
-
-stats &lt;- fread(table_path)
-
-draw_gp(stats, &quot;GP3&quot;, &quot;Intestinal and splenic T cells&quot;, &quot;gp3-intestine.pdf&quot;)</code></pre>
-<div class="di-fig di-fig-full">
-<p><a href="assets/DataIntegration/gp3-intestine.pdf"><img
-src="assets/DataIntegration/gp3-intestine.png"
-alt="GP3 in intestinal and splenic T cells in training and external data" /></a></p>
-</div>
-<div class="figcaption">
-<p><strong>Figure 13.</strong> GP3 loadings are higher in intestinal IEL
-than splenic cells within both lineages: training vs. external AUC is
-0.948 vs. 0.987 for γδ T cells, and 0.866 vs. 0.998 for CD8αα T cells.
-External projection used 80 of 86 GP3 up-signature genes.</p>
-</div>
+<p>Excluding the 12 GPs from the comparison raised Pearson <em>r</em>
+from <strong>0.859 to 0.954</strong> for active-cell fractions and from
+<strong>0.878 to 0.958</strong> for mean loadings. This comparison uses
+the same fitted loadings in both rows. Even among the remaining 188 GPs,
+individual differences are visible. For example, GP80 was active in
+13.5% of GSM3691934 cells and 35.9% of ImmGenT cells on average across
+mice.</p>
+<p><a href="assets/DataIntegration/matched-spleen.csv">GP summaries,
+activity cutoffs, batch ranks and per-mouse values for Figure 3
+(CSV)</a></p>
 <br>
 <p>
 <button type="button" class="btn btn-default btn-workflowr btn-workflowr-sessioninfo" data-toggle="collapse" data-target="#workflowr-sessioninfo" style="display: block;">
@@ -2920,9 +1758,6 @@ Session information
 </p>
 <div id="workflowr-sessioninfo" class="collapse">
 <pre class="r"><code>sessionInfo()</code></pre>
-<pre><code>Warning in system(&quot;timedatectl&quot;, intern = TRUE): running command &#39;timedatectl&#39;
-had status 1</code></pre>
-<pre><code>unable to deduce timezone name from &#39;America/Chicago&#39;</code></pre>
 <pre><code>R version 4.3.3 (2024-02-29)
 Platform: x86_64-conda-linux-gnu (64-bit)
 Running under: CentOS Linux 8
@@ -2938,24 +1773,24 @@ locale:
  [9] LC_ADDRESS=C              LC_TELEPHONE=C           
 [11] LC_MEASUREMENT=en_US.utf8 LC_IDENTIFICATION=C      
 
-time zone: NA
+time zone: UTC
 tzcode source: system (glibc)
 
 attached base packages:
 [1] stats     graphics  grDevices utils     datasets  methods   base     
 
 loaded via a namespace (and not attached):
- [1] vctrs_0.6.5       cli_3.6.2         knitr_1.46        rlang_1.3.0      
- [5] xfun_0.43         stringi_1.8.3     otel_0.2.0        promises_1.5.0   
- [9] jsonlite_1.8.8    workflowr_1.7.2   glue_1.7.0        git2r_0.36.2     
-[13] rprojroot_2.1.1   htmltools_0.5.8.1 httpuv_1.6.17     sass_0.4.9       
-[17] fansi_1.0.6       rmarkdown_2.26    jquerylib_0.1.4   evaluate_0.23    
-[21] tibble_3.2.1      fastmap_1.2.0     yaml_2.3.8        lifecycle_1.0.4  
-[25] whisker_0.4.1     stringr_1.5.1     compiler_4.3.3    fs_1.6.4         
-[29] Rcpp_1.1.2        pkgconfig_2.0.3   rstudioapi_0.16.0 later_1.4.8      
-[33] digest_0.6.35     R6_2.5.1          utf8_1.2.4        pillar_1.9.0     
-[37] magrittr_2.0.3    bslib_0.7.0       tools_4.3.3       cachem_1.1.0     </code></pre>
-</div>
+ [1] Matrix_1.6-5      jsonlite_1.8.8    compiler_4.3.3    promises_1.5.0
+ [5] Rcpp_1.1.2        stringr_1.5.1     git2r_0.36.2      later_1.4.8
+ [9] jquerylib_0.1.4   png_0.1-9         yaml_2.3.8        fastmap_1.2.0
+[13] reticulate_1.47.0 lattice_0.22-6    R6_2.5.1          workflowr_1.7.2
+[17] knitr_1.46        tibble_3.2.1      rprojroot_2.1.1   bslib_0.7.0
+[21] pillar_1.9.0      rlang_1.3.0       utf8_1.2.4        cachem_1.1.0
+[25] stringi_1.8.3     httpuv_1.6.17     xfun_0.43         fs_1.6.4
+[29] sass_0.4.9        otel_0.2.0        cli_3.6.2         magrittr_2.0.3
+[33] digest_0.6.35     grid_4.3.3        lifecycle_1.0.4   vctrs_0.6.5
+[37] evaluate_0.23     glue_1.7.0        whisker_0.4.1     fansi_1.0.6
+[41] rmarkdown_2.26    tools_4.3.3       pkgconfig_2.0.3   htmltools_0.5.8.1</code></pre>
 </div>
 </div>
 
@@ -3044,15 +1879,6 @@ $(document).ready(function ()  {
 });
 </script>
 
-<!-- dynamically load mathjax for compatibility with self-contained -->
-<script>
-  (function () {
-    var script = document.createElement("script");
-    script.type = "text/javascript";
-    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
-    document.getElementsByTagName("head")[0].appendChild(script);
-  })();
-</script>
 
 </body>
 </html>
