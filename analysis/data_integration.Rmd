@@ -149,14 +149,17 @@ GP68 and the regulatory T-cell fraction (*r* = `r r(batches$Treg, batches$GP68)`
 ```{python composition-code, code=code_for(plot_script, "doc:composition"), eval=FALSE}
 ```
 
-[![Mean loading of GP26, GP30, GP58 and GP68 versus the fractions of activated, Tz, CD8 and regulatory T cells in each batch.](assets/DataIntegration/reference-loadings.png)](assets/DataIntegration/reference-loadings.pdf)
+[![Mean loadings of GP26, GP30, GP58 and GP68 versus the corresponding cell fractions. A gray line shows the pooled linear fit in each panel.](assets/DataIntegration/reference-loadings.png)](assets/DataIntegration/reference-loadings.pdf)
 
 ::: {.figcaption}
 **Fig. 2.** Each point represents one query batch. Both the mean M2 loading
-and the cell fraction use all projected cells in that batch. Pearson
-correlations give each batch equal weight and are shown for all batches
-and for each cohort separately. Studies with more batches contribute more
-points.
+and the cell fraction use all projected cells in that batch. Each gray
+line is an ordinary least-squares fit with an intercept across all 52
+batches, drawn over the observed range of cell fractions. Pearson *r* is
+shown for all batches and for each cohort separately. The fits and
+correlations give each batch equal weight, so studies with more batches
+contribute more points. In both (a) and (d), the three rightmost points
+come from the same study, GSE196338.
 :::
 
 We used ImmGenT annotations for held-out cells and T-RBI annotations for

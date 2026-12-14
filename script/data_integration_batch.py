@@ -103,6 +103,11 @@ def composition(batches):
             ax.scatter(group[x], group[gp], s=59, color=color, marker=marker, alpha=.88,
                        linewidth=.75, edgecolor="white", label=f"{name}  (n = {len(group)})",
                        zorder=4 if color == HELD else 3)
+        # Pooled ordinary least squares with an intercept, over the observed range.
+        slope, intercept = np.polyfit(batches[x], batches[gp], deg=1)
+        xs = np.array([batches[x].min(), batches[x].max()])
+        ax.plot(xs, intercept + slope * xs, color="#505e68", lw=1.7, zorder=2,
+                label=f"Linear fit (all {len(batches)} batches)")
         ax.grid()
         ax.tick_params(labelsize=10.5)
         ax.set_ylabel("Mean loading", labelpad=6)
@@ -111,8 +116,8 @@ def composition(batches):
         ax.set_xlim(-.035, .73 if x == "Tz" else 1.035)
         ax.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
         ax.yaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 2.5, 5, 10]))
-    fig.legend(*axes[0, 0].get_legend_handles_labels(), ncol=2, loc="upper center",
-               bbox_to_anchor=(.52, .996), handletextpad=.3, columnspacing=2.4, fontsize=12)
+    fig.legend(*axes[0, 0].get_legend_handles_labels(), ncol=3, loc="upper center",
+               bbox_to_anchor=(.52, .996), handletextpad=.55, columnspacing=1.8, fontsize=11.5)
     return fig
 
 

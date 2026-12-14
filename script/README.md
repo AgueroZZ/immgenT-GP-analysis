@@ -34,7 +34,9 @@ Rscript -e 'workflowr::wflow_build(files = "analysis/data_integration.Rmd", view
   scale. For Figure 1 each correction GP has a unit-length gene vector, and its
   threshold is 10% of the maximum loading within that batch. Figure 2 pairs
   GP26, GP30, GP58 and GP68 with activated, Tz, CD8 and regulatory T-cell
-  fractions. Each batch contributes equally to the correlations.
+  fractions. In each panel the gray line is an ordinary least-squares fit
+  with an intercept over all 52 batches. Each batch contributes equally to
+  the fit and the correlations.
 - `matched-spleen.csv` contains one row per reference GP. Figure 3 uses the
   converged GSE129030 fit, an equal average over four mice and the same per-GP
   training cutoff for the query and reference. The 12 highlighted GPs follow
