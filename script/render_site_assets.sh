@@ -26,14 +26,15 @@ DST="analysis/assets"
 # Refresh this companion page independently of the manuscript panels.
 if [[ ${1:-} == data-integration ]]; then
   panels="$DST/DataIntegration"
-  for base in residual-ratio marker-variance lineage-loadings heldout-auc cluster-auc external-single-lineage external-auc \
-              gp181-acute-lcmv gp16-interferon gp27-treg gp36-citrobacter gp162-citrobacter gp3-intestine; do
+  assets=("$panels/projection-batches.csv" "$panels/matched-spleen.csv")
+  for base in batch-correction reference-loadings matched-spleen; do
     magick -density "${DENSITY_INTEGRATION:-160}" "$panels/$base.pdf[0]" \
       -background white -alpha remove -alpha off -strip \
       -define png:exclude-chunk=date,time "$panels/$base.png"
+    assets+=("$panels/$base.pdf" "$panels/$base.png")
   done
   mkdir -p docs/assets/DataIntegration
-  rsync -a --include='*.png' --include='*.pdf' --include='immune-loading-summary.csv' --exclude='*' "$panels/" docs/assets/DataIntegration/
+  rsync -a "${assets[@]}" docs/assets/DataIntegration/
   exit 0
 fi
 

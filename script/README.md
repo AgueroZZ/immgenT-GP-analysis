@@ -14,6 +14,42 @@ One R script per published figure, plus one per Extended Data table. Each script
 
 Run any script from the repo root, e.g. `Rscript script/Figure5.R`.
 
+## Data integration companion page
+
+The unlisted `analysis/data_integration.Rmd` page uses batch-aware M2 projections.
+Run the following commands at the repository root to redraw all three figures
+from the two aggregate CSVs in `analysis/assets/DataIntegration/`. This path
+requires Python with NumPy, pandas and Matplotlib, ImageMagick with Ghostscript,
+rsync and the usual workflowr environment. It does not run a model fit.
+
+```sh
+python3 script/data_integration_batch.py
+bash script/render_site_assets.sh data-integration
+Rscript -e 'workflowr::wflow_build(files = "analysis/data_integration.Rmd", view = FALSE)'
+```
+
+- `projection-batches.csv` contains one row per query batch. Figures 1–2 use the
+  original 100-sweep runs for IGT97–104 and 17 external studies. The 44 external
+  batches include multiple groups from the same study. Fractions are on a 0–1
+  scale. For Figure 1 each correction GP has a unit-length gene vector, and its
+  threshold is 10% of the maximum loading within that batch. Figure 2 pairs
+  GP26, GP30, GP58 and GP68 with activated, Tz, CD8 and regulatory T-cell
+  fractions. Each batch contributes equally to the correlations.
+- `matched-spleen.csv` contains one row per reference GP. Figure 3 uses the
+  converged GSE129030 fit, an equal average over four mice and the same per-GP
+  training cutoff for the query and reference. The 12 highlighted GPs follow
+  the marginal IGT ranking in S1C. The upper panels show all 200 reference
+  GPs. The lower panels use tighter limits for the remaining 188. Each panel
+  reports Pearson's r and shows the identity line with equal axis scaling.
+- To rebuild both inputs from the local caches, run
+  `Rscript --vanilla script/data_integration_batch_inputs.R` before plotting.
+  This optional step uses the fixed-mode fits and annotations under
+  `experiments/adaptive_batch_query/` and the verified matched summaries under
+  `experiments/gsm3691934_mean_loading/convergence/`. The older
+  `data_integration.R`, `data_integration_method_b.R`,
+  `data_integration_lineage_auc.R` and `data_integration_immune.R` serve the
+  previous version of the companion page.
+
 ## Figure -> script map
 
 | Figure | Script | Primary original source(s) |
@@ -512,18 +548,10 @@ moved letters and nothing else. The one panel whose content changed on purpose i
 - **Figure S3, panel s3b** (the published s3c) now reports activated CD4/CD8
   cells at threshold 0.1, not all cells at 0.2 as the published panel did. The
   caption states it.
-- **Figure S1, panel S1C** is computed over the 18 standard-spleen IGTs that
-  contribute >= 500 cells, not all 35, so that it shares one per-IGT
-  mean-loading matrix with S1D and its ten labelled GPs are exactly S1D's ten
-  rows. `Figure_batch.R` built that matrix twice on different IGT sets, and the
-  two rankings disagree (GP2: 7th on the subset, 11th over all 35; GP25: 6th
-  over all 35, 23rd on the subset), so the published S1C labels GP25 where the
-  published S1D shows GP2 -- "the top ten from (C)" could not be followed
-  across the panels. Restricting both to the 18 also drops GP25 out of the top
-  ten, which is the point: its rank over all 35 came from IGTs with very few
-  cells. Note the consequence -- **S1D is pixel-identical to the published
-  panel**, and S1C is the panel that moves (its variance axis roughly doubles,
-  since it is no longer diluted by small IGTs).
+- **Figure S1, panel S1C** uses all 47,253 standard-spleen cells in 35 IGTs,
+  as do S1D and S1E. The IGT ranking uses the cell-level one-way ANOVA
+  variance fraction. The 12 highest-ranked GPs on the IGT axis are the same
+  12 highlighted in Figure 3 of the data integration companion page.
 - **Figures 3C/3E/3G** and **s3b** had no exact source in the original scripts
   and were reconstructed (3C/3E/3G with `plot_loadings_on_mde()`, the styling
   used for 3J/3K/3L). Content matches; canvas size and the UMAP->MDE / K->GP
