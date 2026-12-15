@@ -397,7 +397,7 @@ class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span>
 <div class="tab-content">
 <div id="summary" class="tab-pane fade in active">
 <p>
-<strong>Last updated:</strong> 2026-12-14
+<strong>Last updated:</strong> 2026-12-15
 </p>
 <p>
 <strong>Checks:</strong> <span
@@ -529,15 +529,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreef63f21bcf2e0acfccde1a3ac5c80a9f4e8fbe12atargetblankf63f21ba">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreef4717fd8c9fce9d99f8b56af887ffea254eea4f7targetblankf4717fda">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/f63f21bcf2e0acfccde1a3ac5c80a9f4e8fbe12a" target="_blank">f63f21b</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/f4717fd8c9fce9d99f8b56af887ffea254eea4f7" target="_blank">f4717fd</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreef63f21bcf2e0acfccde1a3ac5c80a9f4e8fbe12atargetblankf63f21ba"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreef4717fd8c9fce9d99f8b56af887ffea254eea4f7targetblankf4717fda"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -547,7 +547,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/f63f21bcf2e0acfccde1a3ac5c80a9f4e8fbe12a" target="_blank">f63f21b</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/f4717fd8c9fce9d99f8b56af887ffea254eea4f7" target="_blank">f4717fd</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -561,13 +561,9 @@ depends on. Below is the status of the Git repository when the results
 were generated:
 </p>
 <pre><code>
-Ignored files:
-    Ignored:    data
-    Ignored:    experiments/
-    Ignored:    internal/
+Ignored files: 5 local entries (paths omitted)
 
-Untracked files:
-    Untracked:  Rplots.pdf
+Untracked files: 1 local entry (paths omitted)
 
 </code></pre>
 <p>
@@ -613,6 +609,41 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/f4717fd8c9fce9d99f8b56af887ffea254eea4f7/analysis/data_integration.Rmd" target="_blank">f4717fd</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-15
+</td>
+<td>
+Report matched GP correlations above 5% SNR for converged batch-aware
+projections
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/2d095e4810f8d0915538f1b149fd7c10efb7bb33/docs/data_integration.html" target="_blank">2d095e4</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-14
+</td>
+<td>
+Build the integration page with matching GP label thresholds
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -1560,9 +1591,10 @@ Document GP projection methods with per-figure code and captions
 <p>We projected cells from eight held-out ImmGenT batches and 17
 external studies onto the <a href="Methods_FlashierFit.html">200 ImmGenT
 gene programs (GPs)</a>. We evaluated the batch correction, examined how
-the projected loadings tracked cell composition, and compared five
-external spleen samples with matched cells pooled across four ImmGenT
-mice.</p>
+the projected loadings tracked cell composition, and compared eight
+external samples from three studies with matched ImmGenT populations in
+the <a href="#matched">spleen</a>, <a href="#colon">colon</a> and <a
+href="#armstrong">spleen after infection</a>.</p>
 <div id="method" class="section level2">
 <h2>Batch-aware projection</h2>
 <p>We keep the gene weights of all 200 reference GPs fixed and add
@@ -1575,36 +1607,135 @@ mice.</p>
   <span>+</span>
   <span><i>u</i><sub>b</sub> <i>v</i><sub>b</sub><sup>T</sup><small>Batch GP</small></span>
 </div>
-<p><strong>Reference projection (M1).</strong> We normalize each cell to
-3,021 RNA UMIs, apply <code>log1p</code> and retain genes shared with
-the reference. Starting from a ridge estimate (λ = 50) truncated at
-zero, we use empirical Bayes matrix factorization to estimate the 200
-nonnegative loadings <em>L</em><sub>b</sub> per cell. The gene weights
+<p><strong>Gene coverage.</strong> For each study, we take the union of
+the RNA feature lists from its input files and intersect that union with
+the 19,805 genes in the ImmGenT reference. Each cell contributes only
+measurements from its own file. A zero count for a listed gene is an
+observation. A gene absent from the feature list contributes nothing to
+the fit for that cell.</p>
+<p>The input files differed in gene coverage in three studies. A file
+defines which genes were observed, while a batch defines which cells
+share a correction GP. In each of these studies, all files share one
+batch GP.</p>
+<table>
+<colgroup>
+<col width="13%" />
+<col width="9%" />
+<col width="29%" />
+<col width="27%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Study</th>
+<th align="right">Cells</th>
+<th align="right">Fewest genes per file</th>
+<th align="right">Most genes per file</th>
+<th align="right">Genes in union</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">GSE129030</td>
+<td align="right">26,402</td>
+<td align="right">17,702</td>
+<td align="right">18,420</td>
+<td align="right">18,453</td>
+</tr>
+<tr class="even">
+<td align="left">GSE160055</td>
+<td align="right">17,000</td>
+<td align="right">10,527</td>
+<td align="right">14,095</td>
+<td align="right">14,832</td>
+</tr>
+<tr class="odd">
+<td align="left">GSE239558</td>
+<td align="right">11,878</td>
+<td align="right">18,420</td>
+<td align="right">18,749</td>
+<td align="right">18,779</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reference projection (M1).</strong> We divide each count by
+the cell’s total RNA UMI count before gene selection, multiply by 3,021
+and apply <code>log1p</code>. For each cell, we initialize the loadings
+by ridge regression (λ = 50) on the observed genes and truncate negative
+estimates at zero. We then estimate the 200 nonnegative loadings per
+cell by empirical Bayes matrix factorization. The gene weights
 <em>F</em>, loading priors and gene-specific residual standard
-deviations come from the ImmGenT fit and remain fixed.</p>
-<p><strong>Batch-aware projection (M2).</strong> We initialize the batch
-gene vector <em>v</em><sub>b</sub> with the mean M1 residual in batch
-<em>b</em>. We then update the reference loadings
-<em>L</em><sub>b</sub>, the signed weights <em>v</em><sub>b</sub> and
-the nonnegative batch loadings <em>u</em><sub>b</sub> jointly. A
-correction GP can load only on cells in its own batch. We estimate
-point-Laplace priors for its weights and point-exponential priors for
-its loadings from the query.</p>
-<p>Figures 1 and 2 use a limit of 100 sweeps per stage. Every M2 fit in
-this survey reached the limit before convergence. Figure 3 uses a
-separate fit that met the convergence criterion in both stages.</p>
-<p>Select <strong>Show</strong> above a figure to see its plotting code,
-or select the figure to open the PDF. The <a
+deviations from the ImmGenT fit stay fixed in both stages.</p>
+<p><strong>Batch-aware projection (M2).</strong> Starting from the M1
+loadings, we set <em>u</em><sub>b</sub> to one within batch <em>b</em>
+and initialize each entry of <em>v</em><sub>b</sub> with the mean M1
+residual among cells in that batch that report the gene. We jointly
+update <em>L</em><sub>b</sub>, the signed weights <em>v</em><sub>b</sub>
+and the nonnegative batch loadings <em>u</em><sub>b</sub>. A correction
+GP can load only on cells in its own batch. We estimate point-Laplace
+priors for its weights and point-exponential priors for its loadings
+from the query.</p>
+<p><strong>Convergence.</strong> All 25 fits met the stopping rule in
+both stages. We stopped when the increase in the evidence lower bound
+over one sweep was at most <em>N</em> × <em>P</em> × √ε, where
+<em>N</em> is the number of cells in the fit, <em>P</em> is the number
+of genes in its union and ε is double-precision machine epsilon. The <a
+href="assets/DataIntegration/projection-batches.csv">batch table</a>
+reports the number of sweeps in each stage. All figures use the same M2
+fits.</p>
+<p><strong>Reproduction.</strong> We ran the fits separately and
+retained the observation mask throughout initialization, fitting and
+evaluation of the objective. The code below shows the fit for studies
+with multiple feature lists. The <a
 href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_batch.py">plotting
-script</a> recreates all three figures from the two summary tables
-linked below.</p>
+script</a> recreates all five figures from the four linked CSV files.
+Select <strong>Show</strong> to inspect the code or select a figure to
+open its PDF.</p>
+<pre class="r"><code># coverage.csv stores genes by file. A one denotes a listed RNA feature,
+# including features with zero counts across all retained cells of that file.
+project_files &lt;- function(study, inputs, reference, dest) {
+    if (dir.exists(dest) &amp;&amp; length(list.files(dest))) stop(&quot;Choose a new fit directory.&quot;)
+    dir.create(dest, recursive = TRUE, showWarnings = FALSE)
+    md &lt;- read.csv(file.path(inputs, &quot;cells.csv&quot;), check.names = FALSE)
+    mask &lt;- as.matrix(read.csv(file.path(inputs, &quot;coverage.csv&quot;), row.names = 1,
+                               check.names = FALSE))
+    genes &lt;- rownames(mask)
+    F &lt;- reference$F[genes, , drop = FALSE]
+    sd &lt;- unname(reference$p$train_sd[genes])
+    Y &lt;- read_csc_binary(inputs)
+    stopifnot(!anyDuplicated(md$cell), !anyNA(md$file), ncol(Y) == nrow(mask),
+              identical(genes, rownames(F)), identical(colnames(F), paste0(&quot;GP&quot;, 1:200)))
+    a &lt;- design(Y, F, sd, reference$p$g_L_rescaled, mask, md$file)
+    L &lt;- ridge(a)
+    for (stage in c(&quot;M1&quot;, &quot;M2&quot;)) {
+        x &lt;- initial(a, L, batch = stage == &quot;M2&quot;)
+        fit &lt;- run_masked(a, x, stage, dest, limit = 30000L, interval = 200L)
+        fit$study &lt;- study
+        fit$stage &lt;- stage
+        fit$cell_id &lt;- md$cell
+        fit$genes &lt;- genes
+        fit$ord &lt;- a$ord
+        fit$observed &lt;- sum(a$counts)
+        saveRDS(fit, file.path(dest, paste0(stage, &quot;.rds&quot;)), compress = FALSE)
+        L &lt;- fit$state$L
+    }
+    # Restore the input order when returning the M2 reference loadings.
+    result &lt;- L[a$inv, , drop = FALSE]
+    dimnames(result) &lt;- list(md$cell, colnames(F))
+    invisible(result)
+}</code></pre>
+<pre class="r"><code>source(&quot;code/pipeline/masked_projection.R&quot;)
+ref &lt;- readRDS(&quot;experiments/projection_diagnosis/inputs/reference.rds&quot;)
+project_files(&quot;GSE160055&quot;, &quot;experiments/union_projection/inputs&quot;, ref,
+              &quot;experiments/refit/fit/GSE160055&quot;)</code></pre>
 <p><strong>Plotting setup</strong></p>
-<pre class="python"><code>&quot;&quot;&quot;Render the data integration companion figures from two aggregate CSV files.&quot;&quot;&quot;
+<pre class="python"><code>&quot;&quot;&quot;Render the data integration companion figures from per-batch and per-GP summaries.&quot;&quot;&quot;
 from pathlib import Path
 
 import matplotlib
 matplotlib.use(&quot;Agg&quot;)
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator, PercentFormatter
 import numpy as np
 import pandas as pd
@@ -1612,7 +1743,7 @@ import pandas as pd
 ASSETS = Path(&quot;analysis/assets/DataIntegration&quot;)
 INK, MUTED, GRID = &quot;#183348&quot;, &quot;#496477&quot;, &quot;#dee7eb&quot;
 HELD, EXTERNAL = &quot;#74479d&quot;, &quot;#087d79&quot;
-BLUE, ORANGE = &quot;#186394&quot;, &quot;#df681b&quot;
+BLUE = &quot;#186394&quot;
 COHORTS = [(&quot;Held-out&quot;, &quot;Held-out ImmGenT&quot;, HELD, &quot;s&quot;), (&quot;External&quot;, &quot;External&quot;, EXTERNAL, &quot;o&quot;)]
 plt.rcParams.update({&quot;pdf.fonttype&quot;: 42, &quot;font.size&quot;: 11, &quot;axes.labelcolor&quot;: INK,
                      &quot;text.color&quot;: INK, &quot;axes.titlecolor&quot;: INK, &quot;axes.titleweight&quot;: &quot;bold&quot;,
@@ -1624,16 +1755,139 @@ plt.rcParams.update({&quot;pdf.fonttype&quot;: 42, &quot;font.size&quot;: 11, &q
 
 def save(fig, path):
     fig.savefig(path, metadata={&quot;CreationDate&quot;: None, &quot;ModDate&quot;: None})
-    plt.close(fig)</code></pre>
+    plt.close(fig)
+
+
+batches = pd.read_csv(ASSETS / &quot;projection-batches.csv&quot;)
+assert batches.label.is_unique and not batches.isna().any().any()
+assert batches.cohort.value_counts().to_dict() == {&quot;Held-out&quot;: 8, &quot;External&quot;: 44}</code></pre>
 </div>
 <div id="correction" class="section level2">
 <h2>Figure 1. Batch correction GPs</h2>
 <p>We fit each of the eight held-out ImmGenT batches (IGT97–IGT104,
 69,583 cells) separately. For the external data, we fit one model per
 study across 44 batches and 317,806 cells in total. The median loading
-of the correction GP was <strong>1.05 in external batches</strong> and
+of the correction GP was <strong>1.03 in external batches</strong> and
 <strong>0.0133 in held-out batches</strong>. Median active-cell
-fractions were 7.25% and 0.105%.</p>
+fractions were 9.39% and 0.105%.</p>
+<pre class="r"><code># Rebuild the four aggregate tables from saved study fits and annotations.
+# Run at the repository root. The plotting script uses only the aggregate tables.
+root &lt;- &quot;experiments/adaptive_batch_query&quot;
+common &lt;- &quot;experiments/data_integration/convergence/fits&quot;
+masked &lt;- c(GSE129030 = &quot;experiments/union_projection&quot;,
+            GSE160055 = &quot;experiments/union_projection&quot;,
+            GSE239558 = &quot;experiments/integration_union_site&quot;)
+matched &lt;- &quot;experiments/gsm3691934_mean_loading/convergence&quot;
+assets &lt;- &quot;analysis/assets/DataIntegration&quot;
+gps &lt;- paste0(&quot;GP&quot;, seq_len(200))
+base &lt;- read.csv(file.path(root, &quot;results_per_batch/fixed_all52_igt_summary.csv&quot;))
+stopifnot(nrow(base) == 52L, !anyDuplicated(base$label))
+read_cells &lt;- function(folder) read.csv(gzfile(file.path(root, folder, &quot;cells.csv.gz&quot;)))
+combined &lt;- read_cells(&quot;inputs/GSE202543&quot;)
+held &lt;- combined[combined$cohort == &quot;Held-out&quot;, ]
+states &lt;- unique(held[c(&quot;cluster&quot;, &quot;state_group&quot;)])
+stopifnot(!anyDuplicated(states$cluster))
+
+study_data &lt;- function(study) {
+  b &lt;- base[base$study == study, ]
+  if (nrow(b) &gt; 1L) {
+    folder &lt;- file.path(root, &quot;fits/per_batch_fixed_multi_igt&quot;, study)
+    cells &lt;- read.csv(gzfile(file.path(folder, &quot;cells_igt.csv.gz&quot;)))
+    group &lt;- as.character(cells$IGT)
+  } else {
+    if (study %in% combined$batch) {
+      cells &lt;- combined[combined$batch == study, ]
+    } else if (study == &quot;GSE141895&quot;) {
+      cells &lt;- read_cells(&quot;inputs/GSE141895&quot;)
+      cells &lt;- cells[cells$batch == study, ]
+    } else {
+      cells &lt;- read_cells(file.path(&quot;inputs_ext_only&quot;, study))
+    }
+    group &lt;- cells$batch
+  }
+
+  # The masked solver groups rows by coverage pattern during backfitting.
+  varying &lt;- study %in% names(masked)
+  folder &lt;- if (varying) file.path(masked[[study]], &quot;fit&quot;, study) else file.path(common, study)
+  if (varying) {
+    path &lt;- file.path(masked[[study]], &quot;inputs&quot;, if (study == &quot;GSE160055&quot;) &quot;&quot; else study)
+    src &lt;- read.csv(file.path(path, &quot;cells.csv&quot;))
+    mask &lt;- read.csv(file.path(path, &quot;coverage.csv&quot;), row.names = 1, check.names = FALSE)
+    stopifnot(identical(src$cell, cells$cell), setequal(src$file, names(mask)),
+              all(rowSums(mask) &gt; 0), sum(rowSums(mask) == ncol(mask)) == unique(b$n_genes))
+    observed &lt;- unname(colSums(mask)[src$file])
+    n_genes &lt;- nrow(mask)
+  } else {
+    n_genes &lt;- unique(b$n_genes)
+    observed &lt;- rep(n_genes, nrow(cells))
+  }
+  sweeps &lt;- integer(2)
+  for (stage in c(&quot;M1&quot;, &quot;M2&quot;)) {
+    z &lt;- readRDS(file.path(folder, paste0(stage, &quot;.rds&quot;)))
+    gain &lt;- if (varying) z$trace$gain else z$trace$elbo_diff
+    stopifnot(isTRUE(z$converged), length(gain) == nrow(z$trace), length(gain) &gt; 0,
+              isTRUE(all.equal(z$tol, as.double(nrow(cells)) * n_genes * sqrt(.Machine$double.eps))),
+              tail(gain, 1) &gt;= 0, tail(gain, 1) &lt;= z$tol)
+    sweeps[if (stage == &quot;M1&quot;) 1L else 2L] &lt;- length(gain)
+    if (varying) {
+      stopifnot(identical(z$cell_id, cells$cell), identical(z$genes, rownames(mask)),
+                identical(sort(z$ord), seq_len(nrow(cells))), z$observed == sum(observed))
+    } else {
+      stopifnot(identical(rownames(z$L_ref), cells$cell), identical(colnames(z$L_ref), gps),
+                z$max_ref_F_err == 0)
+    }
+  }
+  if (varying) {
+    inv &lt;- order(z$ord)
+    L &lt;- z$state$L[inv, , drop = FALSE]
+    colnames(L) &lt;- gps
+    u &lt;- matrix(z$state$u[inv], ncol = 1)
+    v &lt;- matrix(z$state$v, ncol = 1)
+    levels &lt;- study
+  } else {
+    L &lt;- z$L_ref
+    u &lt;- z$L_batch
+    v &lt;- z$F_batch
+    levels &lt;- z$batch_levels
+    stopifnot(identical(colnames(u), paste0(&quot;Batch_&quot;, levels)), identical(colnames(u), colnames(v)))
+  }
+  stopifnot(identical(dim(L), c(nrow(cells), length(gps))), !anyDuplicated(cells$cell),
+            nrow(v) == n_genes, nrow(u) == nrow(cells), setequal(group, levels),
+            setequal(levels, b$igt), !anyNA(observed), all(is.finite(L)), min(L) &gt;= 0)
+  list(study = study, cells = cells, group = group, levels = levels, L = L, u = u, v = v,
+       file = if (varying) src$file, coverage = if (varying) mask,
+       n_genes = n_genes, observed = observed, sweeps = sweeps)
+}
+
+summarize_fit &lt;- function(study) {
+  b &lt;- base[base$study == study, ]
+  fit &lt;- study_data(study)
+  cells &lt;- fit$cells
+  state &lt;- cells$state_group
+  if (all(is.na(state) | state == &quot;&quot;)) {
+    state &lt;- states$state_group[match(cells$cluster, states$cluster)]
+  }
+  do.call(rbind, lapply(seq_len(nrow(b)), function(i) {
+    k &lt;- match(b$igt[i], fit$levels)
+    ix &lt;- which(fit$group == b$igt[i])
+    stopifnot(all(fit$u[-ix, k] == 0), length(ix) == b$n_cells[i])
+    loading &lt;- fit$u[ix, k] * sqrt(sum(fit$v[, k]^2))
+    lineage &lt;- cells$lineage[ix]
+    means &lt;- colMeans(fit$L[ix, c(&quot;GP26&quot;, &quot;GP30&quot;, &quot;GP58&quot;, &quot;GP68&quot;)])
+    data.frame(b[i, c(&quot;label&quot;, &quot;cohort&quot;, &quot;study&quot;, &quot;igt&quot;)],
+               n_genes = fit$n_genes, n_cells = length(ix),
+               observed_min = min(fit$observed[ix]), observed_max = max(fit$observed[ix]),
+               M1_sweeps = fit$sweeps[1], M2_sweeps = fit$sweeps[2],
+               batch_mean = mean(loading), batch_active = mean(loading &gt; 0.1 * max(loading)),
+               activated = mean(state[ix] %in% &quot;activated&quot;),
+               unassigned = mean(is.na(state[ix]) | state[ix] == &quot;&quot;),
+               Tz = mean(lineage == &quot;Tz&quot;), CD8 = mean(lineage == &quot;CD8&quot;),
+               Treg = mean(lineage == &quot;Treg&quot;), t(means))
+  }))
+}
+batches &lt;- do.call(rbind, lapply(unique(base$study), summarize_fit))
+stopifnot(!anyNA(batches), nrow(batches) == 52L, sum(batches$n_cells) == 387389L)
+write.csv(batches, file.path(assets, &quot;projection-batches.csv&quot;), row.names = FALSE)</code></pre>
 <pre class="python"><code>def correction(batches):
     # Each batch has its own fitted gene vector. The input uses unit-norm vectors.
     fig, axes = plt.subplots(1, 2, figsize=(11, 12.4), sharey=True)
@@ -1683,7 +1937,11 @@ fractions were 7.25% and 0.105%.</p>
     axes[0].set_ylim(positions[-1]+.75, -.7)
     fig.text(.5, .009, &quot;Logarithmic axes    ·    Dashed lines mark cohort medians    ·    TM = Tabula Muris&quot;,
              ha=&quot;center&quot;, color=MUTED, fontsize=10)
-    return fig</code></pre>
+    return fig
+
+
+if __name__ == &quot;__main__&quot;:
+    save(correction(batches), ASSETS / &quot;batch-correction.pdf&quot;)</code></pre>
 <p><a href="assets/DataIntegration/batch-correction.pdf"><img
 src="assets/DataIntegration/batch-correction.png"
 alt="Mean loading and active-cell fraction for each of 8 held-out and 44 external batch correction GPs." /></a></p>
@@ -1712,7 +1970,7 @@ have higher mean <a href="FigureS3.html#figs3b">GP26</a> loadings. Mean
 href="FigureS2.html#figs2b">GP58</a> and GP68 loadings tracked the
 proportions of Tz, CD8 and regulatory T cells, respectively. The
 strongest association across the 52 batches was between GP68 and the
-regulatory T-cell fraction (<em>r</em> = 0.878).</p>
+regulatory T-cell fraction (<em>r</em> = 0.880).</p>
 <pre class="python"><code>def composition(batches):
     pairs = [(&quot;GP26&quot;, &quot;activated&quot;, &quot;Effector / activated cells&quot;),
              (&quot;GP30&quot;, &quot;Tz&quot;, &quot;Tz cells&quot;),
@@ -1751,7 +2009,11 @@ regulatory T-cell fraction (<em>r</em> = 0.878).</p>
         ax.yaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 2.5, 5, 10]))
     fig.legend(*axes[0, 0].get_legend_handles_labels(), ncol=3, loc=&quot;upper center&quot;,
                bbox_to_anchor=(.52, .996), handletextpad=.55, columnspacing=1.8, fontsize=11.5)
-    return fig</code></pre>
+    return fig
+
+
+if __name__ == &quot;__main__&quot;:
+    save(composition(batches), ASSETS / &quot;reference-loadings.pdf&quot;)</code></pre>
 <p><a href="assets/DataIntegration/reference-loadings.pdf"><img
 src="assets/DataIntegration/reference-loadings.png"
 alt="Mean loadings of GP26, GP30, GP58 and GP68 versus the corresponding cell fractions. A gray line shows the pooled linear fit in each panel." /></a></p>
@@ -1775,186 +2037,468 @@ in the denominator.</p>
 summaries for Figures 1 and 2 (CSV)</a></p>
 </div>
 <div id="matched" class="section level2">
-<h2>Figure 3. Matched spleen T cells</h2>
-<p>We projected all 26,402 cells from <a
-href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE129030">GSE129030</a>
-together as one batch. The evidence lower bound (ELBO) met the
-convergence criterion after 1,351 sweeps in M1 and 115 in M2. Five of
-the seven samples had a baseline spleen counterpart in ImmGenT. We
-omitted the two samples activated ex vivo from the comparison. All five
-rows share the same fit.</p>
-<p><strong>Matching.</strong> We used four baseline spleen samples from
-8-week-old male C57BL/6 mice. ImmGenT used broader sorting gates (allT
-for I11H2 and I12H2, CD45p for I30H1 and I55H18). To approximate the
-external sorts, we applied the same lineage filters to both datasets. We
-excluded γδ T cells for the TCRαβ+ comparison, included regulatory T
-cells in the CD4 comparison and selected CD8 cells for the CD8
-comparison. For both double-negative (DN) samples, we retained only
-cells annotated as DN, excluding Tz and γδ T cells.</p>
-<p><strong>Pooling.</strong> Within each row, we pooled the matched
-ImmGenT cells across mice and gave each cell equal weight. For example,
-the four mice contributed 44, 34, 29 and 4 DN cells. The last mouse
-contributes 4 of 111 cells (3.6%) to both DN comparisons. We summarized
-each external sample separately.</p>
-<p><strong>Batch association.</strong> We ranked the 200 reference GPs
-by the fraction of loading variance explained by batch (IGT) in 47,253
-standard-spleen cells across 35 ImmGenT batches, as in <a
-href="FigureS1.html#figs1c">Extended Data Fig. 1c</a>. We used this
-ImmGenT ranking to highlight the same 12 GPs in every panel.</p>
-<pre class="python"><code># Label centers in % of the column&#39;s plotting range. Only the text moves.
-# Manual callouts separate closely spaced points without jittering their values.
+<h2>Matched samples</h2>
+<p>We compared eight samples from three studies with ImmGenT cells
+matched by tissue, condition and annotated lineage. Each row summarizes
+one external sample and its ImmGenT counterpart. We pooled cells across
+matched ImmGenT samples and gave each cell equal weight within its
+dataset. Rows that share a study fit or an ImmGenT reference are
+dependent.</p>
+<p><strong>Reading Figures 3–5.</strong> Each point is one reference GP,
+with ImmGenT on the horizontal axis and the external sample on the
+vertical axis. The dashed line marks equality. The left panel shows the
+fraction of cells with loading above 10% of the GP’s maximum across
+634,037 non-thymocyte ImmGenT training cells. Both datasets use this
+same cutoff. The right panel shows mean loading across all included
+cells. We label each GP whose value exceeds <strong>0.25 on either
+axis</strong> in that panel.</p>
+<p><strong>Projection QC.</strong> For each GP and external sample, we
+compare variation in the training loadings with the uncertainty in
+estimating one cell’s loading from the genes available in that sample.
+We define the signal-to-noise ratio as <strong>SNR = training loading SD
+/ query SE</strong>. The numerator is the sample standard deviation of
+the GP’s fitted loadings across the same 634,037 training cells,
+including cells with zero loading.</p>
+<p>To compute the query SE, we restrict the reference weights to the
+genes observed in the external file and divide each gene’s weights by
+its reference residual SD. We regress each GP’s standardized weights on
+the other 199 GPs without an intercept. The reciprocal square root of
+the residual sum of squares gives the theoretical SE for a single cell
+under unconstrained weighted least squares. This calculation omits the
+loading prior, the nonnegativity constraint and the fitted batch GP.</p>
+<pre class="r"><code># Use the same training population for loading SDs and activity cutoffs.
+meta &lt;- readRDS(&quot;experiments/external_query/meta/training_cell_meta.rds&quot;)
+atlas &lt;- readRDS(&quot;data/L_pm_filtered.rds&quot;)
+idx &lt;- match(rownames(atlas), rownames(meta))
+stopifnot(identical(colnames(atlas), paste0(&quot;K&quot;, 1:200)), !anyNA(idx), !anyDuplicated(idx))
+train &lt;- which(meta$annotation_level1[idx] != &quot;thymocyte&quot;)
+stopifnot(length(train) == 634037L)
+training_sd &lt;- vapply(seq_along(gps), function(k) sd(atlas[train, k]), numeric(1))
+stopifnot(all(is.finite(training_sd) &amp; training_sd &gt; 0))
+
+# The residual sum of squares for each standardized GP after fitting the
+# other 199 equals the reciprocal diagonal of the inverse Gram matrix.
+model &lt;- readRDS(&quot;experiments/projection_diagnosis/inputs/reference.rds&quot;)
+sd_ref &lt;- model$p$train_sd[rownames(model$F)]
+stopifnot(identical(colnames(model$F), gps), nrow(model$F) == 19805L,
+          all(is.finite(sd_ref) &amp; sd_ref &gt; 0), !anyDuplicated(rownames(model$F)))
+W &lt;- sweep(model$F, 1, sd_ref, &quot;/&quot;)
+information &lt;- function(w) {
+  # For W = QR, invert R&#39;R via the triangular factor.
+  decomp &lt;- qr(w)
+  stopifnot(decomp$rank == ncol(w), identical(decomp$pivot, seq_len(ncol(w))))
+  1 / diag(chol2inv(qr.R(decomp)))
+}
+full_info &lt;- information(W)
+projection_qc &lt;- function(fit, gsm, query) {
+  if (!is.null(fit$coverage)) {
+    stopifnot(all(fit$file[query] == gsm), gsm %in% names(fit$coverage))
+    genes &lt;- rownames(fit$coverage)[fit$coverage[[gsm]] == 1L]
+  } else {
+    # GSE164978 provides one expression matrix for the entire study.
+    stopifnot(fit$study == &quot;GSE164978&quot;)
+    genes &lt;- readLines(file.path(root, &quot;inputs_ext_only&quot;, fit$study, &quot;genes.txt&quot;))
+  }
+  stopifnot(!anyDuplicated(genes), all(genes %in% rownames(W)),
+            all(fit$observed[query] == length(genes)))
+  file_info &lt;- information(W[genes, , drop = FALSE])
+  score &lt;- file_info / full_info
+  stopifnot(all(is.finite(score)), all(score &gt; 0 &amp; score &lt;= 1 + 1e-10))
+  # The query SE refers to one cell. Both panels use the same GP subset.
+  query_se &lt;- 1 / sqrt(file_info)
+  snr &lt;- training_sd / query_se
+  data.frame(qc_score = pmin(score, 1), query_se = query_se,
+             training_sd = training_sd, snr = snr, passes_snr = snr &gt; 0.05)
+}</code></pre>
+<p><strong>Correlations.</strong> Each panel reports Pearson <em>r</em>
+across all 200 GPs and again for <strong>blue points (SNR &gt;
+5%)</strong>. Orange points have SNR ≤ 5%. We use the same subset for
+both panels of a sample and give each included GP equal weight. The
+exploratory 5% cutoff applies after projection. It leaves the fitted
+loadings and the definition of an active cell unchanged.</p>
+<pre class="r"><code>read_gp &lt;- function(file) {
+  tab &lt;- read.csv(file.path(matched, file), row.names = &quot;GP&quot;)
+  stopifnot(setequal(rownames(tab), gps))
+  tab[gps, ]
+}
+overlap &lt;- read_gp(&quot;batch_overlap.csv&quot;)
+props &lt;- read_gp(&quot;active_cells.csv&quot;)
+stopifnot(all(overlap$rank_IGT == rank(-overlap$IGT)), all(props$threshold == 0.1))
+spleen &lt;- c(&quot;I11H2&quot;, &quot;I12H2&quot;, &quot;I30H1&quot;, &quot;I55H18&quot;)
+colon &lt;- c(&quot;I9H9&quot;, &quot;I20H7&quot;, &quot;I20H10&quot;, &quot;I101H16&quot;)
+meta &lt;- meta[meta$IGTHT %in% c(spleen, colon[1:3], &quot;I36H2&quot;) &amp; rownames(meta) %in% rownames(atlas), ]
+atlas &lt;- atlas[rownames(meta), ]
+colnames(atlas) &lt;- gps
+stopifnot(identical(rownames(atlas), rownames(meta)),
+          all(meta$condition_detailed == ifelse(meta$IGTHT == &quot;I36H2&quot;, &quot;LCMVarm_D7&quot;, &quot;baseline&quot;)),
+          all(meta$organ_simplified == ifelse(meta$IGTHT %in% colon, &quot;colon LP&quot;, &quot;spleen&quot;)))
+ref &lt;- data.frame(id = as.character(meta$IGTHT), lineage = as.character(meta$annotation_level1))
+h &lt;- study_data(&quot;IGT101&quot;)
+ix &lt;- h$cells$sample_id %in% &quot;I101H16&quot;
+atlas &lt;- rbind(atlas, h$L[ix, ])
+ref &lt;- rbind(ref, data.frame(id = &quot;I101H16&quot;, lineage = h$cells$lineage[ix]))
+stopifnot(nrow(atlas) == nrow(ref), !anyDuplicated(rownames(atlas)))
+
+summarize_cells &lt;- function(x) {
+  stopifnot(nrow(x) &gt; 0L)
+  data.frame(active = colMeans(sweep(x, 2, props$cutoff, &quot;&gt;&quot;)), mean = colMeans(x))
+}
+compare &lt;- function(fit, gsm, population, gate, mice, sample_id = NULL) {
+  cells &lt;- fit$cells
+  sample &lt;- if (is.null(sample_id)) startsWith(cells$sample_id, paste0(&quot;Batch1_&quot;, gsm, &quot;_&quot;)) else
+    cells$sample_id == sample_id
+  query &lt;- sample &amp; cells$lineage %in% gate
+  reference &lt;- ref$id %in% mice &amp; ref$lineage %in% gate
+  q &lt;- summarize_cells(fit$L[query, ])
+  a &lt;- summarize_cells(atlas[reference, ])
+  observed &lt;- unique(fit$observed[query])
+  stopifnot(length(observed) == 1L)
+  tab &lt;- data.frame(GSM = gsm, population = population, n_projected = sum(sample),
+                    n_query = sum(query), n_atlas = sum(reference), observed_genes = observed,
+                    GP = gps, projection_qc(fit, gsm, query),
+                    IGT_eta2 = overlap$IGT, IGT_rank = overlap$rank_IGT,
+                    cutoff = props$cutoff, active_query = q$active, active_atlas = a$active,
+                    mean_query = q$mean, mean_atlas = a$mean)
+  for (mouse in mice) {
+    keep &lt;- reference &amp; ref$id == mouse
+    m &lt;- summarize_cells(atlas[keep, ])
+    tab[[paste0(&quot;n_&quot;, mouse)]] &lt;- sum(keep)
+    tab[[paste0(&quot;active_&quot;, mouse)]] &lt;- m$active
+    tab[[paste0(&quot;mean_&quot;, mouse)]] &lt;- m$mean
+  }
+  tab
+}
+save_profiles &lt;- function(table, study, name) {
+  stopifnot(!anyNA(table), all(table(table$GSM, table$GP) == 1L))
+  write.csv(data.frame(study = study, table), file.path(assets, paste0(&quot;matched-&quot;, name, &quot;.csv&quot;)),
+            row.names = FALSE)
+}</code></pre>
+<pre class="python"><code># Label centers in axes coordinates. Point locations always come from the CSV.
 LABELS = {
-    &quot;GSM3691934&quot;: {
-        &quot;active&quot;: {166: (10, 92), 74: (43, 4), 80: (45, 15), 4: (35, 98),
-                   58: (38, 36), 32: (38, 71), 51: (43, 55), 41: (69, 45),
-                   43: (70, 82), 49: (81, 10), 171: (111, 93), 1: (93, 100)},
-        &quot;mean&quot;: {4: (13, 61), 1: (82, 57)}
+    (&quot;GSM3691934&quot;, &quot;active&quot;): {
+        &quot;GP41&quot;: (0.58372, 0.50001), &quot;GP1&quot;: (0.92289, 0.97300), &quot;GP4&quot;: (0.43126, 0.75876),
+        &quot;GP32&quot;: (0.47543, 0.66562), &quot;GP51&quot;: (0.50519, 0.56929), &quot;GP58&quot;: (0.47381, 0.41056),
+        &quot;GP74&quot;: (0.34439, 0.11004), &quot;GP80&quot;: (0.36699, 0.20125), &quot;GP171&quot;: (0.94657, 0.87777),
+        &quot;GP43&quot;: (0.75073, 0.81426), &quot;GP49&quot;: (0.85970, 0.14547), &quot;GP166&quot;: (0.22723, 0.91755),
     },
-    &quot;GSM3691937&quot;: {
-        &quot;active&quot;: {166: (10, 95), 80: (40, 12), 74: (45, 3), 32: (34, 58),
-                   4: (36, 98), 51: (68, 60), 41: (71, 46), 43: (74, 89),
-                   49: (83, 11), 171: (111, 93), 1: (93, 100)},
-        &quot;mean&quot;: {166: (14, 46), 4: (21, 66), 49: (60, 27), 1: (82, 56)}
+    (&quot;GSM3691934&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (0.71641, 0.59393),
     },
-    &quot;GSM3691938&quot;: {
-        &quot;active&quot;: {166: (10, 95), 74: (38, 0), 80: (50, 13), 4: (35, 98),
-                   51: (35, 44), 32: (43, 73), 41: (64, 37), 43: (64, 91),
-                   49: (80, 10), 58: (89, 100), 171: (111, 91), 1: (109, 100)},
-        &quot;mean&quot;: {166: (14, 60), 4: (28, 52), 1: (81, 53), 58: (83, 69)}
+    (&quot;GSM3691935&quot;, &quot;active&quot;): {
+        &quot;GP32&quot;: (0.82549, 0.88515), &quot;GP80&quot;: (0.89093, 0.79043), &quot;GP58&quot;: (0.73323, 0.85177),
+        &quot;GP1&quot;: (0.92289, 0.97444), &quot;GP9&quot;: (0.28586, 0.05270), &quot;GP25&quot;: (0.28222, 0.20584),
+        &quot;GP43&quot;: (0.71998, 0.79152), &quot;GP127&quot;: (0.32280, 0.14064), &quot;GP171&quot;: (0.91528, 0.71791),
+        &quot;GP22&quot;: (0.48512, 0.38694), &quot;GP29&quot;: (0.55005, 0.33516), &quot;GP41&quot;: (0.67180, 0.57936),
+        &quot;GP51&quot;: (0.56629, 0.48356), &quot;GP4&quot;: (0.35526, 0.59110), &quot;GP30&quot;: (0.45266, 0.13122),
+        &quot;GP35&quot;: (0.11989, 0.73342), &quot;GP49&quot;: (0.78542, 0.12325), &quot;GP166&quot;: (0.25787, 0.95163),
     },
-    &quot;GSM3691935&quot;: {
-        &quot;active&quot;: {35: (18, 79), 166: (13, 97), 9: (35, -7), 25: (25, 27),
-                   127: (43, 17), 4: (42, 98), 30: (55, 5), 22: (40, 34),
-                   29: (65, 35), 51: (48, 55), 41: (78, 54), 43: (66, 86),
-                   49: (91, 10), 58: (78, 77), 32: (84, 96), 80: (108, 86),
-                   171: (108, 78), 1: (109, 100)},
-        &quot;mean&quot;: {166: (13, 52), 4: (20, 67), 80: (54, 40), 1: (88, 60)}
+    (&quot;GSM3691935&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (0.76600, 0.62554), &quot;GP32&quot;: (0.46673, 0.53364), &quot;GP80&quot;: (0.60635, 0.44093),
+        &quot;GP166&quot;: (0.17744, 0.61374),
     },
-    &quot;GSM4849476&quot;: {
-        &quot;active&quot;: {11: (10, 67), 63: (0, 47), 35: (7, 91), 101: (36, 40),
-                   166: (30, 93), 9: (17, 5), 25: (31, -6), 127: (42, 16),
-                   4: (44, -3), 30: (54, 8), 22: (40, 34), 29: (47, 61),
-                   51: (67, 37), 41: (69, 69), 43: (86, 59), 49: (91, 0),
-                   58: (73, 81), 32: (98, 76), 80: (83, 96), 171: (107, 91),
-                   1: (109, 100)},
-        &quot;mean&quot;: {35: (18, 58), 80: (54, 58), 1: (88, 75)}
-    }
+    (&quot;GSM3691937&quot;, &quot;active&quot;): {
+        &quot;GP32&quot;: (0.43109, 0.61020), &quot;GP51&quot;: (0.51871, 0.59693), &quot;GP1&quot;: (0.92289, 0.97414),
+        &quot;GP4&quot;: (0.44257, 0.72314), &quot;GP41&quot;: (0.60790, 0.51303), &quot;GP74&quot;: (0.37598, 0.10594),
+        &quot;GP80&quot;: (0.32163, 0.18446), &quot;GP171&quot;: (0.94775, 0.87007), &quot;GP43&quot;: (0.79517, 0.87488),
+        &quot;GP49&quot;: (0.87070, 0.14035), &quot;GP166&quot;: (0.22647, 0.93154),
+    },
+    (&quot;GSM3691937&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (0.71824, 0.58983), &quot;GP49&quot;: (0.51419, 0.25965), &quot;GP166&quot;: (0.17369, 0.55625),
+    },
+    (&quot;GSM3691938&quot;, &quot;active&quot;): {
+        &quot;GP1&quot;: (0.92289, 0.97392), &quot;GP51&quot;: (0.46204, 0.40236), &quot;GP58&quot;: (0.89265, 0.92077),
+        &quot;GP171&quot;: (0.94609, 0.87229), &quot;GP4&quot;: (0.42585, 0.58200), &quot;GP41&quot;: (0.54555, 0.42728),
+        &quot;GP32&quot;: (0.52236, 0.74687), &quot;GP43&quot;: (0.71621, 0.89610), &quot;GP49&quot;: (0.84834, 0.14505),
+        &quot;GP74&quot;: (0.31028, 0.08008), &quot;GP80&quot;: (0.40638, 0.19581), &quot;GP166&quot;: (0.23034, 0.93367),
+    },
+    (&quot;GSM3691938&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (0.70497, 0.55764), &quot;GP58&quot;: (0.86776, 0.70593), &quot;GP166&quot;: (0.17572, 0.56161),
+    },
+    (&quot;GSM4849476&quot;, &quot;active&quot;): {
+        &quot;GP25&quot;: (0.28222, 0.20977), &quot;GP32&quot;: (0.79994, 0.87427), &quot;GP4&quot;: (0.35526, 0.19270),
+        &quot;GP127&quot;: (0.32280, 0.10472), &quot;GP1&quot;: (0.92359, 0.97654), &quot;GP9&quot;: (0.27410, 0.03153),
+        &quot;GP80&quot;: (0.83812, 0.94348), &quot;GP171&quot;: (0.92674, 0.91323), &quot;GP15&quot;: (0.24975, 0.34579),
+        &quot;GP30&quot;: (0.45266, 0.18477), &quot;GP43&quot;: (0.73339, 0.82185), &quot;GP58&quot;: (0.83583, 0.81933),
+        &quot;GP101&quot;: (0.25787, 0.26697), &quot;GP22&quot;: (0.48512, 0.38361), &quot;GP23&quot;: (0.09554, 0.34091),
+        &quot;GP29&quot;: (0.55005, 0.62881), &quot;GP35&quot;: (0.11989, 0.96246), &quot;GP41&quot;: (0.67180, 0.58781),
+        &quot;GP51&quot;: (0.56629, 0.36287), &quot;GP63&quot;: (0.06308, 0.47876), &quot;GP166&quot;: (0.25787, 0.91413),
+        &quot;GP11&quot;: (0.05496, 0.65382), &quot;GP49&quot;: (0.78542, 0.07985),
+    },
+    (&quot;GSM4849476&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (0.76600, 0.69596), &quot;GP35&quot;: (0.13174, 0.61327), &quot;GP80&quot;: (0.60635, 0.52987),
+    },
+    (&quot;GSM4859308&quot;, &quot;active&quot;): {
+        &quot;GP23&quot;: (0.18620, 0.34996), &quot;GP79&quot;: (0.27182, 0.34663), &quot;GP152&quot;: (0.24106, 0.21530),
+        &quot;GP93&quot;: (0.06068, 0.37323), &quot;GP95&quot;: (0.05486, 0.31255), &quot;GP148&quot;: (0.05569, 0.25187),
+        &quot;GP90&quot;: (0.18121, 0.26600), &quot;GP19&quot;: (0.19618, 0.16791), &quot;GP27&quot;: (0.40701, 0.34386),
+        &quot;GP26&quot;: (0.29246, 0.40813), &quot;GP72&quot;: (0.38123, 0.46592), &quot;GP80&quot;: (0.42028, 0.27528),
+        &quot;GP6&quot;: (0.49922, 0.43273), &quot;GP170&quot;: (0.38313, 0.18784), &quot;GP32&quot;: (0.42056, 0.60086),
+        &quot;GP41&quot;: (0.53939, 0.60337), &quot;GP43&quot;: (0.66665, 0.38106), &quot;GP58&quot;: (0.29374, 0.45201),
+        &quot;GP63&quot;: (0.49213, 0.34409), &quot;GP49&quot;: (0.67845, 0.29226), &quot;GP166&quot;: (0.78293, 0.32315),
+        &quot;GP1&quot;: (0.95179, 0.90337), &quot;GP4&quot;: (0.66244, 0.89233), &quot;GP11&quot;: (0.73098, 0.54719),
+        &quot;GP35&quot;: (0.62732, 0.68405), &quot;GP51&quot;: (0.75121, 0.82761), &quot;GP171&quot;: (0.94224, 0.77344),
+        &quot;GP25&quot;: (0.43685, 0.75738),
+    },
+    (&quot;GSM4859308&quot;, &quot;mean&quot;): {
+        &quot;GP49&quot;: (0.35014, 0.43816), &quot;GP108&quot;: (0.05929, 0.60828), &quot;GP1&quot;: (0.49056, 0.43278),
+        &quot;GP4&quot;: (0.41120, 0.49411), &quot;GP51&quot;: (0.35986, 0.55149), &quot;GP70&quot;: (0.10173, 0.52874),
+        &quot;GP113&quot;: (0.16603, 0.58577), &quot;GP78&quot;: (0.05860, 0.67545), &quot;GP19&quot;: (0.04686, 0.45376),
+        &quot;GP25&quot;: (0.26204, 0.46299), &quot;GP11&quot;: (0.46063, 0.37237), &quot;GP186&quot;: (0.05860, 0.96800),
+    },
+    (&quot;GSM4859313&quot;, &quot;active&quot;): {
+        &quot;GP27&quot;: (0.37140, 0.29726), &quot;GP80&quot;: (0.47310, 0.29524), &quot;GP26&quot;: (0.26380, 0.32632),
+        &quot;GP58&quot;: (0.34415, 0.25321), &quot;GP170&quot;: (0.37168, 0.16256), &quot;GP25&quot;: (0.46101, 0.40538),
+        &quot;GP135&quot;: (0.29611, 0.39240), &quot;GP152&quot;: (0.25425, 0.28094), &quot;GP6&quot;: (0.54420, 0.35818),
+        &quot;GP35&quot;: (0.65148, 0.56944), &quot;GP43&quot;: (0.66665, 0.72250), &quot;GP72&quot;: (0.38123, 0.08265),
+        &quot;GP4&quot;: (0.70742, 0.64728), &quot;GP41&quot;: (0.53939, 0.46527), &quot;GP51&quot;: (0.75121, 0.55954),
+        &quot;GP1&quot;: (0.96324, 0.90490), &quot;GP11&quot;: (0.73098, 0.35216), &quot;GP23&quot;: (0.17728, 0.34145),
+        &quot;GP32&quot;: (0.42056, 0.59767), &quot;GP63&quot;: (0.48068, 0.12472), &quot;GP166&quot;: (0.72227, 0.83819),
+        &quot;GP171&quot;: (0.94224, 0.82067), &quot;GP49&quot;: (0.67845, 0.24093),
+    },
+    (&quot;GSM4859313&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (0.50231, 0.45089), &quot;GP11&quot;: (0.46063, 0.30148),
+    },
+    (&quot;GSM5024050&quot;, &quot;active&quot;): {
+        &quot;GP5&quot;: (0.12138, 0.36662), &quot;GP15&quot;: (0.16649, 0.48734), &quot;GP21&quot;: (0.10635, 0.43437),
+        &quot;GP118&quot;: (0.22396, 0.40028), &quot;GP1&quot;: (0.92289, 0.97737), &quot;GP32&quot;: (0.87659, 0.92306),
+        &quot;GP51&quot;: (0.12138, 0.74647), &quot;GP171&quot;: (0.94775, 0.87861), &quot;GP181&quot;: (0.69147, 0.57143),
+        &quot;GP9&quot;: (0.29724, 0.03339), &quot;GP23&quot;: (0.11942, 0.62506), &quot;GP41&quot;: (0.58817, 0.48644),
+        &quot;GP49&quot;: (0.31359, 0.12621), &quot;GP58&quot;: (0.81307, 0.64171), &quot;GP166&quot;: (0.26390, 0.75931),
+        &quot;GP4&quot;: (0.39073, 0.51648), &quot;GP10&quot;: (0.78496, 0.72095), &quot;GP25&quot;: (0.77711, 0.97751),
+        &quot;GP26&quot;: (0.51887, 0.39229), &quot;GP43&quot;: (0.45807, 0.16507), &quot;GP80&quot;: (0.69343, 0.38431),
+    },
+    (&quot;GSM5024050&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (0.71957, 0.61455), &quot;GP10&quot;: (0.54728, 0.32008), &quot;GP25&quot;: (0.41134, 0.70771),
+        &quot;GP32&quot;: (0.82595, 0.76469),
+    },
 }
 
-
-def label_gps(ax, gsm, metric, limit, threshold, x, y, top):
-    selected = x.index[(x &gt; threshold) | (y &gt; threshold)]
-    positions = LABELS[gsm][metric]
-    assert set(selected) == {f&quot;GP{k}&quot; for k in positions}
-    for gp in selected:
-        tx, ty = positions[int(gp[2:])]
-        color = &quot;#ad490e&quot; if top[gp] else BLUE
-        ax.annotate(gp, (x[gp], y[gp]), xytext=(tx * limit / 100, ty * limit / 100),
-                    ha=&quot;center&quot;, va=&quot;center&quot;, color=color, fontsize=7.8, zorder=5,
-                    bbox=dict(facecolor=&quot;white&quot;, alpha=.92, edgecolor=&quot;none&quot;, pad=.3),
-                    arrowprops=dict(arrowstyle=&quot;-&quot;, color=color, alpha=.75, lw=.55,
-                                    shrinkA=.8, shrinkB=2.1))
+SNR_CUTOFF = .05
+THRESHOLD = f&quot;{SNR_CUTOFF:.0%}&quot;
+PASS, LOW = &quot;#286a98&quot;, &quot;#c54b11&quot;
 
 
-def matched(profiles):
-    # Five queries from one projection, with a common ImmGenT batch ranking.
-    samples = [&quot;GSM3691934&quot;, &quot;GSM3691937&quot;, &quot;GSM3691938&quot;, &quot;GSM3691935&quot;, &quot;GSM4849476&quot;]
-    mice = [&quot;I11H2&quot;, &quot;I12H2&quot;, &quot;I30H1&quot;, &quot;I55H18&quot;]
-    assert set(profiles.GSM) == set(samples)
-    assert profiles.groupby(&quot;GP&quot;)[[&quot;IGT_eta2&quot;, &quot;IGT_rank&quot;, &quot;cutoff&quot;]].nunique().eq(1).all().all()
-    fig, axes = plt.subplots(len(samples), 2, figsize=(9.5, 19.5))
-    fig.subplots_adjust(left=.224, right=.984, bottom=.052, top=.888, hspace=.355, wspace=.35)
-    fig.text(.032, .976, &quot;GSE129030    /    M2    /    POOLED CELLS&quot;, color=BLUE, weight=&quot;bold&quot;)
-    fig.text(.032, .951, &quot;Matched spleen T cells&quot;, weight=&quot;bold&quot;, fontsize=19)
-    metrics = [(&quot;active&quot;, &quot;Active-cell fraction&quot;, 1., .25), (&quot;mean&quot;, &quot;Mean loading&quot;, .5, .25)]
+def matched_panel(ax, t, metric, colon):
+    x = t[metric + &quot;_atlas&quot;].to_numpy()
+    y = t[metric + &quot;_query&quot;].to_numpy()
+    keep = t.passes_snr.to_numpy()
+    low = ~keep
+    assert len(t) == 200 and t.GP.is_unique
+    # Identical transforms on the two axes keep the equality line diagonal.
+    if metric == &quot;active&quot;:
+        ticks = np.linspace(0, 1, 5)
+    elif colon:
+        ticks = np.array([0, .05, .1, .25, .5, 1., 2., 4.])
+    else:
+        ticks = np.arange(7 if t.study.iloc[0] == &quot;GSE164978&quot; else 6) / 10
+    assert min(x.min(), y.min()) &gt;= 0 and max(x.max(), y.max()) &lt;= ticks[-1]
+
+    def scale(z):
+        if metric == &quot;mean&quot; and colon:
+            return np.arcsinh(z / .065) / np.arcsinh(ticks[-1] / .065)
+        return z / ticks[-1]
+
+    left = -.145 if metric == &quot;active&quot; and colon else -.052
+    ax.set_aspect(&quot;equal&quot;)
+    ax.set_xlim(left, 1.058)
+    ax.set_ylim(-.052, 1.006 - left)
+    labels = [f&quot;{v:g}&quot; if metric == &quot;mean&quot; else f&quot;{v:.2f}&quot; for v in ticks]
+    ax.set_xticks(scale(ticks), labels)
+    ax.set_yticks(scale(ticks), labels)
+    ax.tick_params(length=2.7, pad=3, labelsize=9.15)
+    ax.grid(True, color=&quot;#e7eff4&quot;, lw=.78)
+    ax.plot([0, 1], [0, 1], ls=(0, (4, 2.6)), color=&quot;#8399ab&quot;, lw=1.1, zorder=1)
+    ax.set_ylabel(&quot;External&quot;, labelpad=5, fontsize=10.5)
+    ax.set_xlabel(&quot;ImmGenT  ·  pooled cells&quot;, labelpad=5, fontsize=10.5)
+    # Draw flagged GPs last so that their color remains visible near the origin.
+    for subset, color in [(keep, PASS), (low, LOW)]:
+        ax.scatter(scale(x[subset]), scale(y[subset]), s=27, marker=&quot;o&quot;, color=color,
+                   edgecolors=&quot;white&quot;, lw=.45, zorder=4 if color == PASS else 5)
+    positions = LABELS[t.GSM.iloc[0], metric]
+    selected = (x &gt; .25) | (y &gt; .25)
+    assert set(t.GP[selected]) == set(positions)
+    for i in np.flatnonzero(selected):
+        gp = t.GP.iloc[i]
+        color = LOW if low[i] else PASS
+        ax.annotate(gp, (scale(x[i]), scale(y[i])), xytext=positions[gp], textcoords=&quot;axes fraction&quot;,
+                    fontsize=8.5 if len(positions) &lt;= 21 else 8,
+                    ha=&quot;center&quot;, va=&quot;center&quot;, color=color, zorder=6,
+                    bbox=dict(fc=&quot;white&quot;, ec=&quot;none&quot;, pad=.14, alpha=.96),
+                    arrowprops=dict(arrowstyle=&quot;-&quot;, color=color, lw=.52, alpha=.78,
+                                    shrinkA=1, shrinkB=2.9))
+    # Use the original summaries and the same sample-specific subset for both metrics.
+    assert keep.sum() &gt; 2
+    return np.corrcoef(x, y)[0, 1], np.corrcoef(x[keep], y[keep])[0, 1]
+
+
+def matched(name, title):
+    data = pd.read_csv(ASSETS / f&quot;matched-{name}.csv&quot;)
+    assert np.all(np.isfinite(data.snr) &amp; (data.snr &gt; 0))
+    np.testing.assert_allclose(data.snr, data.training_sd / data.query_se, rtol=1e-11)
+    assert data.passes_snr.equals(data.snr &gt; SNR_CUTOFF)
+    study, = data.study.unique()
+    batch = batches.loc[batches.study == study].squeeze()
+    samples = data.GSM.unique()
+    colon = name == &quot;colon&quot;
+    width, row, side, top = 11.65, 5.78, 4.51, 1.27
+    height = top + len(samples) * row + .53
+    fig = plt.figure(figsize=(width, height), dpi=110)
+
+    def text(x, y, string, size=10, color=INK, bold=False, **kw):
+        fig.text(x / width, 1 - y / height, string, fontsize=size, color=color,
+                 weight=&quot;bold&quot; if bold else &quot;normal&quot;, va=&quot;center&quot;, **kw)
+
+    def rule(y):
+        fig.add_artist(Line2D([.03, .97], [1 - y / height] * 2, color=GRID, lw=.8,
+                              transform=fig.transFigure))
+
+    text(.36, .22, title, 15.5, INK, True)
+    text(width - .36, .22, f&quot;{study}    /    M2    /    {batch.n_cells:,} cells&quot;, 11.3,
+         BLUE, True, ha=&quot;right&quot;)
+    symbols = [Line2D([], [], marker=&quot;o&quot;, ms=np.sqrt(27), color=c, ls=&quot;none&quot;, label=l)
+               for c, l in [(PASS, f&quot;SNR &gt; {THRESHOLD}&quot;), (LOW, f&quot;SNR ≤ {THRESHOLD}&quot;)]]
+    symbols.append(Line2D([], [], ls=(0, (4, 3)), lw=1.1, color=&quot;#8399ab&quot;, label=&quot;y = x&quot;))
+    fig.legend(handles=symbols, ncol=3, loc=&quot;center left&quot;, bbox_to_anchor=(.024, 1 - .645 / height),
+               borderaxespad=0, columnspacing=1.45, handlelength=1.6, handletextpad=.4, fontsize=10.6)
+    text(width - .36, .645, &quot;SNR = training loading SD / query SE&quot;, 10.4, MUTED, ha=&quot;right&quot;)
+    rule(.965)
+    centers = [3.18, 8.74]
+    for cx, label in zip(centers, [&quot;Active-cell fraction&quot;, &quot;Mean loading&quot;]):
+        text(cx, top, label, 13.2, INK, True, ha=&quot;center&quot;)
     for i, gsm in enumerate(samples):
-        data = profiles[profiles.GSM == gsm].set_index(&quot;GP&quot;)
-        assert data.index.is_unique and set(data.index) == {f&quot;GP{k}&quot; for k in range(1, 201)}
-        assert (data.IGT_rank == data.IGT_eta2.rank(ascending=False)).all()
-        top = data.IGT_rank &lt;= 12
-        counts = data[[&quot;n_&quot; + m for m in mice]]
-        assert top.sum() == 12 and (counts.sum(axis=1) == data.n_atlas).all()
-        assert data[[&quot;population&quot;, &quot;n_query&quot;, &quot;n_atlas&quot;]].nunique().eq(1).all()
-        info = data.iloc[0]
-        mid = np.mean(axes[i, 0].get_position().intervaly)
-        for dy, text, size, color in [
-            (.024, info.population, 12, INK), (.008, gsm, 10, BLUE),
-            (-.010, f&quot;External   {info.n_query:,}&quot;, 9.5, MUTED),
-            (-.024, f&quot;ImmGenT   {info.n_atlas:,}&quot;, 9.5, MUTED)
-        ]:
-            fig.text(.032, mid + dy, text, va=&quot;center&quot;, fontsize=size, color=color,
-                     weight=&quot;bold&quot; if dy &gt; 0 else &quot;normal&quot;)
-        for j, (metric, title, limit, threshold) in enumerate(metrics):
-            ax = axes[i, j]
-            x, y = data[metric + &quot;_atlas&quot;], data[metric + &quot;_query&quot;]
-            # Each mouse contributes in proportion to its number of matched cells.
-            per_mouse = data[[metric + &quot;_&quot; + m for m in mice]]
-            assert np.allclose(x, np.average(per_mouse, axis=1, weights=counts))
-            assert x.between(0, limit).all() and y.between(0, limit).all()
-            ticks = np.linspace(0, limit, 5 if j == 0 else 6)
-            # Leave room along the axes for labels near the origin.
-            bounds = (-.13 if metric == &quot;active&quot; else -.035*limit, 1.045*limit)
-            ax.set(xticks=ticks, yticks=ticks, aspect=&quot;equal&quot;, xlim=bounds, ylim=bounds)
-            ax.tick_params(length=2, pad=3, labelsize=8.5)
-            ax.grid(color=&quot;#e9eff4&quot;)
-            ax.plot([0, limit], [0, limit], ls=&quot;--&quot;, color=&quot;#8293a1&quot;, lw=1)
-            ax.scatter(x[~top], y[~top], s=19, color=BLUE, alpha=.8, edgecolors=&quot;white&quot;,
-                       linewidth=.35, zorder=3, label=&quot;Other 188 GPs&quot;)
-            ax.scatter(x[top], y[top], s=11, color=ORANGE, edgecolors=&quot;white&quot;,
-                       linewidth=.28, zorder=4, label=&quot;12 most batch-associated GPs&quot;)
-            label_gps(ax, gsm, metric, limit, threshold, x, y, top)
-            ax.text(.44, 1.04, f&quot;r₁₈₈ = {x[~top].corr(y[~top]):.3f}&quot;, color=BLUE,
-                    ha=&quot;right&quot;, fontsize=9.8, weight=&quot;bold&quot;, transform=ax.transAxes)
-            ax.text(.56, 1.04, f&quot;r₂₀₀ = {x.corr(y):.3f}&quot;, color=INK,
-                    ha=&quot;left&quot;, fontsize=9.8, weight=&quot;bold&quot;, transform=ax.transAxes)
-            if i == 0:
-                ax.text(.5, 1.19, title, ha=&quot;center&quot;, transform=ax.transAxes,
-                        weight=&quot;bold&quot;, fontsize=12)
-                ax.text(.5, 1.12, f&quot;Labels above {threshold:.2f} on either axis&quot;,
-                        transform=ax.transAxes, ha=&quot;center&quot;, fontsize=9, color=MUTED)
-            if j == 0:
-                ax.set_ylabel(&quot;External&quot;, fontsize=10)
-            if i == len(samples) - 1:
-                ax.set_xlabel(&quot;ImmGenT  ·  pooled cells&quot;, fontsize=10)
-    handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc=&quot;center left&quot;, bbox_to_anchor=(.012, .932),
-               ncol=2, handletextpad=.15, columnspacing=1.2, markerscale=1.5, fontsize=10.5)
-    fig.text(.032, .012, &quot;Pearson r₁₈₈ uses the blue points. Pearson r₂₀₀ uses all points. &quot;
-             &quot;The dashed line marks y = x.&quot;, fontsize=9.5, color=MUTED)
-    return fig
-
-if __name__ == &quot;__main__&quot;:
-    batches = pd.read_csv(ASSETS / &quot;projection-batches.csv&quot;)
-    profiles = pd.read_csv(ASSETS / &quot;matched-spleen.csv&quot;)
-    assert batches.label.is_unique and not batches.isna().any().any()
-    assert batches.cohort.value_counts().to_dict() == {&quot;Held-out&quot;: 8, &quot;External&quot;: 44}
-    save(correction(batches), ASSETS / &quot;batch-correction.pdf&quot;)
-    save(composition(batches), ASSETS / &quot;reference-loadings.pdf&quot;)
-    save(matched(profiles), ASSETS / &quot;matched-spleen.pdf&quot;)</code></pre>
+        t = data[data.GSM == gsm]
+        info = t.iloc[0]
+        y = top + .37 + i * row
+        if i:
+            rule(y - .25)
+        text(.37, y, gsm, 11.2, BLUE, True)
+        text(1.95, y, info.population, 10.7, INK, True)
+        text(4.20, y, f&quot;External  {info.n_query:,}     ·     ImmGenT  {info.n_atlas:,}&quot;, 10.4, MUTED)
+        text(width - .36, y, f&quot;{int(t.passes_snr.sum())} / 200 GPs with SNR &gt; {THRESHOLD}&quot;, 10.4,
+             PASS, True, ha=&quot;right&quot;)
+        for cx, metric in zip(centers, [&quot;active&quot;, &quot;mean&quot;]):
+            ax = fig.add_axes([(cx - side / 2) / width, 1 - (y + .46 + side) / height,
+                               side / width, side / height])
+            r_all, r_pass = matched_panel(ax, t, metric, colon)
+            text(cx - .23, y + .295, f&quot;All GPs   r = {r_all:.3f}&quot;, 10.5, MUTED, ha=&quot;right&quot;)
+            text(cx + .07, y + .295, f&quot;SNR &gt; {THRESHOLD}   r = {r_pass:.3f}&quot;, 10.8, PASS, True)
+    note = f&quot;Pearson r uses all 200 GPs or only the blue GPs with SNR &gt; {THRESHOLD} in each sample.&quot;
+    text(.36, height - .41, note, 10, MUTED)
+    note = &quot;Labels mark values above 0.25 on either axis.&quot;
+    if colon:
+        note += &quot; Mean axes use asinh scaling. Correlations use raw values.&quot;
+    text(.36, height - .19, note, 10, MUTED)
+    save(fig, ASSETS / f&quot;matched-{name}.pdf&quot;)</code></pre>
+<div id="spleen" class="section level3">
+<h3>Figure 3. Baseline spleen T cells</h3>
+<p>We projected all 26,402 cells from <a
+href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE129030">GSE129030</a>
+together. Five of the seven samples had a baseline spleen counterpart in
+ImmGenT. The two samples activated ex vivo contributed to the fit
+only.</p>
+<p>The reference pool came from four 8-week-old male C57BL/6 mice.
+ImmGenT used broader sorting gates (allT for I11H2 and I12H2, CD45p for
+I30H1 and I55H18). To approximate the external sorts, we applied the
+same lineage filters to both datasets. We excluded γδ T cells for the
+TCRαβ+ comparison, included regulatory T cells in the CD4 comparison and
+selected CD8 cells for the CD8 comparison. For both double-negative (DN)
+samples we used cells annotated as DN. The four mice contributed 44, 34,
+29 and 4 cells to the shared pool of 111 DN cells.</p>
+<pre class="r"><code>s &lt;- study_data(&quot;GSE129030&quot;)
+ab &lt;- c(&quot;CD4&quot;, &quot;CD8&quot;, &quot;CD8aa&quot;, &quot;DN&quot;, &quot;DP&quot;, &quot;Treg&quot;, &quot;Tz&quot;)
+save_profiles(rbind(
+  compare(s, &quot;GSM3691934&quot;, &quot;TCRαβ+ T cells&quot;, ab, spleen),
+  compare(s, &quot;GSM3691937&quot;, &quot;CD4 + Treg&quot;, c(&quot;CD4&quot;, &quot;Treg&quot;), spleen),
+  compare(s, &quot;GSM3691938&quot;, &quot;CD8 T cells&quot;, &quot;CD8&quot;, spleen),
+  compare(s, &quot;GSM3691935&quot;, &quot;DN 1&quot;, &quot;DN&quot;, spleen),
+  compare(s, &quot;GSM4849476&quot;, &quot;DN 2&quot;, &quot;DN&quot;, spleen)
+), &quot;GSE129030&quot;, &quot;spleen&quot;)</code></pre>
+<pre class="python"><code>if __name__ == &quot;__main__&quot;:
+    matched(&quot;spleen&quot;, &quot;Baseline spleen T cells&quot;)</code></pre>
 <p><a href="assets/DataIntegration/matched-spleen.pdf"><img
 src="assets/DataIntegration/matched-spleen.png"
-alt="Five GSE129030 samples versus pooled ImmGenT cells. Each row compares active-cell fractions and mean loadings. Small orange dots mark the 12 most batch-associated GPs." /></a></p>
+alt="Five baseline spleen samples from GSE129030 compared with pooled ImmGenT cells." /></a></p>
 <div class="figcaption">
-<p><strong>Fig. 3.</strong> Each point represents one reference GP.
-Small orange dots mark the 12 GPs with the highest batch association.
-Pearson <em>r</em><sub>188</sub> uses the blue points alone and
-<em>r</em><sub>200</sub> uses all points, with the same fitted loadings.
-The dashed line marks equality (<em>y</em> = <em>x</em>).
-<strong>Left</strong>, the fraction of cells with loading above 10% of
-each GP’s maximum across 634,037 non-thymocyte ImmGenT training cells.
-Both datasets use the same cutoff. <strong>Right</strong>, mean loading
-across all included cells. In each panel, we label a GP if
-<strong>either coordinate exceeds 0.25</strong>. Labels follow the point
-colors. Several GPs overlap near the origin.</p>
+<p><strong>Fig. 3.</strong> Active-cell fractions and mean loadings for
+five spleen samples. In each sample, 193 of 200 GPs had SNR &gt; 5%. <a
+href="assets/DataIntegration/matched-spleen.csv">Download the pooled and
+per-mouse summaries (CSV).</a></p>
 </div>
-<p>Excluding the 12 highlighted GPs increased both correlations in all
-five samples. For CD8 T cells, the mean loading correlation rose from
-<strong>0.890 to 0.991</strong>. Individual GPs can still differ
-substantially. In the second DN sample (GSM4849476), GP11 was active in
-66.9% of external cells and 0.9% of the 111 ImmGenT DN cells.</p>
-<p><a href="assets/DataIntegration/matched-spleen.csv">Figure 3 data
-with cell counts, pooled and per-mouse summaries, activity cutoffs and
-batch ranks (CSV)</a></p>
+<p>For the first DN sample (GSM3691935), the mean-loading correlation
+was <strong>0.836</strong> across all GPs and <strong>0.862</strong> for
+GPs with SNR &gt; 5%. In the second DN sample (GSM4849476), GP11 was
+active in 63.8% of external cells and 0.9% of the 111 ImmGenT DN
+cells.</p>
+</div>
+<div id="colon" class="section level3">
+<h3>Figure 4. Colon lamina propria</h3>
+<p>We projected 17,000 cells from six <a
+href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE160055">GSE160055</a>
+files together. We selected CD4 and regulatory T cells from two specific
+pathogen-free (SPF) samples. The files for GSM4859308 and GSM4859313
+reported 10,527 and 13,712 of the 14,832 genes in the study union. For
+example, <em>Hoxb5</em> appeared in the feature list for GSM4859313 and
+was missing from the list for GSM4859308.</p>
+<p>Both rows use the same 2,959 baseline ImmGenT colon CD4 and
+regulatory T cells. I9H9, I20H7 and I20H10 contributed 971, 710 and 687
+cells with training loadings. The remaining 591 cells came from I101H16
+in held-out batch IGT101 and use the M2 projection of that batch.</p>
+<pre class="r"><code>g &lt;- study_data(&quot;GSE160055&quot;)
+save_profiles(rbind(
+  compare(g, &quot;GSM4859308&quot;, &quot;CD4 + Treg&quot;, c(&quot;CD4&quot;, &quot;Treg&quot;), colon, &quot;batch1_Cd4ColonSpf&quot;),
+  compare(g, &quot;GSM4859313&quot;, &quot;CD4 + Treg&quot;, c(&quot;CD4&quot;, &quot;Treg&quot;), colon, &quot;batch1_GSM4859313_SPF&quot;)
+), &quot;GSE160055&quot;, &quot;colon&quot;)</code></pre>
+<pre class="python"><code>if __name__ == &quot;__main__&quot;:
+    matched(&quot;colon&quot;, &quot;Colon lamina propria  ·  CD4 and regulatory T cells&quot;)</code></pre>
+<p><a href="assets/DataIntegration/matched-colon.pdf"><img
+src="assets/DataIntegration/matched-colon.png"
+alt="Two SPF colon samples from GSE160055 against a common ImmGenT reference. GP186 has a high mean in GSM4859308." /></a></p>
+<div class="figcaption">
+<p><strong>Fig. 4.</strong> The three GPs with the largest mean loadings
+in GSM4859308 (GP186, GP78 and GP108) all had SNR ≤ 5%. Both
+mean-loading axes use asinh(<em>x</em> / 0.065) to show the full range.
+Tick labels, correlations and the 0.25 labeling rule use the original
+values. <a href="assets/DataIntegration/matched-colon.csv">Download the
+pooled and per-mouse summaries (CSV).</a></p>
+</div>
+<p>For <strong>GSM4859308</strong>, the mean-loading correlation was
+<strong>0.117</strong> across all 200 GPs and <strong>0.758</strong>
+across the 168 GPs with SNR &gt; 5%. For <strong>GSM4859313</strong>,
+the corresponding values were <strong>0.911</strong> and
+<strong>0.915</strong> (179 GPs above the threshold).</p>
+<p>GP186 had a mean loading of 3.751 in GSM4859308 and 0.034 in
+GSM4859313. Its SNR was <strong>0.054%</strong> and
+<strong>2.27%</strong>, respectively. This comparison alone cannot
+separate effects of gene coverage from biological differences between
+the samples.</p>
+</div>
+<div id="armstrong" class="section level3">
+<h3>Figure 5. Splenic CD8 T cells after infection</h3>
+<p><a
+href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE164978">GSE164978</a>
+provided one matrix of 30,447 cells with 15,451 reference genes. We
+compared splenic CD8 T cells seven days after LCMV Armstrong infection.
+GSM5024050 contains NP396-positive cells from B6 × SPRET F1 mice. The
+ImmGenT sample I36H2 used a broader CD8 population, a different genetic
+background and P14 and SMARTA cotransfer. The match covers tissue,
+lineage and time after infection, with different antigen-specific
+gates.</p>
+<pre class="r"><code>v &lt;- study_data(&quot;GSE164978&quot;)
+save_profiles(compare(v, &quot;GSM5024050&quot;, &quot;CD8&quot;, &quot;CD8&quot;, &quot;I36H2&quot;, &quot;batch1_acute_d07&quot;),
+              &quot;GSE164978&quot;, &quot;armstrong&quot;)</code></pre>
+<pre class="python"><code>if __name__ == &quot;__main__&quot;:
+    matched(&quot;armstrong&quot;, &quot;Splenic CD8 T cells  ·  LCMV Armstrong, day 7&quot;)</code></pre>
+<p><a href="assets/DataIntegration/matched-armstrong.pdf"><img
+src="assets/DataIntegration/matched-armstrong.png"
+alt="Day 7 splenic CD8 T cells from GSM5024050 compared with ImmGenT sample I36H2." /></a></p>
+<div class="figcaption">
+<p><strong>Fig. 5.</strong> CD8 T cells from GSM5024050 (2,597 cells)
+and I36H2 (1,378 cells). The active-cell fraction correlation was 0.868
+across all 200 GPs and 0.910 across the 181 GPs with SNR &gt; 5%. The
+corresponding mean-loading correlations were 0.905 and 0.915. <a
+href="assets/DataIntegration/matched-armstrong.csv">Download the per-GP
+summaries (CSV).</a></p>
+</div>
 <br>
 <p>
 <button type="button" class="btn btn-default btn-workflowr btn-workflowr-sessioninfo" data-toggle="collapse" data-target="#workflowr-sessioninfo" style="display: block;">
@@ -1997,6 +2541,7 @@ loaded via a namespace (and not attached):
 [33] digest_0.6.35     grid_4.3.3        lifecycle_1.0.4   vctrs_0.6.5
 [37] evaluate_0.23     glue_1.7.0        whisker_0.4.1     fansi_1.0.6
 [41] rmarkdown_2.26    tools_4.3.3       pkgconfig_2.0.3   htmltools_0.5.8.1</code></pre>
+</div>
 </div>
 </div>
 
