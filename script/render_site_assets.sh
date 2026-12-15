@@ -26,8 +26,8 @@ DST="analysis/assets"
 # Refresh this companion page independently of the manuscript panels.
 if [[ ${1:-} == data-integration ]]; then
   panels="$DST/DataIntegration"
-  assets=("$panels/projection-batches.csv" "$panels/matched-spleen.csv")
-  for base in batch-correction reference-loadings matched-spleen; do
+  assets=("$panels/projection-batches.csv" "$panels"/matched-{spleen,colon,armstrong}.csv)
+  for base in batch-correction reference-loadings matched-spleen matched-colon matched-armstrong; do
     magick -density "${DENSITY_INTEGRATION:-160}" "$panels/$base.pdf[0]" \
       -background white -alpha remove -alpha off -strip \
       -define png:exclude-chunk=date,time "$panels/$base.png"

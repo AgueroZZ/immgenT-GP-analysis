@@ -11,27 +11,51 @@ output:
 ```{r doc-code, include=FALSE}
 source("../code/R/doc_code.R")
 plot_script <- "../script/data_integration_batch.py"
-batches <- read.csv("assets/DataIntegration/projection-batches.csv")
-profiles <- read.csv("assets/DataIntegration/matched-spleen.csv")
+input_script <- "../script/data_integration_batch_inputs.R"
+fit_script <- "../code/pipeline/masked_projection.R"
+load_table <- function(name) read.csv(paste0("assets/DataIntegration/", name, ".csv"))
+batches <- load_table("projection-batches")
+spleen <- load_table("matched-spleen")
+colon <- load_table("matched-colon")
+arm <- load_table("matched-armstrong")
 held <- batches$cohort == "Held-out"
 external <- batches$cohort == "External"
-stopifnot(sum(held) == 8L, sum(external) == 44L, length(unique(batches$study[external])) == 17L,
+stopifnot(sum(held) == 8L, sum(external) == 44L, length(unique(batches$study)) == 25L,
           sum(batches$n_cells[held]) == 69583L, sum(batches$n_cells[external]) == 317806L,
-          all(batches$sweeps == 100), !any(batches$converged),
-          nrow(profiles) == 1000L, length(unique(profiles$GSM)) == 5L,
-          all(table(profiles$GSM, profiles$GP) == 1L))
-for (sample in split(profiles, profiles$GSM)) {
-  keep <- sample$IGT_rank > 12
-  stopifnot(sum(keep) == 188L,
-            with(sample, cor(mean_atlas[keep], mean_query[keep]) > cor(mean_atlas, mean_query)),
-            with(sample, cor(active_atlas[keep], active_query[keep]) > cor(active_atlas, active_query)))
+          all(batches$M1_sweeps > 0), all(batches$M2_sweeps > 0),
+          setequal(batches$study[batches$observed_min < batches$n_genes],
+                   c("GSE129030", "GSE160055", "GSE239558")),
+          nrow(spleen) == 1000L, nrow(colon) == 400L, nrow(arm) == 200L)
+train_se <- with(spleen[1:200, ], query_se * sqrt(qc_score))
+for (tab in list(spleen, colon, arm)) {
+  stopifnot(!anyNA(tab), all(table(tab$GSM, tab$GP) == 1L),
+            all(tab$qc_score > 0 & tab$qc_score <= 1),
+            all(is.finite(tab$query_se) & tab$query_se > 0),
+            all(is.finite(tab$training_sd) & tab$training_sd > 0),
+            max(abs(tab$snr * tab$query_se / tab$training_sd - 1)) < 1e-10,
+            identical(tab$passes_snr, tab$snr > 0.05))
+  for (d in split(tab, tab$GSM)) {
+    stopifnot(sum(d$passes_snr) > 2L, identical(d$GP, spleen$GP[1:200]),
+              identical(d$training_sd, spleen$training_sd[1:200]),
+              identical(d$cutoff, spleen$cutoff[1:200]))
+    stopifnot(max(abs(d$query_se * sqrt(d$qc_score) / train_se - 1)) < 1e-10)
+    counts <- as.matrix(d[grep("^n_I", names(d))])
+    stopifnot(all(rowSums(counts) == d$n_atlas))
+    for (m in c("active", "mean")) {
+      values <- as.matrix(d[grep(paste0("^", m, "_I"), names(d))])
+      stopifnot(max(abs(rowSums(values * counts) / d$n_atlas - d[[paste0(m, "_atlas")]])) < 1e-12)
+    }
+  }
 }
-cd8 <- subset(profiles, GSM == "GSM3691938")
-gp11 <- subset(profiles, GSM == "GSM4849476" & GP == "GP11")
-stopifnot(nrow(cd8) == 200L, nrow(gp11) == 1L, gp11$IGT_rank > 12, gp11$n_atlas == 111L)
 med <- function(x, selected, scale = 1) sprintf("%.3g", median(x[selected]) * scale)
 pct <- function(x) sprintf("%.1f%%", 100 * x)
 r <- function(x, y, selected = seq_along(x)) sprintf("%.3f", cor(x[selected], y[selected]))
+dn1 <- subset(spleen, GSM == "GSM3691935")
+stopifnot(length(unique(tapply(spleen$passes_snr, spleen$GSM, sum))) == 1L)
+gp11 <- subset(spleen, GSM == "GSM4849476" & GP == "GP11")
+v1 <- subset(colon, GSM == "GSM4859308")
+spf <- subset(colon, GSM == "GSM4859313")
+stopifnot(identical(v1$mean_atlas, spf$mean_atlas), identical(v1$active_atlas, spf$active_atlas))
 ```
 
 ```{css, echo=FALSE}
@@ -63,8 +87,9 @@ r <- function(x, y, selected = seq_along(x)) sprintf("%.3f", cor(x[selected], y[
 We projected cells from eight held-out ImmGenT batches and 17 external
 studies onto the [200 ImmGenT gene programs (GPs)](Methods_FlashierFit.html).
 We evaluated the batch correction, examined how the projected
-loadings tracked cell composition, and compared five external spleen samples
-with matched cells pooled across four ImmGenT mice.
+loadings tracked cell composition, and compared eight external samples from
+three studies with matched ImmGenT populations in the [spleen](#matched),
+[colon](#colon) and [spleen after infection](#armstrong).
 
 ## Batch-aware projection {#method}
 
@@ -81,27 +106,64 @@ matrix of log-normalized expression (cells × genes) with two terms.
 </div>
 ```
 
-**Reference projection (M1).** We normalize each cell to 3,021 RNA UMIs,
-apply `log1p` and retain genes shared with the reference. Starting from a
-ridge estimate (λ = 50) truncated at zero, we use empirical Bayes matrix
-factorization to estimate the 200 nonnegative loadings *L*~b~ per cell.
-The gene weights *F*, loading priors and gene-specific residual standard
-deviations come from the ImmGenT fit and remain fixed.
+**Gene coverage.** For each study, we take the union of the RNA feature
+lists from its input files and intersect that union with the 19,805 genes
+in the ImmGenT reference. Each cell contributes only measurements from its
+own file. A zero count for a listed gene is an observation. A gene absent
+from the feature list contributes nothing to the fit for that cell.
 
-**Batch-aware projection (M2).** We initialize the batch gene vector
-*v*~b~ with the mean M1 residual in batch *b*. We then update the reference
-loadings *L*~b~, the signed weights *v*~b~ and the nonnegative batch
-loadings *u*~b~ jointly. A correction GP can load only on cells in its
+The input files differed in gene coverage in three studies. A file defines
+which genes were observed, while a batch defines which cells share a
+correction GP. In each of these studies, all files share one batch GP.
+
+```{r coverage-table, echo=FALSE}
+different <- subset(batches, observed_min < n_genes)
+knitr::kable(data.frame(Study = different$study, Cells = different$n_cells,
+                        "Fewest genes per file" = different$observed_min,
+                        "Most genes per file" = different$observed_max,
+                        "Genes in union" = different$n_genes, check.names = FALSE),
+             format.args = list(big.mark = ","))
+```
+
+**Reference projection (M1).** We divide each count by the cell's total
+RNA UMI count before gene selection, multiply by 3,021 and apply `log1p`.
+For each cell, we initialize the loadings by ridge regression (λ = 50)
+on the observed genes and truncate negative estimates at zero. We then
+estimate the 200 nonnegative loadings per cell by empirical Bayes matrix
+factorization. The gene weights *F*, loading priors and gene-specific
+residual standard deviations from the ImmGenT fit stay fixed in both stages.
+
+**Batch-aware projection (M2).** Starting from the M1 loadings, we set
+*u*~b~ to one within batch *b* and initialize each entry of *v*~b~ with
+the mean M1 residual among cells in that batch that report the gene.
+We jointly update *L*~b~, the signed weights *v*~b~ and the nonnegative
+batch loadings *u*~b~. A correction GP can load only on cells in its
 own batch. We estimate point-Laplace priors for its weights and
 point-exponential priors for its loadings from the query.
 
-Figures 1 and 2 use a limit of 100 sweeps per stage. Every M2 fit in this
-survey reached the limit before convergence. Figure 3 uses a separate fit
-that met the convergence criterion in both stages.
+**Convergence.** All 25 fits met the stopping rule in both stages. We
+stopped when the increase in the evidence lower bound over one sweep was
+at most *N* × *P* × √ε, where *N* is the number of cells in the fit, *P*
+is the number of genes in its union and ε is double-precision machine
+epsilon. The [batch table](assets/DataIntegration/projection-batches.csv)
+reports the number of sweeps in each stage. All figures use the same M2 fits.
 
-Select **Show** above a figure to see its plotting code, or select the
-figure to open the PDF. The [plotting script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_batch.py)
-recreates all three figures from the two summary tables linked below.
+**Reproduction.** We ran the fits separately and retained the observation
+mask throughout initialization, fitting and evaluation of the objective.
+The code below shows the fit for studies with multiple feature lists.
+The [plotting script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_batch.py)
+recreates all five figures from the four linked CSV files. Select **Show**
+to inspect the code or select a figure to open its PDF.
+
+```{r masked-projection, code=code_for(fit_script, "doc:masked-fit"), eval=FALSE}
+```
+
+```{r launch-projection, eval=FALSE}
+source("code/pipeline/masked_projection.R")
+ref <- readRDS("experiments/projection_diagnosis/inputs/reference.rds")
+project_files("GSE160055", "experiments/union_projection/inputs", ref,
+              "experiments/refit/fit/GSE160055")
+```
 
 **Plotting setup**
 
@@ -117,6 +179,9 @@ the correction GP was
 **`r med(batches$batch_mean, external)` in external batches** and
 **`r med(batches$batch_mean, held)` in held-out batches**. Median active-cell fractions were `r med(batches$batch_active, external, 100)`%
 and `r med(batches$batch_active, held, 100)`%.
+
+```{r batch-summaries, code=code_for(input_script, c("^", "doc:load-study", "doc:batch-summaries")), eval=FALSE}
+```
 
 ```{python correction-code, code=code_for(plot_script, "doc:correction"), eval=FALSE}
 ```
@@ -172,54 +237,160 @@ with unassigned activation states remain in the denominator.
 
 [Batch summaries for Figures 1 and 2 (CSV)](assets/DataIntegration/projection-batches.csv)
 
-## Figure 3. Matched spleen T cells {#matched}
+## Matched samples {#matched}
 
-We projected all 26,402 cells from [GSE129030](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE129030)
-together as one batch. The evidence lower bound (ELBO) met the convergence
-criterion after 1,351 sweeps in M1 and 115 in M2. Five of the seven samples
-had a baseline spleen counterpart in ImmGenT. We omitted the two samples
-activated ex vivo from the comparison. All five rows share the same fit.
+We compared eight samples from three studies with ImmGenT cells matched
+by tissue, condition and annotated lineage. Each row summarizes one
+external sample and its ImmGenT counterpart. We pooled cells across
+matched ImmGenT samples and gave each cell equal weight within its dataset.
+Rows that share a study fit or an ImmGenT reference are dependent.
 
-**Matching.** We used four baseline spleen samples from 8-week-old male
-C57BL/6 mice. ImmGenT used broader sorting gates (allT for I11H2 and I12H2,
-CD45p for I30H1 and I55H18). To approximate the external sorts, we applied
-the same lineage filters to both datasets. We excluded γδ T cells for the
-TCRαβ+ comparison, included regulatory T cells in the CD4 comparison and
-selected CD8 cells for the CD8 comparison. For both double-negative (DN)
-samples, we retained only cells annotated as DN, excluding Tz and γδ T cells.
+**Reading Figures 3–5.** Each point is one reference GP, with ImmGenT on
+the horizontal axis and the external sample on the vertical axis. The
+dashed line marks equality. The left panel shows the fraction of cells
+with loading above 10% of the GP's maximum across 634,037 non-thymocyte
+ImmGenT training cells. Both datasets use this same cutoff. The right
+panel shows mean loading across all included cells. We label each GP
+whose value exceeds **0.25 on either axis** in that panel.
 
-**Pooling.** Within each row, we pooled the matched ImmGenT cells across
-mice and gave each cell equal weight. For example, the four mice contributed
-44, 34, 29 and 4 DN cells. The last mouse contributes 4 of 111 cells (3.6%)
-to both DN comparisons. We summarized each external sample separately.
+**Projection QC.** For each GP and external sample, we compare variation in
+the training loadings with the uncertainty in estimating one cell's loading
+from the genes available in that sample. We define the signal-to-noise
+ratio as **SNR = training loading SD / query SE**. The numerator is the
+sample standard deviation of the GP's fitted loadings across the same
+634,037 training cells, including cells with zero loading.
 
-**Batch association.** We ranked the 200 reference GPs by the fraction of
-loading variance explained by batch (IGT) in 47,253 standard-spleen cells
-across 35 ImmGenT batches, as in [Extended Data Fig. 1c](FigureS1.html#figs1c).
-We used this ImmGenT ranking to highlight the same 12 GPs in every panel.
+To compute the query SE, we restrict the reference weights to the genes
+observed in the external file and divide each gene's weights by its
+reference residual SD. We regress each GP's standardized weights on the
+other 199 GPs without an intercept. The reciprocal square root of the
+residual sum of squares gives the theoretical SE for a single cell under
+unconstrained weighted least squares. This calculation omits the loading
+prior, the nonnegativity constraint and the fitted batch GP.
 
-```{python matched-code, code=code_for(plot_script, c("doc:matched", "doc:render")), eval=FALSE}
+```{r projection-qc, code=code_for(input_script, "doc:projection-qc"), eval=FALSE}
 ```
 
-[![Five GSE129030 samples versus pooled ImmGenT cells. Each row compares active-cell fractions and mean loadings. Small orange dots mark the 12 most batch-associated GPs.](assets/DataIntegration/matched-spleen.png)](assets/DataIntegration/matched-spleen.pdf)
+**Correlations.** Each panel reports Pearson *r* across all 200 GPs and
+again for **blue points (SNR > 5%)**. Orange points have SNR ≤ 5%.
+We use the same subset for both panels of a sample and give each included
+GP equal weight. The exploratory 5% cutoff applies after projection.
+It leaves the fitted loadings and the definition of an active cell unchanged.
+
+```{r matched-setup, code=code_for(input_script, "doc:matching"), eval=FALSE}
+```
+
+```{python matched-code, code=code_for(plot_script, c("doc:callouts", "doc:matched")), eval=FALSE}
+```
+
+### Figure 3. Baseline spleen T cells {#spleen}
+
+We projected all 26,402 cells from [GSE129030](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE129030)
+together. Five of the seven samples had a baseline spleen counterpart
+in ImmGenT. The two samples activated ex vivo contributed to the fit only.
+
+The reference pool came from four 8-week-old male C57BL/6 mice. ImmGenT
+used broader sorting gates (allT for I11H2 and I12H2, CD45p for I30H1 and
+I55H18). To approximate the external sorts, we applied the same lineage
+filters to both datasets. We excluded γδ T cells for the TCRαβ+ comparison,
+included regulatory T cells in the CD4 comparison and selected CD8 cells
+for the CD8 comparison. For both double-negative (DN) samples we used
+cells annotated as DN. The four mice contributed 44, 34, 29 and 4 cells
+to the shared pool of 111 DN cells.
+
+```{r spleen-input, code=code_for(input_script, "doc:spleen-matches"), eval=FALSE}
+```
+
+```{python spleen-plot, code=code_for(plot_script, "doc:plot-spleen"), eval=FALSE}
+```
+
+[![Five baseline spleen samples from GSE129030 compared with pooled ImmGenT cells.](assets/DataIntegration/matched-spleen.png)](assets/DataIntegration/matched-spleen.pdf)
 
 ::: {.figcaption}
-**Fig. 3.** Each point represents one reference GP. Small orange dots mark
-the 12 GPs with the highest batch association. Pearson *r*~188~ uses the
-blue points alone and *r*~200~ uses all points, with the same fitted
-loadings. The dashed line marks equality (*y* = *x*). **Left**, the fraction
-of cells with loading above 10% of each GP's maximum across 634,037
-non-thymocyte ImmGenT training cells. Both datasets use the same cutoff.
-**Right**, mean loading across all included cells. In each panel, we label
-a GP if **either coordinate exceeds 0.25**. Labels follow the point colors.
-Several GPs overlap near the origin.
+**Fig. 3.** Active-cell fractions and mean loadings for five spleen
+samples. In each sample, `r sum(dn1$passes_snr)` of 200 GPs had SNR > 5%.
+[Download the pooled and per-mouse summaries (CSV).](assets/DataIntegration/matched-spleen.csv)
 :::
 
-Excluding the 12 highlighted GPs increased both correlations in all five
-samples. For CD8 T cells, the mean loading correlation rose from
-**`r r(cd8$mean_atlas, cd8$mean_query)` to `r r(cd8$mean_atlas, cd8$mean_query, cd8$IGT_rank > 12)`**.
-Individual GPs can still differ substantially. In the second DN sample
-(GSM4849476), GP11 was active in `r pct(gp11$active_query)` of external
-cells and `r pct(gp11$active_atlas)` of the 111 ImmGenT DN cells.
+For the first DN sample (GSM3691935), the mean-loading correlation was
+**`r r(dn1$mean_atlas, dn1$mean_query)`** across all GPs and
+**`r r(dn1$mean_atlas, dn1$mean_query, dn1$passes_snr)`** for GPs with SNR > 5%.
+In the second DN sample (GSM4849476), GP11 was active in
+`r pct(gp11$active_query)` of external cells and `r pct(gp11$active_atlas)`
+of the 111 ImmGenT DN cells.
 
-[Figure 3 data with cell counts, pooled and per-mouse summaries, activity cutoffs and batch ranks (CSV)](assets/DataIntegration/matched-spleen.csv)
+### Figure 4. Colon lamina propria {#colon}
+
+We projected 17,000 cells from six [GSE160055](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE160055)
+files together. We selected CD4 and regulatory T cells from two specific
+pathogen-free (SPF) samples. The files for GSM4859308 and GSM4859313
+reported 10,527 and 13,712 of the 14,832 genes in the study union.
+For example, *Hoxb5* appeared in the feature list for GSM4859313
+and was missing from the list for GSM4859308.
+
+Both rows use the same 2,959 baseline ImmGenT colon CD4 and regulatory
+T cells. I9H9, I20H7 and I20H10 contributed 971, 710 and 687 cells with
+training loadings. The remaining 591 cells came from I101H16 in held-out
+batch IGT101 and use the M2 projection of that batch.
+
+```{r colon-input, code=code_for(input_script, "doc:colon-matches"), eval=FALSE}
+```
+
+```{python colon-plot, code=code_for(plot_script, "doc:plot-colon"), eval=FALSE}
+```
+
+[![Two SPF colon samples from GSE160055 against a common ImmGenT reference. GP186 has a high mean in GSM4859308.](assets/DataIntegration/matched-colon.png)](assets/DataIntegration/matched-colon.pdf)
+
+::: {.figcaption}
+**Fig. 4.** The three GPs with the largest mean loadings in GSM4859308
+(GP186, GP78 and GP108) all had SNR ≤ 5%. Both mean-loading
+axes use asinh(*x* / 0.065) to show the full range. Tick labels,
+correlations and the 0.25 labeling rule use the original values.
+[Download the pooled and per-mouse summaries (CSV).](assets/DataIntegration/matched-colon.csv)
+:::
+
+For **GSM4859308**, the mean-loading correlation was **`r r(v1$mean_atlas, v1$mean_query)`**
+across all 200 GPs and **`r r(v1$mean_atlas, v1$mean_query, v1$passes_snr)`**
+across the `r sum(v1$passes_snr)` GPs with SNR > 5%.
+For **GSM4859313**, the corresponding values were
+**`r r(spf$mean_atlas, spf$mean_query)`** and
+**`r r(spf$mean_atlas, spf$mean_query, spf$passes_snr)`**
+(`r sum(spf$passes_snr)` GPs above the threshold).
+
+GP186 had a
+mean loading of `r sprintf("%.3f", v1$mean_query[v1$GP == "GP186"])` in
+GSM4859308 and `r sprintf("%.3f", spf$mean_query[spf$GP == "GP186"])` in
+GSM4859313. Its SNR was
+**`r sprintf("%.3f%%", 100 * v1$snr[v1$GP == "GP186"])`** and
+**`r sprintf("%.2f%%", 100 * spf$snr[spf$GP == "GP186"])`**, respectively.
+This comparison alone cannot separate effects of gene
+coverage from biological differences between the samples.
+
+### Figure 5. Splenic CD8 T cells after infection {#armstrong}
+
+[GSE164978](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE164978)
+provided one matrix of 30,447 cells with 15,451 reference genes.
+We compared splenic CD8 T cells seven days after LCMV Armstrong infection.
+GSM5024050 contains NP396-positive cells from B6 × SPRET F1 mice. The
+ImmGenT sample I36H2 used a broader CD8 population, a different genetic
+background and P14 and SMARTA cotransfer. The match covers tissue,
+lineage and time after infection, with different antigen-specific gates.
+
+```{r armstrong-input, code=code_for(input_script, "doc:armstrong-match"), eval=FALSE}
+```
+
+```{python armstrong-plot, code=code_for(plot_script, "doc:plot-armstrong"), eval=FALSE}
+```
+
+[![Day 7 splenic CD8 T cells from GSM5024050 compared with ImmGenT sample I36H2.](assets/DataIntegration/matched-armstrong.png)](assets/DataIntegration/matched-armstrong.pdf)
+
+::: {.figcaption}
+**Fig. 5.** CD8 T cells from GSM5024050 (2,597 cells) and I36H2
+(1,378 cells). The active-cell fraction correlation was
+`r r(arm$active_atlas, arm$active_query)` across all 200 GPs and
+`r r(arm$active_atlas, arm$active_query, arm$passes_snr)` across the
+`r sum(arm$passes_snr)` GPs with SNR > 5%. The corresponding mean-loading
+correlations were `r r(arm$mean_atlas, arm$mean_query)` and
+`r r(arm$mean_atlas, arm$mean_query, arm$passes_snr)`.
+[Download the per-GP summaries (CSV).](assets/DataIntegration/matched-armstrong.csv)
+:::

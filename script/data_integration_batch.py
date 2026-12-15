@@ -1,9 +1,10 @@
-"""Render the data integration companion figures from two aggregate CSV files."""
+"""Render the data integration companion figures from per-batch and per-GP summaries."""
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator, PercentFormatter
 import numpy as np
 import pandas as pd
@@ -11,7 +12,7 @@ import pandas as pd
 ASSETS = Path("analysis/assets/DataIntegration")
 INK, MUTED, GRID = "#183348", "#496477", "#dee7eb"
 HELD, EXTERNAL = "#74479d", "#087d79"
-BLUE, ORANGE = "#186394", "#df681b"
+BLUE = "#186394"
 COHORTS = [("Held-out", "Held-out ImmGenT", HELD, "s"), ("External", "External", EXTERNAL, "o")]
 plt.rcParams.update({"pdf.fonttype": 42, "font.size": 11, "axes.labelcolor": INK,
                      "text.color": INK, "axes.titlecolor": INK, "axes.titleweight": "bold",
@@ -24,6 +25,11 @@ plt.rcParams.update({"pdf.fonttype": 42, "font.size": 11, "axes.labelcolor": INK
 def save(fig, path):
     fig.savefig(path, metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)
+
+
+batches = pd.read_csv(ASSETS / "projection-batches.csv")
+assert batches.label.is_unique and not batches.isna().any().any()
+assert batches.cohort.value_counts().to_dict() == {"Held-out": 8, "External": 44}
 
 
 # --- doc:correction ---
@@ -79,6 +85,10 @@ def correction(batches):
     return fig
 
 
+if __name__ == "__main__":
+    save(correction(batches), ASSETS / "batch-correction.pdf")
+
+
 # --- doc:composition ---
 def composition(batches):
     pairs = [("GP26", "activated", "Effector / activated cells"),
@@ -121,136 +131,239 @@ def composition(batches):
     return fig
 
 
-# --- doc:matched ---
-# Label centers in % of the column's plotting range. Only the text moves.
-# Manual callouts separate closely spaced points without jittering their values.
+if __name__ == "__main__":
+    save(composition(batches), ASSETS / "reference-loadings.pdf")
+
+
+# --- doc:callouts ---
+# Label centers in axes coordinates. Point locations always come from the CSV.
 LABELS = {
-    "GSM3691934": {
-        "active": {166: (10, 92), 74: (43, 4), 80: (45, 15), 4: (35, 98),
-                   58: (38, 36), 32: (38, 71), 51: (43, 55), 41: (69, 45),
-                   43: (70, 82), 49: (81, 10), 171: (111, 93), 1: (93, 100)},
-        "mean": {4: (13, 61), 1: (82, 57)}
+    ("GSM3691934", "active"): {
+        "GP41": (0.58372, 0.50001), "GP1": (0.92289, 0.97300), "GP4": (0.43126, 0.75876),
+        "GP32": (0.47543, 0.66562), "GP51": (0.50519, 0.56929), "GP58": (0.47381, 0.41056),
+        "GP74": (0.34439, 0.11004), "GP80": (0.36699, 0.20125), "GP171": (0.94657, 0.87777),
+        "GP43": (0.75073, 0.81426), "GP49": (0.85970, 0.14547), "GP166": (0.22723, 0.91755),
     },
-    "GSM3691937": {
-        "active": {166: (10, 95), 80: (40, 12), 74: (45, 3), 32: (34, 58),
-                   4: (36, 98), 51: (68, 60), 41: (71, 46), 43: (74, 89),
-                   49: (83, 11), 171: (111, 93), 1: (93, 100)},
-        "mean": {166: (14, 46), 4: (21, 66), 49: (60, 27), 1: (82, 56)}
+    ("GSM3691934", "mean"): {
+        "GP1": (0.71641, 0.59393),
     },
-    "GSM3691938": {
-        "active": {166: (10, 95), 74: (38, 0), 80: (50, 13), 4: (35, 98),
-                   51: (35, 44), 32: (43, 73), 41: (64, 37), 43: (64, 91),
-                   49: (80, 10), 58: (89, 100), 171: (111, 91), 1: (109, 100)},
-        "mean": {166: (14, 60), 4: (28, 52), 1: (81, 53), 58: (83, 69)}
+    ("GSM3691935", "active"): {
+        "GP32": (0.82549, 0.88515), "GP80": (0.89093, 0.79043), "GP58": (0.73323, 0.85177),
+        "GP1": (0.92289, 0.97444), "GP9": (0.28586, 0.05270), "GP25": (0.28222, 0.20584),
+        "GP43": (0.71998, 0.79152), "GP127": (0.32280, 0.14064), "GP171": (0.91528, 0.71791),
+        "GP22": (0.48512, 0.38694), "GP29": (0.55005, 0.33516), "GP41": (0.67180, 0.57936),
+        "GP51": (0.56629, 0.48356), "GP4": (0.35526, 0.59110), "GP30": (0.45266, 0.13122),
+        "GP35": (0.11989, 0.73342), "GP49": (0.78542, 0.12325), "GP166": (0.25787, 0.95163),
     },
-    "GSM3691935": {
-        "active": {35: (18, 79), 166: (13, 97), 9: (35, -7), 25: (25, 27),
-                   127: (43, 17), 4: (42, 98), 30: (55, 5), 22: (40, 34),
-                   29: (65, 35), 51: (48, 55), 41: (78, 54), 43: (66, 86),
-                   49: (91, 10), 58: (78, 77), 32: (84, 96), 80: (108, 86),
-                   171: (108, 78), 1: (109, 100)},
-        "mean": {166: (13, 52), 4: (20, 67), 80: (54, 40), 1: (88, 60)}
+    ("GSM3691935", "mean"): {
+        "GP1": (0.76600, 0.62554), "GP32": (0.46673, 0.53364), "GP80": (0.60635, 0.44093),
+        "GP166": (0.17744, 0.61374),
     },
-    "GSM4849476": {
-        "active": {11: (10, 67), 63: (0, 47), 35: (7, 91), 101: (36, 40),
-                   166: (30, 93), 9: (17, 5), 25: (31, -6), 127: (42, 16),
-                   4: (44, -3), 30: (54, 8), 22: (40, 34), 29: (47, 61),
-                   51: (67, 37), 41: (69, 69), 43: (86, 59), 49: (91, 0),
-                   58: (73, 81), 32: (98, 76), 80: (83, 96), 171: (107, 91),
-                   1: (109, 100)},
-        "mean": {35: (18, 58), 80: (54, 58), 1: (88, 75)}
-    }
+    ("GSM3691937", "active"): {
+        "GP32": (0.43109, 0.61020), "GP51": (0.51871, 0.59693), "GP1": (0.92289, 0.97414),
+        "GP4": (0.44257, 0.72314), "GP41": (0.60790, 0.51303), "GP74": (0.37598, 0.10594),
+        "GP80": (0.32163, 0.18446), "GP171": (0.94775, 0.87007), "GP43": (0.79517, 0.87488),
+        "GP49": (0.87070, 0.14035), "GP166": (0.22647, 0.93154),
+    },
+    ("GSM3691937", "mean"): {
+        "GP1": (0.71824, 0.58983), "GP49": (0.51419, 0.25965), "GP166": (0.17369, 0.55625),
+    },
+    ("GSM3691938", "active"): {
+        "GP1": (0.92289, 0.97392), "GP51": (0.46204, 0.40236), "GP58": (0.89265, 0.92077),
+        "GP171": (0.94609, 0.87229), "GP4": (0.42585, 0.58200), "GP41": (0.54555, 0.42728),
+        "GP32": (0.52236, 0.74687), "GP43": (0.71621, 0.89610), "GP49": (0.84834, 0.14505),
+        "GP74": (0.31028, 0.08008), "GP80": (0.40638, 0.19581), "GP166": (0.23034, 0.93367),
+    },
+    ("GSM3691938", "mean"): {
+        "GP1": (0.70497, 0.55764), "GP58": (0.86776, 0.70593), "GP166": (0.17572, 0.56161),
+    },
+    ("GSM4849476", "active"): {
+        "GP25": (0.28222, 0.20977), "GP32": (0.79994, 0.87427), "GP4": (0.35526, 0.19270),
+        "GP127": (0.32280, 0.10472), "GP1": (0.92359, 0.97654), "GP9": (0.27410, 0.03153),
+        "GP80": (0.83812, 0.94348), "GP171": (0.92674, 0.91323), "GP15": (0.24975, 0.34579),
+        "GP30": (0.45266, 0.18477), "GP43": (0.73339, 0.82185), "GP58": (0.83583, 0.81933),
+        "GP101": (0.25787, 0.26697), "GP22": (0.48512, 0.38361), "GP23": (0.09554, 0.34091),
+        "GP29": (0.55005, 0.62881), "GP35": (0.11989, 0.96246), "GP41": (0.67180, 0.58781),
+        "GP51": (0.56629, 0.36287), "GP63": (0.06308, 0.47876), "GP166": (0.25787, 0.91413),
+        "GP11": (0.05496, 0.65382), "GP49": (0.78542, 0.07985),
+    },
+    ("GSM4849476", "mean"): {
+        "GP1": (0.76600, 0.69596), "GP35": (0.13174, 0.61327), "GP80": (0.60635, 0.52987),
+    },
+    ("GSM4859308", "active"): {
+        "GP23": (0.18620, 0.34996), "GP79": (0.27182, 0.34663), "GP152": (0.24106, 0.21530),
+        "GP93": (0.06068, 0.37323), "GP95": (0.05486, 0.31255), "GP148": (0.05569, 0.25187),
+        "GP90": (0.18121, 0.26600), "GP19": (0.19618, 0.16791), "GP27": (0.40701, 0.34386),
+        "GP26": (0.29246, 0.40813), "GP72": (0.38123, 0.46592), "GP80": (0.42028, 0.27528),
+        "GP6": (0.49922, 0.43273), "GP170": (0.38313, 0.18784), "GP32": (0.42056, 0.60086),
+        "GP41": (0.53939, 0.60337), "GP43": (0.66665, 0.38106), "GP58": (0.29374, 0.45201),
+        "GP63": (0.49213, 0.34409), "GP49": (0.67845, 0.29226), "GP166": (0.78293, 0.32315),
+        "GP1": (0.95179, 0.90337), "GP4": (0.66244, 0.89233), "GP11": (0.73098, 0.54719),
+        "GP35": (0.62732, 0.68405), "GP51": (0.75121, 0.82761), "GP171": (0.94224, 0.77344),
+        "GP25": (0.43685, 0.75738),
+    },
+    ("GSM4859308", "mean"): {
+        "GP49": (0.35014, 0.43816), "GP108": (0.05929, 0.60828), "GP1": (0.49056, 0.43278),
+        "GP4": (0.41120, 0.49411), "GP51": (0.35986, 0.55149), "GP70": (0.10173, 0.52874),
+        "GP113": (0.16603, 0.58577), "GP78": (0.05860, 0.67545), "GP19": (0.04686, 0.45376),
+        "GP25": (0.26204, 0.46299), "GP11": (0.46063, 0.37237), "GP186": (0.05860, 0.96800),
+    },
+    ("GSM4859313", "active"): {
+        "GP27": (0.37140, 0.29726), "GP80": (0.47310, 0.29524), "GP26": (0.26380, 0.32632),
+        "GP58": (0.34415, 0.25321), "GP170": (0.37168, 0.16256), "GP25": (0.46101, 0.40538),
+        "GP135": (0.29611, 0.39240), "GP152": (0.25425, 0.28094), "GP6": (0.54420, 0.35818),
+        "GP35": (0.65148, 0.56944), "GP43": (0.66665, 0.72250), "GP72": (0.38123, 0.08265),
+        "GP4": (0.70742, 0.64728), "GP41": (0.53939, 0.46527), "GP51": (0.75121, 0.55954),
+        "GP1": (0.96324, 0.90490), "GP11": (0.73098, 0.35216), "GP23": (0.17728, 0.34145),
+        "GP32": (0.42056, 0.59767), "GP63": (0.48068, 0.12472), "GP166": (0.72227, 0.83819),
+        "GP171": (0.94224, 0.82067), "GP49": (0.67845, 0.24093),
+    },
+    ("GSM4859313", "mean"): {
+        "GP1": (0.50231, 0.45089), "GP11": (0.46063, 0.30148),
+    },
+    ("GSM5024050", "active"): {
+        "GP5": (0.12138, 0.36662), "GP15": (0.16649, 0.48734), "GP21": (0.10635, 0.43437),
+        "GP118": (0.22396, 0.40028), "GP1": (0.92289, 0.97737), "GP32": (0.87659, 0.92306),
+        "GP51": (0.12138, 0.74647), "GP171": (0.94775, 0.87861), "GP181": (0.69147, 0.57143),
+        "GP9": (0.29724, 0.03339), "GP23": (0.11942, 0.62506), "GP41": (0.58817, 0.48644),
+        "GP49": (0.31359, 0.12621), "GP58": (0.81307, 0.64171), "GP166": (0.26390, 0.75931),
+        "GP4": (0.39073, 0.51648), "GP10": (0.78496, 0.72095), "GP25": (0.77711, 0.97751),
+        "GP26": (0.51887, 0.39229), "GP43": (0.45807, 0.16507), "GP80": (0.69343, 0.38431),
+    },
+    ("GSM5024050", "mean"): {
+        "GP1": (0.71957, 0.61455), "GP10": (0.54728, 0.32008), "GP25": (0.41134, 0.70771),
+        "GP32": (0.82595, 0.76469),
+    },
 }
 
 
-def label_gps(ax, gsm, metric, limit, threshold, x, y, top):
-    selected = x.index[(x > threshold) | (y > threshold)]
-    positions = LABELS[gsm][metric]
-    assert set(selected) == {f"GP{k}" for k in positions}
-    for gp in selected:
-        tx, ty = positions[int(gp[2:])]
-        color = "#ad490e" if top[gp] else BLUE
-        ax.annotate(gp, (x[gp], y[gp]), xytext=(tx * limit / 100, ty * limit / 100),
-                    ha="center", va="center", color=color, fontsize=7.8, zorder=5,
-                    bbox=dict(facecolor="white", alpha=.92, edgecolor="none", pad=.3),
-                    arrowprops=dict(arrowstyle="-", color=color, alpha=.75, lw=.55,
-                                    shrinkA=.8, shrinkB=2.1))
+# --- doc:matched ---
+SNR_CUTOFF = .05
+THRESHOLD = f"{SNR_CUTOFF:.0%}"
+PASS, LOW = "#286a98", "#c54b11"
 
 
-def matched(profiles):
-    # Five queries from one projection, with a common ImmGenT batch ranking.
-    samples = ["GSM3691934", "GSM3691937", "GSM3691938", "GSM3691935", "GSM4849476"]
-    mice = ["I11H2", "I12H2", "I30H1", "I55H18"]
-    assert set(profiles.GSM) == set(samples)
-    assert profiles.groupby("GP")[["IGT_eta2", "IGT_rank", "cutoff"]].nunique().eq(1).all().all()
-    fig, axes = plt.subplots(len(samples), 2, figsize=(9.5, 19.5))
-    fig.subplots_adjust(left=.224, right=.984, bottom=.052, top=.888, hspace=.355, wspace=.35)
-    fig.text(.032, .976, "GSE129030    /    M2    /    POOLED CELLS", color=BLUE, weight="bold")
-    fig.text(.032, .951, "Matched spleen T cells", weight="bold", fontsize=19)
-    metrics = [("active", "Active-cell fraction", 1., .25), ("mean", "Mean loading", .5, .25)]
+def matched_panel(ax, t, metric, colon):
+    x = t[metric + "_atlas"].to_numpy()
+    y = t[metric + "_query"].to_numpy()
+    keep = t.passes_snr.to_numpy()
+    low = ~keep
+    assert len(t) == 200 and t.GP.is_unique
+    # Identical transforms on the two axes keep the equality line diagonal.
+    if metric == "active":
+        ticks = np.linspace(0, 1, 5)
+    elif colon:
+        ticks = np.array([0, .05, .1, .25, .5, 1., 2., 4.])
+    else:
+        ticks = np.arange(7 if t.study.iloc[0] == "GSE164978" else 6) / 10
+    assert min(x.min(), y.min()) >= 0 and max(x.max(), y.max()) <= ticks[-1]
+
+    def scale(z):
+        if metric == "mean" and colon:
+            return np.arcsinh(z / .065) / np.arcsinh(ticks[-1] / .065)
+        return z / ticks[-1]
+
+    left = -.145 if metric == "active" and colon else -.052
+    ax.set_aspect("equal")
+    ax.set_xlim(left, 1.058)
+    ax.set_ylim(-.052, 1.006 - left)
+    labels = [f"{v:g}" if metric == "mean" else f"{v:.2f}" for v in ticks]
+    ax.set_xticks(scale(ticks), labels)
+    ax.set_yticks(scale(ticks), labels)
+    ax.tick_params(length=2.7, pad=3, labelsize=9.15)
+    ax.grid(True, color="#e7eff4", lw=.78)
+    ax.plot([0, 1], [0, 1], ls=(0, (4, 2.6)), color="#8399ab", lw=1.1, zorder=1)
+    ax.set_ylabel("External", labelpad=5, fontsize=10.5)
+    ax.set_xlabel("ImmGenT  ·  pooled cells", labelpad=5, fontsize=10.5)
+    # Draw flagged GPs last so that their color remains visible near the origin.
+    for subset, color in [(keep, PASS), (low, LOW)]:
+        ax.scatter(scale(x[subset]), scale(y[subset]), s=27, marker="o", color=color,
+                   edgecolors="white", lw=.45, zorder=4 if color == PASS else 5)
+    positions = LABELS[t.GSM.iloc[0], metric]
+    selected = (x > .25) | (y > .25)
+    assert set(t.GP[selected]) == set(positions)
+    for i in np.flatnonzero(selected):
+        gp = t.GP.iloc[i]
+        color = LOW if low[i] else PASS
+        ax.annotate(gp, (scale(x[i]), scale(y[i])), xytext=positions[gp], textcoords="axes fraction",
+                    fontsize=8.5 if len(positions) <= 21 else 8,
+                    ha="center", va="center", color=color, zorder=6,
+                    bbox=dict(fc="white", ec="none", pad=.14, alpha=.96),
+                    arrowprops=dict(arrowstyle="-", color=color, lw=.52, alpha=.78,
+                                    shrinkA=1, shrinkB=2.9))
+    # Use the original summaries and the same sample-specific subset for both metrics.
+    assert keep.sum() > 2
+    return np.corrcoef(x, y)[0, 1], np.corrcoef(x[keep], y[keep])[0, 1]
+
+
+def matched(name, title):
+    data = pd.read_csv(ASSETS / f"matched-{name}.csv")
+    assert np.all(np.isfinite(data.snr) & (data.snr > 0))
+    np.testing.assert_allclose(data.snr, data.training_sd / data.query_se, rtol=1e-11)
+    assert data.passes_snr.equals(data.snr > SNR_CUTOFF)
+    study, = data.study.unique()
+    batch = batches.loc[batches.study == study].squeeze()
+    samples = data.GSM.unique()
+    colon = name == "colon"
+    width, row, side, top = 11.65, 5.78, 4.51, 1.27
+    height = top + len(samples) * row + .53
+    fig = plt.figure(figsize=(width, height), dpi=110)
+
+    def text(x, y, string, size=10, color=INK, bold=False, **kw):
+        fig.text(x / width, 1 - y / height, string, fontsize=size, color=color,
+                 weight="bold" if bold else "normal", va="center", **kw)
+
+    def rule(y):
+        fig.add_artist(Line2D([.03, .97], [1 - y / height] * 2, color=GRID, lw=.8,
+                              transform=fig.transFigure))
+
+    text(.36, .22, title, 15.5, INK, True)
+    text(width - .36, .22, f"{study}    /    M2    /    {batch.n_cells:,} cells", 11.3,
+         BLUE, True, ha="right")
+    symbols = [Line2D([], [], marker="o", ms=np.sqrt(27), color=c, ls="none", label=l)
+               for c, l in [(PASS, f"SNR > {THRESHOLD}"), (LOW, f"SNR ≤ {THRESHOLD}")]]
+    symbols.append(Line2D([], [], ls=(0, (4, 3)), lw=1.1, color="#8399ab", label="y = x"))
+    fig.legend(handles=symbols, ncol=3, loc="center left", bbox_to_anchor=(.024, 1 - .645 / height),
+               borderaxespad=0, columnspacing=1.45, handlelength=1.6, handletextpad=.4, fontsize=10.6)
+    text(width - .36, .645, "SNR = training loading SD / query SE", 10.4, MUTED, ha="right")
+    rule(.965)
+    centers = [3.18, 8.74]
+    for cx, label in zip(centers, ["Active-cell fraction", "Mean loading"]):
+        text(cx, top, label, 13.2, INK, True, ha="center")
     for i, gsm in enumerate(samples):
-        data = profiles[profiles.GSM == gsm].set_index("GP")
-        assert data.index.is_unique and set(data.index) == {f"GP{k}" for k in range(1, 201)}
-        assert (data.IGT_rank == data.IGT_eta2.rank(ascending=False)).all()
-        top = data.IGT_rank <= 12
-        counts = data[["n_" + m for m in mice]]
-        assert top.sum() == 12 and (counts.sum(axis=1) == data.n_atlas).all()
-        assert data[["population", "n_query", "n_atlas"]].nunique().eq(1).all()
-        info = data.iloc[0]
-        mid = np.mean(axes[i, 0].get_position().intervaly)
-        for dy, text, size, color in [
-            (.024, info.population, 12, INK), (.008, gsm, 10, BLUE),
-            (-.010, f"External   {info.n_query:,}", 9.5, MUTED),
-            (-.024, f"ImmGenT   {info.n_atlas:,}", 9.5, MUTED)
-        ]:
-            fig.text(.032, mid + dy, text, va="center", fontsize=size, color=color,
-                     weight="bold" if dy > 0 else "normal")
-        for j, (metric, title, limit, threshold) in enumerate(metrics):
-            ax = axes[i, j]
-            x, y = data[metric + "_atlas"], data[metric + "_query"]
-            # Each mouse contributes in proportion to its number of matched cells.
-            per_mouse = data[[metric + "_" + m for m in mice]]
-            assert np.allclose(x, np.average(per_mouse, axis=1, weights=counts))
-            assert x.between(0, limit).all() and y.between(0, limit).all()
-            ticks = np.linspace(0, limit, 5 if j == 0 else 6)
-            # Leave room along the axes for labels near the origin.
-            bounds = (-.13 if metric == "active" else -.035*limit, 1.045*limit)
-            ax.set(xticks=ticks, yticks=ticks, aspect="equal", xlim=bounds, ylim=bounds)
-            ax.tick_params(length=2, pad=3, labelsize=8.5)
-            ax.grid(color="#e9eff4")
-            ax.plot([0, limit], [0, limit], ls="--", color="#8293a1", lw=1)
-            ax.scatter(x[~top], y[~top], s=19, color=BLUE, alpha=.8, edgecolors="white",
-                       linewidth=.35, zorder=3, label="Other 188 GPs")
-            ax.scatter(x[top], y[top], s=11, color=ORANGE, edgecolors="white",
-                       linewidth=.28, zorder=4, label="12 most batch-associated GPs")
-            label_gps(ax, gsm, metric, limit, threshold, x, y, top)
-            ax.text(.44, 1.04, f"r₁₈₈ = {x[~top].corr(y[~top]):.3f}", color=BLUE,
-                    ha="right", fontsize=9.8, weight="bold", transform=ax.transAxes)
-            ax.text(.56, 1.04, f"r₂₀₀ = {x.corr(y):.3f}", color=INK,
-                    ha="left", fontsize=9.8, weight="bold", transform=ax.transAxes)
-            if i == 0:
-                ax.text(.5, 1.19, title, ha="center", transform=ax.transAxes,
-                        weight="bold", fontsize=12)
-                ax.text(.5, 1.12, f"Labels above {threshold:.2f} on either axis",
-                        transform=ax.transAxes, ha="center", fontsize=9, color=MUTED)
-            if j == 0:
-                ax.set_ylabel("External", fontsize=10)
-            if i == len(samples) - 1:
-                ax.set_xlabel("ImmGenT  ·  pooled cells", fontsize=10)
-    handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="center left", bbox_to_anchor=(.012, .932),
-               ncol=2, handletextpad=.15, columnspacing=1.2, markerscale=1.5, fontsize=10.5)
-    fig.text(.032, .012, "Pearson r₁₈₈ uses the blue points. Pearson r₂₀₀ uses all points. "
-             "The dashed line marks y = x.", fontsize=9.5, color=MUTED)
-    return fig
+        t = data[data.GSM == gsm]
+        info = t.iloc[0]
+        y = top + .37 + i * row
+        if i:
+            rule(y - .25)
+        text(.37, y, gsm, 11.2, BLUE, True)
+        text(1.95, y, info.population, 10.7, INK, True)
+        text(4.20, y, f"External  {info.n_query:,}     ·     ImmGenT  {info.n_atlas:,}", 10.4, MUTED)
+        text(width - .36, y, f"{int(t.passes_snr.sum())} / 200 GPs with SNR > {THRESHOLD}", 10.4,
+             PASS, True, ha="right")
+        for cx, metric in zip(centers, ["active", "mean"]):
+            ax = fig.add_axes([(cx - side / 2) / width, 1 - (y + .46 + side) / height,
+                               side / width, side / height])
+            r_all, r_pass = matched_panel(ax, t, metric, colon)
+            text(cx - .23, y + .295, f"All GPs   r = {r_all:.3f}", 10.5, MUTED, ha="right")
+            text(cx + .07, y + .295, f"SNR > {THRESHOLD}   r = {r_pass:.3f}", 10.8, PASS, True)
+    note = f"Pearson r uses all 200 GPs or only the blue GPs with SNR > {THRESHOLD} in each sample."
+    text(.36, height - .41, note, 10, MUTED)
+    note = "Labels mark values above 0.25 on either axis."
+    if colon:
+        note += " Mean axes use asinh scaling. Correlations use raw values."
+    text(.36, height - .19, note, 10, MUTED)
+    save(fig, ASSETS / f"matched-{name}.pdf")
 
 
-# --- doc:render ---
+# --- doc:plot-spleen ---
 if __name__ == "__main__":
-    batches = pd.read_csv(ASSETS / "projection-batches.csv")
-    profiles = pd.read_csv(ASSETS / "matched-spleen.csv")
-    assert batches.label.is_unique and not batches.isna().any().any()
-    assert batches.cohort.value_counts().to_dict() == {"Held-out": 8, "External": 44}
-    save(correction(batches), ASSETS / "batch-correction.pdf")
-    save(composition(batches), ASSETS / "reference-loadings.pdf")
-    save(matched(profiles), ASSETS / "matched-spleen.pdf")
+    matched("spleen", "Baseline spleen T cells")
+
+# --- doc:plot-colon ---
+if __name__ == "__main__":
+    matched("colon", "Colon lamina propria  ·  CD4 and regulatory T cells")
+
+# --- doc:plot-armstrong ---
+if __name__ == "__main__":
+    matched("armstrong", "Splenic CD8 T cells  ·  LCMV Armstrong, day 7")

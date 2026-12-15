@@ -16,11 +16,11 @@ Run any script from the repo root, e.g. `Rscript script/Figure5.R`.
 
 ## Data integration companion page
 
-The unlisted `analysis/data_integration.Rmd` page uses batch-aware M2 projections.
-Run the following commands at the repository root to redraw all three figures
-from the two aggregate CSVs in `analysis/assets/DataIntegration/`. This path
-requires Python with NumPy, pandas and Matplotlib, ImageMagick with Ghostscript,
-rsync and the usual workflowr environment. It does not run a model fit.
+The unlisted `analysis/data_integration.Rmd` page reports batch-aware M2
+projections. Run these commands at the repository root to redraw all five
+figures from the four aggregate CSVs in `analysis/assets/DataIntegration/`.
+This path uses Python with NumPy, pandas and Matplotlib, ImageMagick with
+Ghostscript, rsync and the usual workflowr environment. It requires no refitting.
 
 ```sh
 python3 script/data_integration_batch.py
@@ -28,35 +28,66 @@ bash script/render_site_assets.sh data-integration
 Rscript -e 'workflowr::wflow_build(files = "analysis/data_integration.Rmd", view = FALSE)'
 ```
 
-- `projection-batches.csv` contains one row per query batch. Figures 1–2 use the
-  original 100-sweep runs for IGT97–104 and 17 external studies. The 44 external
-  batches include multiple groups from the same study. Fractions are on a 0–1
-  scale. For Figure 1 each correction GP has a unit-length gene vector, and its
-  threshold is 10% of the maximum loading within that batch. Figure 2 pairs
-  GP26, GP30, GP58 and GP68 with activated, Tz, CD8 and regulatory T-cell
-  fractions. In each panel the gray line is an ordinary least-squares fit
-  with an intercept over all 52 batches. Each batch contributes equally to
-  the fit and the correlations.
-- `matched-spleen.csv` contains one row per sample and reference GP. Figure 3
-  uses five samples from the same converged GSE129030 fit. Matched cells from
-  four ImmGenT mice are pooled within each lineage. Each cell has equal weight.
-  Both datasets use the same per-GP training cutoff. The 12 small orange dots
-  follow the marginal IGT ranking in S1C. Each panel shows Pearson correlations
-  for the remaining 188 GPs and for all 200, with an identity line and equal
-  axis scaling. In both columns, a label appears if either coordinate
-  exceeds 0.25. The plotting script checks the hand-placed labels against
-  this threshold. Per-mouse values and
-  counts allow the pooled summaries to be reconstructed.
-- To rebuild both inputs from the local caches, run
-  `Rscript --vanilla script/data_integration_batch_inputs.R` before plotting.
-  This optional step uses the fixed-mode fits and annotations under
-  `experiments/adaptive_batch_query/`, the converged M2 fit, cutoffs and ranks
-  under `experiments/gsm3691934_mean_loading/convergence/`, ImmGenT metadata
-  in `experiments/external_query/meta/training_cell_meta.rds` and reference
-  loadings in `data/L_pm_filtered.rds`. The older
-  `data_integration.R`, `data_integration_method_b.R`,
-  `data_integration_lineage_auc.R` and `data_integration_immune.R` serve the
-  previous version of the companion page.
+- `projection-batches.csv` contains one row per batch. The eight held-out
+  ImmGenT batches have separate fits. Each of the 17 external studies has one
+  fit shared across its batches. The table reports the union size, the range of
+  observed gene counts and both sweep counts. Each stage met the ELBO criterion.
+  Figure 1 uses unit-length correction gene vectors and a within-batch activity
+  threshold of 10% of the maximum. Figure 2 gives each batch equal weight in
+  the linear fits and Pearson correlations.
+- `matched-spleen.csv`, `matched-colon.csv` and `matched-armstrong.csv` contain
+  one row per sample and reference GP for Figures 3–5. Pool cells by weighting
+  each mouse by its retained cell count. The activity cutoff is 10% of each
+  GP's maximum loading across the 634,037 non-thymocyte training cells.
+  `training_sd` is the sample SD of that GP's loadings across the same cells,
+  including zeros.
+- To calculate `query_se`, restrict the reference weights to each file's
+  observed genes. Divide each gene's weights by its residual SD, regress
+  each GP on the other 199 without an intercept and take the reciprocal
+  square root of the residual sum of squares. This is the theoretical SE
+  of a single cell's loading under unconstrained weighted least squares.
+  The tables also report the fraction of full-reference information
+  retained (`qc_score`) and the IGT association and rank from S1C.
+- For both metrics, report Pearson correlations across all 200 GPs and
+  across those with `snr = training_sd / query_se` strictly above 0.05
+  (`passes_snr`, blue). The orange points have SNR at or below 0.05.
+  This sample-specific selection applies only to the second correlation.
+  Both correlations use raw values with equal weight per GP. Labels require
+  a value above 0.25 on either axis. Both colon mean-loading axes use
+  asinh(x / 0.065).
+- To reconstruct these four tables from the separate analysis data, run
+  `Rscript --vanilla script/data_integration_batch_inputs.R`. This step needs
+  the annotated query cells, converged M1 and M2 fits, reference metadata,
+  filtered loadings, cutoffs, ranks, reference weights, gene-specific SDs and
+  file-level feature lists. The script checks cell order, restores
+  masked loadings to input order and verifies both stopping criteria.
+
+### Fitting studies with different gene lists
+
+The long-running fits use local inputs supplied separately from the site.
+`code/pipeline/masked_projection.R` and `masked_projection.cpp` implement the
+single-batch case used for GSE129030, GSE160055 and GSE239558. Source the R file
+from the repository root with Matrix, flashier 1.0.60, ebnm and GNU C++ with
+OpenMP. The compiled library is temporary. Set `UNION_THREADS` to control the
+number of threads. Call `project_files(study, inputs, reference, dest)` with
+a fresh output directory. The example on the page uses GSE160055.
+
+- The reference list contains the signed gene-by-GP matrix `F`, gene-specific
+  residual standard deviations `p$train_sd` and loading priors `p$g_L_rescaled`.
+- `cells.csv` identifies each cell and its source in columns `cell` and `file`.
+  For each file, intersect its RNA feature names with the reference. Retain
+  their union in reference order. In `coverage.csv`, the first column gives
+  the gene and each remaining column gives its 0/1 membership in one file's
+  feature list. A listed gene with all zero counts has membership one.
+- The sparse matrix has rows in cell order and columns in union order. Sum
+  counts for duplicate symbols and apply log1p(3021 × count / total RNA UMIs),
+  using totals before gene selection. Save the dimensions and nonzero count
+  as three integers in `dims.txt`. The zero-based CSC arrays `indptr.bin` and
+  `indices.bin` contain little-endian 32-bit integers. `values.bin` contains
+  little-endian doubles. Always use this matrix together with the coverage mask.
+- Each stage saves its fit and convergence trace in an RDS file. Read
+  `fit$state$L[order(fit$ord), , drop = FALSE]` to recover the order in
+  `fit$cell_id`. The function returns the M2 loadings in this order.
 
 ## Figure -> script map
 
