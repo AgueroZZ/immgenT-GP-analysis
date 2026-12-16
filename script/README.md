@@ -36,11 +36,19 @@ Rscript -e 'workflowr::wflow_build(files = "analysis/data_integration.Rmd", view
   threshold of 10% of the maximum. Figure 2 gives each batch equal weight in
   the linear fits and Pearson correlations.
 - `matched-spleen.csv`, `matched-colon.csv` and `matched-armstrong.csv` contain
-  one row per sample and reference GP for Figures 3–5. Pool cells by weighting
-  each mouse by its retained cell count. The activity cutoff is 10% of each
+  one row per `GSM`, `population` and reference `GP` for Figures 3–5.
+  GSM3691937 contributes a combined CD4 + Treg row and separate Treg-only and
+  CD4-only rows from the same fit. Each pooled cell receives equal weight.
+  The activity cutoff is 10% of each
   GP's maximum loading across the 634,037 non-thymocyte training cells.
   `training_sd` is the sample SD of that GP's loadings across the same cells,
   including zeros.
+- Bars show ±3 sampling SE for each pool, treating cells as independent and
+  fitted loadings as fixed. The suffixes `_query` and `_atlas` identify the two
+  pools. Compute mean-loading SE as `sd_loading / sqrt(n)` using the sample SD
+  across all retained cells. For the active fraction, use `p = n_active / n`
+  and `sqrt(p * (1 - p) / n)`. Clip the displayed endpoints at zero and, for
+  fractions, at one before transforming the axes.
 - To calculate `query_se`, restrict the reference weights to each file's
   observed genes. Divide each gene's weights by its residual SD, regress
   each GP on the other 199 without an intercept and take the reciprocal
@@ -53,8 +61,9 @@ Rscript -e 'workflowr::wflow_build(files = "analysis/data_integration.Rmd", view
   (`passes_snr`, blue). The orange points have SNR at or below 0.05.
   This sample-specific selection applies only to the second correlation.
   Both correlations use raw values with equal weight per GP. Labels require
-  a value above 0.25 on either axis. Both colon mean-loading axes use
-  asinh(x / 0.065).
+  a point estimate above 0.25 on either axis for the active-cell fraction
+  or above 0.1 on either axis for mean loading. Both colon mean-loading axes
+  use asinh(x / 0.065).
 - To reconstruct these four tables from the separate analysis data, run
   `Rscript --vanilla script/data_integration_batch_inputs.R`. This step needs
   the annotated query cells, converged M1 and M2 fits, reference metadata,

@@ -4,6 +4,8 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.collections import LineCollection
+from matplotlib.legend_handler import HandlerLine2D
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator, PercentFormatter
 import numpy as np
@@ -136,103 +138,136 @@ if __name__ == "__main__":
 
 
 # --- doc:callouts ---
-# Label centers in axes coordinates. Point locations always come from the CSV.
+# Label centers in half-points from each panel's lower left. Data determine which GPs to label.
 LABELS = {
-    ("GSM3691934", "active"): {
-        "GP41": (0.58372, 0.50001), "GP1": (0.92289, 0.97300), "GP4": (0.43126, 0.75876),
-        "GP32": (0.47543, 0.66562), "GP51": (0.50519, 0.56929), "GP58": (0.47381, 0.41056),
-        "GP74": (0.34439, 0.11004), "GP80": (0.36699, 0.20125), "GP171": (0.94657, 0.87777),
-        "GP43": (0.75073, 0.81426), "GP49": (0.85970, 0.14547), "GP166": (0.22723, 0.91755),
+    ("GSM3691934", "TCRαβ+ T cells", "active"): {
+        "GP1": (602, 630), "GP4": (280, 496), "GP32": (309, 427), "GP41": (379, 330),
+        "GP43": (489, 532), "GP49": (558, 93), "GP51": (329, 376), "GP58": (308, 271),
+        "GP74": (224, 68), "GP80": (238, 132), "GP166": (148, 595), "GP171": (615, 572),
     },
-    ("GSM3691934", "mean"): {
-        "GP1": (0.71641, 0.59393),
+    ("GSM3691934", "TCRαβ+ T cells", "mean"): {
+        "GP1": (465, 389), "GP4": (118, 211), "GP32": (185, 221), "GP41": (248, 139),
+        "GP43": (248, 245), "GP49": (354, 156), "GP51": (196, 149), "GP58": (315, 216),
+        "GP80": (183, 88), "GP166": (113, 338), "GP171": (320, 182),
     },
-    ("GSM3691935", "active"): {
-        "GP32": (0.82549, 0.88515), "GP80": (0.89093, 0.79043), "GP58": (0.73323, 0.85177),
-        "GP1": (0.92289, 0.97444), "GP9": (0.28586, 0.05270), "GP25": (0.28222, 0.20584),
-        "GP43": (0.71998, 0.79152), "GP127": (0.32280, 0.14064), "GP171": (0.91528, 0.71791),
-        "GP22": (0.48512, 0.38694), "GP29": (0.55005, 0.33516), "GP41": (0.67180, 0.57936),
-        "GP51": (0.56629, 0.48356), "GP4": (0.35526, 0.59110), "GP30": (0.45266, 0.13122),
-        "GP35": (0.11989, 0.73342), "GP49": (0.78542, 0.12325), "GP166": (0.25787, 0.95163),
+    ("GSM3691937", "CD4 + Treg", "active"): {
+        "GP1": (602, 631), "GP4": (287, 473), "GP32": (280, 400), "GP41": (395, 338),
+        "GP43": (516, 568), "GP49": (565, 89), "GP51": (338, 387), "GP74": (244, 65),
+        "GP80": (209, 120), "GP166": (147, 602), "GP171": (616, 570),
     },
-    ("GSM3691935", "mean"): {
-        "GP1": (0.76600, 0.62554), "GP32": (0.46673, 0.53364), "GP80": (0.60635, 0.44093),
-        "GP166": (0.17744, 0.61374),
+    ("GSM3691937", "CD4 + Treg", "mean"): {
+        "GP1": (466, 386), "GP4": (154, 240), "GP32": (118, 180), "GP41": (256, 146),
+        "GP43": (261, 273), "GP49": (334, 172), "GP51": (204, 157), "GP166": (113, 365),
+        "GP171": (306, 202),
     },
-    ("GSM3691937", "active"): {
-        "GP32": (0.43109, 0.61020), "GP51": (0.51871, 0.59693), "GP1": (0.92289, 0.97414),
-        "GP4": (0.44257, 0.72314), "GP41": (0.60790, 0.51303), "GP74": (0.37598, 0.10594),
-        "GP80": (0.32163, 0.18446), "GP171": (0.94775, 0.87007), "GP43": (0.79517, 0.87488),
-        "GP49": (0.87070, 0.14035), "GP166": (0.22647, 0.93154),
+    ("GSM3691937", "Treg only", "active"): {
+        "GP1": (600, 633), "GP4": (214, 414), "GP12": (279, 143), "GP15": (140, 128),
+        "GP25": (286, 216), "GP32": (284, 481), "GP41": (386, 341), "GP43": (531, 441),
+        "GP49": (577, 68), "GP51": (403, 479), "GP58": (160, 32), "GP68": (547, 538),
+        "GP74": (280, 32), "GP80": (421, 163), "GP166": (180, 585), "GP171": (580, 591),
+        "GP174": (171, 159),
     },
-    ("GSM3691937", "mean"): {
-        "GP1": (0.71824, 0.58983), "GP49": (0.51419, 0.25965), "GP166": (0.17369, 0.55625),
+    ("GSM3691937", "Treg only", "mean"): {
+        "GP1": (498, 407), "GP4": (100, 189), "GP25": (134, 137), "GP32": (138, 245),
+        "GP41": (228, 142), "GP43": (246, 247), "GP49": (349, 110), "GP51": (194, 246),
+        "GP68": (331, 171), "GP80": (236, 81), "GP166": (140, 387), "GP171": (294, 215),
     },
-    ("GSM3691938", "active"): {
-        "GP1": (0.92289, 0.97392), "GP51": (0.46204, 0.40236), "GP58": (0.89265, 0.92077),
-        "GP171": (0.94609, 0.87229), "GP4": (0.42585, 0.58200), "GP41": (0.54555, 0.42728),
-        "GP32": (0.52236, 0.74687), "GP43": (0.71621, 0.89610), "GP49": (0.84834, 0.14505),
-        "GP74": (0.31028, 0.08008), "GP80": (0.40638, 0.19581), "GP166": (0.23034, 0.93367),
+    ("GSM3691937", "CD4 only", "active"): {
+        "GP1": (602, 631), "GP4": (288, 475), "GP32": (279, 397), "GP41": (396, 338),
+        "GP43": (517, 573), "GP49": (566, 90), "GP51": (341, 387), "GP74": (244, 65),
+        "GP80": (205, 118), "GP166": (147, 602), "GP171": (616, 570),
     },
-    ("GSM3691938", "mean"): {
-        "GP1": (0.70497, 0.55764), "GP58": (0.86776, 0.70593), "GP166": (0.17572, 0.56161),
+    ("GSM3691937", "CD4 only", "mean"): {
+        "GP1": (466, 385), "GP4": (155, 242), "GP32": (116, 180), "GP41": (257, 146),
+        "GP43": (261, 273), "GP49": (338, 174), "GP51": (205, 156), "GP166": (113, 364),
+        "GP171": (306, 202),
     },
-    ("GSM4849476", "active"): {
-        "GP25": (0.28222, 0.20977), "GP32": (0.79994, 0.87427), "GP4": (0.35526, 0.19270),
-        "GP127": (0.32280, 0.10472), "GP1": (0.92359, 0.97654), "GP9": (0.27410, 0.03153),
-        "GP80": (0.83812, 0.94348), "GP171": (0.92674, 0.91323), "GP15": (0.24975, 0.34579),
-        "GP30": (0.45266, 0.18477), "GP43": (0.73339, 0.82185), "GP58": (0.83583, 0.81933),
-        "GP101": (0.25787, 0.26697), "GP22": (0.48512, 0.38361), "GP23": (0.09554, 0.34091),
-        "GP29": (0.55005, 0.62881), "GP35": (0.11989, 0.96246), "GP41": (0.67180, 0.58781),
-        "GP51": (0.56629, 0.36287), "GP63": (0.06308, 0.47876), "GP166": (0.25787, 0.91413),
-        "GP11": (0.05496, 0.65382), "GP49": (0.78542, 0.07985),
+    ("GSM3691938", "CD8 T cells", "active"): {
+        "GP1": (602, 632), "GP4": (277, 383), "GP32": (339, 488), "GP41": (354, 282),
+        "GP43": (465, 581), "GP49": (551, 93), "GP51": (299, 255), "GP58": (581, 601),
+        "GP74": (202, 48), "GP80": (264, 128), "GP166": (150, 604), "GP171": (614, 568),
     },
-    ("GSM4849476", "mean"): {
-        "GP1": (0.76600, 0.69596), "GP35": (0.13174, 0.61327), "GP80": (0.60635, 0.52987),
+    ("GSM3691938", "CD8 T cells", "mean"): {
+        "GP1": (458, 366), "GP4": (113, 167), "GP32": (166, 227), "GP41": (231, 120),
+        "GP43": (249, 257), "GP49": (343, 142), "GP51": (179, 127), "GP58": (564, 462),
+        "GP80": (192, 85), "GP166": (114, 368), "GP171": (304, 187),
     },
-    ("GSM4859308", "active"): {
-        "GP23": (0.18620, 0.34996), "GP79": (0.27182, 0.34663), "GP152": (0.24106, 0.21530),
-        "GP93": (0.06068, 0.37323), "GP95": (0.05486, 0.31255), "GP148": (0.05569, 0.25187),
-        "GP90": (0.18121, 0.26600), "GP19": (0.19618, 0.16791), "GP27": (0.40701, 0.34386),
-        "GP26": (0.29246, 0.40813), "GP72": (0.38123, 0.46592), "GP80": (0.42028, 0.27528),
-        "GP6": (0.49922, 0.43273), "GP170": (0.38313, 0.18784), "GP32": (0.42056, 0.60086),
-        "GP41": (0.53939, 0.60337), "GP43": (0.66665, 0.38106), "GP58": (0.29374, 0.45201),
-        "GP63": (0.49213, 0.34409), "GP49": (0.67845, 0.29226), "GP166": (0.78293, 0.32315),
-        "GP1": (0.95179, 0.90337), "GP4": (0.66244, 0.89233), "GP11": (0.73098, 0.54719),
-        "GP35": (0.62732, 0.68405), "GP51": (0.75121, 0.82761), "GP171": (0.94224, 0.77344),
-        "GP25": (0.43685, 0.75738),
+    ("GSM3691935", "DN 1", "active"): {
+        "GP1": (602, 631), "GP4": (231, 394), "GP9": (184, 33), "GP22": (315, 261),
+        "GP25": (183, 149), "GP29": (357, 207), "GP30": (294, 86), "GP32": (539, 580),
+        "GP35": (78, 468), "GP41": (436, 387), "GP43": (470, 506), "GP49": (510, 80),
+        "GP51": (368, 302), "GP58": (473, 560), "GP80": (564, 508), "GP127": (246, 128),
+        "GP166": (167, 616), "GP171": (594, 458),
     },
-    ("GSM4859308", "mean"): {
-        "GP49": (0.35014, 0.43816), "GP108": (0.05929, 0.60828), "GP1": (0.49056, 0.43278),
-        "GP4": (0.41120, 0.49411), "GP51": (0.35986, 0.55149), "GP70": (0.10173, 0.52874),
-        "GP113": (0.16603, 0.58577), "GP78": (0.05860, 0.67545), "GP19": (0.04686, 0.45376),
-        "GP25": (0.26204, 0.46299), "GP11": (0.46063, 0.37237), "GP186": (0.05860, 0.96800),
+    ("GSM3691935", "DN 1", "mean"): {
+        "GP1": (509, 400), "GP4": (156, 256), "GP17": (47, 115), "GP22": (359, 173),
+        "GP23": (48, 192), "GP29": (234, 58), "GP30": (161, 12), "GP32": (359, 325),
+        "GP35": (48, 248), "GP41": (344, 101), "GP43": (245, 289), "GP49": (363, 133),
+        "GP51": (210, 313), "GP58": (359, 225), "GP80": (443, 269), "GP108": (40, 148),
+        "GP166": (163, 373), "GP171": (322, 64),
     },
-    ("GSM4859313", "active"): {
-        "GP27": (0.37140, 0.29726), "GP80": (0.47310, 0.29524), "GP26": (0.26380, 0.32632),
-        "GP58": (0.34415, 0.25321), "GP170": (0.37168, 0.16256), "GP25": (0.46101, 0.40538),
-        "GP135": (0.29611, 0.39240), "GP152": (0.25425, 0.28094), "GP6": (0.54420, 0.35818),
-        "GP35": (0.65148, 0.56944), "GP43": (0.66665, 0.72250), "GP72": (0.38123, 0.08265),
-        "GP4": (0.70742, 0.64728), "GP41": (0.53939, 0.46527), "GP51": (0.75121, 0.55954),
-        "GP1": (0.96324, 0.90490), "GP11": (0.73098, 0.35216), "GP23": (0.17728, 0.34145),
-        "GP32": (0.42056, 0.59767), "GP63": (0.48068, 0.12472), "GP166": (0.72227, 0.83819),
-        "GP171": (0.94224, 0.82067), "GP49": (0.67845, 0.24093),
+    ("GSM4849476", "DN 2", "active"): {
+        "GP1": (603, 633), "GP4": (231, 132), "GP9": (178, 15), "GP11": (36, 438),
+        "GP15": (162, 237), "GP22": (315, 262), "GP23": (62, 234), "GP25": (195, 164),
+        "GP29": (357, 422), "GP30": (294, 126), "GP32": (524, 575), "GP35": (70, 623),
+        "GP41": (436, 367), "GP43": (455, 531), "GP49": (510, 48), "GP51": (368, 248),
+        "GP58": (537, 497), "GP63": (41, 325), "GP80": (548, 628), "GP101": (118, 177),
+        "GP127": (224, 62), "GP166": (167, 596), "GP171": (601, 594),
     },
-    ("GSM4859313", "mean"): {
-        "GP1": (0.50231, 0.45089), "GP11": (0.46063, 0.30148),
+    ("GSM4849476", "DN 2", "mean"): {
+        "GP1": (497, 499), "GP11": (102, 210), "GP22": (308, 148), "GP29": (154, 215),
+        "GP30": (197, 75), "GP32": (303, 318), "GP35": (86, 402), "GP41": (256, 168),
+        "GP43": (252, 288), "GP49": (315, 33), "GP51": (153, 164), "GP58": (332, 238),
+        "GP80": (394, 391), "GP166": (149, 337), "GP171": (194, 259),
     },
-    ("GSM5024050", "active"): {
-        "GP5": (0.12138, 0.36662), "GP15": (0.16649, 0.48734), "GP21": (0.10635, 0.43437),
-        "GP118": (0.22396, 0.40028), "GP1": (0.92289, 0.97737), "GP32": (0.87659, 0.92306),
-        "GP51": (0.12138, 0.74647), "GP171": (0.94775, 0.87861), "GP181": (0.69147, 0.57143),
-        "GP9": (0.29724, 0.03339), "GP23": (0.11942, 0.62506), "GP41": (0.58817, 0.48644),
-        "GP49": (0.31359, 0.12621), "GP58": (0.81307, 0.64171), "GP166": (0.26390, 0.75931),
-        "GP4": (0.39073, 0.51648), "GP10": (0.78496, 0.72095), "GP25": (0.77711, 0.97751),
-        "GP26": (0.51887, 0.39229), "GP43": (0.45807, 0.16507), "GP80": (0.69343, 0.38431),
+    ("GSM4859308", "CD4 + Treg", "active"): {
+        "GP1": (618, 583), "GP4": (430, 576), "GP6": (324, 269), "GP11": (475, 367),
+        "GP19": (47, 120), "GP23": (120, 229), "GP25": (284, 499), "GP26": (177, 264),
+        "GP27": (263, 211), "GP32": (273, 401), "GP35": (410, 456), "GP41": (350, 403),
+        "GP43": (412, 235), "GP49": (440, 178), "GP51": (488, 541), "GP58": (192, 293),
+        "GP63": (318, 234), "GP72": (248, 314), "GP79": (177, 221), "GP80": (273, 187),
+        "GP90": (143, 174), "GP93": (46, 235), "GP95": (43, 202), "GP148": (42, 166),
+        "GP152": (174, 58), "GP166": (513, 210), "GP170": (254, 113), "GP171": (612, 509),
     },
-    ("GSM5024050", "mean"): {
-        "GP1": (0.71957, 0.61455), "GP10": (0.54728, 0.32008), "GP25": (0.41134, 0.70771),
-        "GP32": (0.82595, 0.76469),
+    ("GSM4859308", "CD4 + Treg", "mean"): {
+        "GP1": (379, 266), "GP4": (299, 289), "GP6": (281, 103), "GP11": (366, 151),
+        "GP19": (83, 269), "GP23": (147, 184), "GP25": (237, 262), "GP26": (187, 54),
+        "GP27": (237, 94), "GP32": (188, 246), "GP35": (353, 197), "GP38": (34, 269),
+        "GP41": (242, 285), "GP42": (47, 126), "GP43": (313, 258), "GP45": (154, 222),
+        "GP49": (338, 225), "GP51": (263, 312), "GP58": (207, 223), "GP64": (47, 49),
+        "GP70": (151, 276), "GP71": (47, 292), "GP72": (196, 189), "GP78": (158, 359),
+        "GP90": (47, 195), "GP95": (47, 172), "GP108": (163, 324), "GP113": (160, 299),
+        "GP114": (47, 149), "GP143": (47, 241), "GP148": (47, 77), "GP152": (241, 71),
+        "GP166": (314, 80), "GP171": (312, 159), "GP172": (47, 103), "GP186": (152, 509),
+        "GP196": (47, 218),
+    },
+    ("GSM4859313", "CD4 + Treg", "active"): {
+        "GP1": (624, 585), "GP4": (465, 420), "GP6": (359, 233), "GP11": (475, 222),
+        "GP23": (115, 215), "GP25": (296, 254), "GP26": (167, 206), "GP27": (246, 238),
+        "GP32": (273, 394), "GP35": (423, 364), "GP41": (350, 308), "GP43": (433, 473),
+        "GP49": (441, 160), "GP51": (488, 369), "GP58": (224, 168), "GP63": (312, 79),
+        "GP72": (249, 53), "GP80": (313, 192), "GP135": (192, 260), "GP152": (147, 181),
+        "GP166": (469, 544), "GP170": (247, 102), "GP171": (612, 536),
+    },
+    ("GSM4859313", "CD4 + Treg", "mean"): {
+        "GP1": (373, 270), "GP4": (339, 168), "GP6": (275, 105), "GP11": (363, 134),
+        "GP25": (215, 197), "GP32": (206, 222), "GP35": (340, 194), "GP41": (261, 81),
+        "GP43": (287, 275), "GP49": (339, 227), "GP51": (300, 251), "GP80": (148, 122),
+        "GP135": (158, 192), "GP152": (156, 161), "GP166": (243, 248), "GP171": (327, 110),
+    },
+    ("GSM5024050", "CD8", "active"): {
+        "GP1": (602, 633), "GP4": (254, 344), "GP5": (102, 234), "GP9": (193, 24),
+        "GP10": (510, 461), "GP15": (108, 325), "GP21": (61, 291), "GP23": (78, 414),
+        "GP25": (505, 631), "GP26": (337, 263), "GP32": (571, 599), "GP41": (382, 306),
+        "GP43": (297, 109), "GP49": (204, 81), "GP51": (79, 492), "GP58": (528, 425),
+        "GP80": (450, 258), "GP118": (141, 263), "GP166": (171, 500), "GP171": (616, 575),
+        "GP181": (449, 362),
+    },
+    ("GSM5024050", "CD8", "mean"): {
+        "GP1": (467, 403), "GP4": (123, 108), "GP10": (355, 211), "GP23": (113, 146),
+        "GP25": (267, 463), "GP26": (172, 97), "GP32": (529, 543), "GP41": (182, 158),
+        "GP43": (150, 49), "GP51": (51, 210), "GP58": (286, 146), "GP80": (242, 92),
+        "GP118": (39, 167), "GP166": (125, 207), "GP171": (204, 198), "GP181": (271, 208),
     },
 }
 
@@ -241,29 +276,70 @@ LABELS = {
 SNR_CUTOFF = .05
 THRESHOLD = f"{SNR_CUTOFF:.0%}"
 PASS, LOW = "#286a98", "#c54b11"
+PANEL_INCHES = 4.51
+LABEL_CUTOFF = {"active": .25, "mean": .1}
+
+
+def sampling_bounds(t, metric, side):
+    """Estimate each pooled statistic and its ±3 SE endpoints on the original scale."""
+    n = t["n_" + side].to_numpy()
+    assert (n > 1).all()
+    if metric == "active":
+        value = t["n_active_" + side].to_numpy() / n
+        np.testing.assert_allclose(value, t["active_" + side], atol=1e-14)
+        se = np.sqrt(value * (1 - value) / n)
+        upper = 1.
+    else:
+        value = t["mean_" + side].to_numpy()
+        se = t["sd_loading_" + side].to_numpy() / np.sqrt(n)
+        upper = np.inf
+    assert np.isfinite(se).all() and (se >= 0).all()
+    return value, np.column_stack((np.maximum(0, value - 3*se), np.minimum(upper, value + 3*se)))
+
+
+def whiskers(ax, x, y, xends, yends, color, size):
+    """Draw each bar in transformed coordinates, with caps in physical units."""
+    lines = []
+    caps = []
+    half = 1.35 / (PANEL_INCHES * 72) * size
+    for xx, yy, (xl, xh), (yl, yh) in zip(x, y, xends, yends):
+        if xh > xl:
+            lines.append([(xl, yy), (xh, yy)])
+            caps.extend([[(b, yy-half), (b, yy+half)] for b in (xl, xh)])
+        if yh > yl:
+            lines.append([(xx, yl), (xx, yh)])
+            caps.extend([[(xx-half, b), (xx+half, b)] for b in (yl, yh)])
+    for segs, w in [(lines, .83), (caps, .74)]:
+        ax.add_collection(LineCollection(segs, colors=color, lw=w, alpha=.74, zorder=2))
 
 
 def matched_panel(ax, t, metric, colon):
-    x = t[metric + "_atlas"].to_numpy()
-    y = t[metric + "_query"].to_numpy()
+    gsm, population = t.GSM.iloc[0], t.population.iloc[0]
+    x, xends = sampling_bounds(t, metric, "atlas")
+    y, yends = sampling_bounds(t, metric, "query")
     keep = t.passes_snr.to_numpy()
     low = ~keep
     assert len(t) == 200 and t.GP.is_unique
-    # Identical transforms on the two axes keep the equality line diagonal.
     if metric == "active":
         ticks = np.linspace(0, 1, 5)
     elif colon:
-        ticks = np.array([0, .05, .1, .25, .5, 1., 2., 4.])
+        ticks = np.array([0, .05, .1, .25, .5, 1., 2., 4., 6.])
     else:
         ticks = np.arange(7 if t.study.iloc[0] == "GSE164978" else 6) / 10
-    assert min(x.min(), y.min()) >= 0 and max(x.max(), y.max()) <= ticks[-1]
 
     def scale(z):
         if metric == "mean" and colon:
             return np.arcsinh(z / .065) / np.arcsinh(ticks[-1] / .065)
         return z / ticks[-1]
 
-    left = -.145 if metric == "active" and colon else -.052
+    # The colon mean-loading scale is nonlinear. Transform each endpoint separately.
+    assert max(xends.max(), yends.max()) <= ticks[-1]
+    xe, ye = scale(xends), scale(yends)
+    left = -.052
+    if colon:
+        left = -.225 if metric == "mean" else -.145
+    elif gsm == "GSM3691935" and metric == "mean":
+        left = -.145
     ax.set_aspect("equal")
     ax.set_xlim(left, 1.058)
     ax.set_ylim(-.052, 1.006 - left)
@@ -275,38 +351,40 @@ def matched_panel(ax, t, metric, colon):
     ax.plot([0, 1], [0, 1], ls=(0, (4, 2.6)), color="#8399ab", lw=1.1, zorder=1)
     ax.set_ylabel("External", labelpad=5, fontsize=10.5)
     ax.set_xlabel("ImmGenT  ·  pooled cells", labelpad=5, fontsize=10.5)
-    # Draw flagged GPs last so that their color remains visible near the origin.
     for subset, color in [(keep, PASS), (low, LOW)]:
-        ax.scatter(scale(x[subset]), scale(y[subset]), s=27, marker="o", color=color,
-                   edgecolors="white", lw=.45, zorder=4 if color == PASS else 5)
-    positions = LABELS[t.GSM.iloc[0], metric]
-    selected = (x > .25) | (y > .25)
+        xx, yy = scale(x[subset]), scale(y[subset])
+        whiskers(ax, xx, yy, xe[subset], ye[subset], color, 1.058-left)
+        ax.scatter(xx, yy, s=19, color=color, edgecolors="white", lw=.4,
+                   zorder=4 if color == PASS else 5)
+    centers = LABELS[gsm, population, metric]
+    positions = {gp: np.asarray(xy) / (PANEL_INCHES * 144) for gp, xy in centers.items()}
+    selected = np.maximum(x, y) > LABEL_CUTOFF[metric]
     assert set(t.GP[selected]) == set(positions)
     for i in np.flatnonzero(selected):
         gp = t.GP.iloc[i]
         color = LOW if low[i] else PASS
+        relpos = (1., .5) if metric == "mean" and positions[gp][0] < .1 and scale(x[i]) < .10 else (.5, .5)
         ax.annotate(gp, (scale(x[i]), scale(y[i])), xytext=positions[gp], textcoords="axes fraction",
                     fontsize=8.5 if len(positions) <= 21 else 8,
                     ha="center", va="center", color=color, zorder=6,
                     bbox=dict(fc="white", ec="none", pad=.14, alpha=.96),
                     arrowprops=dict(arrowstyle="-", color=color, lw=.52, alpha=.78,
-                                    shrinkA=1, shrinkB=2.9))
-    # Use the original summaries and the same sample-specific subset for both metrics.
+                                    relpos=relpos, shrinkA=1, shrinkB=2.9))
     assert keep.sum() > 2
     return np.corrcoef(x, y)[0, 1], np.corrcoef(x[keep], y[keep])[0, 1]
 
 
-def matched(name, title):
+def matched(number, name, title):
     data = pd.read_csv(ASSETS / f"matched-{name}.csv")
     assert np.all(np.isfinite(data.snr) & (data.snr > 0))
     np.testing.assert_allclose(data.snr, data.training_sd / data.query_se, rtol=1e-11)
     assert data.passes_snr.equals(data.snr > SNR_CUTOFF)
     study, = data.study.unique()
     batch = batches.loc[batches.study == study].squeeze()
-    samples = data.GSM.unique()
+    samples = data.groupby(["GSM", "population"], sort=False)
     colon = name == "colon"
-    width, row, side, top = 11.65, 5.78, 4.51, 1.27
-    height = top + len(samples) * row + .53
+    width, row, side, top = 11.65, 5.78, PANEL_INCHES, 1.27
+    height = top + len(samples) * row + .62
     fig = plt.figure(figsize=(width, height), dpi=110)
 
     def text(x, y, string, size=10, color=INK, bold=False, **kw):
@@ -317,27 +395,28 @@ def matched(name, title):
         fig.add_artist(Line2D([.03, .97], [1 - y / height] * 2, color=GRID, lw=.8,
                               transform=fig.transFigure))
 
-    text(.36, .22, title, 15.5, INK, True)
-    text(width - .36, .22, f"{study}    /    M2    /    {batch.n_cells:,} cells", 11.3,
+    text(.36, .24, f"Fig. {number}   {title}", 15, INK, True)
+    text(width - .36, .24, f"{study}    /    M2    /    {batch.n_cells:,} cells", 11.3,
          BLUE, True, ha="right")
-    symbols = [Line2D([], [], marker="o", ms=np.sqrt(27), color=c, ls="none", label=l)
+    symbols = [Line2D([], [], marker="o", ms=4.8, color=c, ls="none", label=l)
                for c, l in [(PASS, f"SNR > {THRESHOLD}"), (LOW, f"SNR ≤ {THRESHOLD}")]]
     symbols.append(Line2D([], [], ls=(0, (4, 3)), lw=1.1, color="#8399ab", label="y = x"))
-    fig.legend(handles=symbols, ncol=3, loc="center left", bbox_to_anchor=(.024, 1 - .645 / height),
-               borderaxespad=0, columnspacing=1.45, handlelength=1.6, handletextpad=.4, fontsize=10.6)
+    symbols.append(Line2D([], [], marker="|", ms=6, lw=1., color=MUTED, label="±3 SE"))
+    fig.legend(handles=symbols, ncol=4, loc="center left", bbox_to_anchor=(.024, 1 - .645 / height),
+               borderaxespad=0, columnspacing=1.45, handlelength=1.6, handletextpad=.4, fontsize=10.6,
+               numpoints=1, handler_map={symbols[-1]: HandlerLine2D(numpoints=2)})
     text(width - .36, .645, "SNR = training loading SD / query SE", 10.4, MUTED, ha="right")
     rule(.965)
     centers = [3.18, 8.74]
     for cx, label in zip(centers, ["Active-cell fraction", "Mean loading"]):
         text(cx, top, label, 13.2, INK, True, ha="center")
-    for i, gsm in enumerate(samples):
-        t = data[data.GSM == gsm]
+    for i, ((gsm, population), t) in enumerate(samples):
         info = t.iloc[0]
         y = top + .37 + i * row
         if i:
             rule(y - .25)
         text(.37, y, gsm, 11.2, BLUE, True)
-        text(1.95, y, info.population, 10.7, INK, True)
+        text(1.95, y, population, 10.7, INK, True)
         text(4.20, y, f"External  {info.n_query:,}     ·     ImmGenT  {info.n_atlas:,}", 10.4, MUTED)
         text(width - .36, y, f"{int(t.passes_snr.sum())} / 200 GPs with SNR > {THRESHOLD}", 10.4,
              PASS, True, ha="right")
@@ -347,23 +426,23 @@ def matched(name, title):
             r_all, r_pass = matched_panel(ax, t, metric, colon)
             text(cx - .23, y + .295, f"All GPs   r = {r_all:.3f}", 10.5, MUTED, ha="right")
             text(cx + .07, y + .295, f"SNR > {THRESHOLD}   r = {r_pass:.3f}", 10.8, PASS, True)
-    note = f"Pearson r uses all 200 GPs or only the blue GPs with SNR > {THRESHOLD} in each sample."
-    text(.36, height - .41, note, 10, MUTED)
-    note = "Labels mark values above 0.25 on either axis."
+    text(.36, height - .47, "Bars show ±3 SE for independent pooled cells with fixed loadings. Bars stop at 0 and, for fractions, 1.", 10, MUTED)
+    note = (f"GP labels use either axis (fraction > {LABEL_CUTOFF['active']:g}, "
+            f"mean > {LABEL_CUTOFF['mean']:g}).")
     if colon:
-        note += " Mean axes use asinh scaling. Correlations use raw values."
-    text(.36, height - .19, note, 10, MUTED)
+        note += " Mean axes use asinh scaling. Pearson r uses raw values."
+    text(.36, height - .24, note, 10, MUTED)
     save(fig, ASSETS / f"matched-{name}.pdf")
 
 
 # --- doc:plot-spleen ---
 if __name__ == "__main__":
-    matched("spleen", "Baseline spleen T cells")
+    matched(3, "spleen", "Baseline spleen T cells")
 
 # --- doc:plot-colon ---
 if __name__ == "__main__":
-    matched("colon", "Colon lamina propria  ·  CD4 and regulatory T cells")
+    matched(4, "colon", "Colon lamina propria  ·  CD4 and regulatory T cells")
 
 # --- doc:plot-armstrong ---
 if __name__ == "__main__":
-    matched("armstrong", "Splenic CD8 T cells  ·  LCMV Armstrong, day 7")
+    matched(5, "armstrong", "Splenic CD8 T cells  ·  LCMV Armstrong, day 7")

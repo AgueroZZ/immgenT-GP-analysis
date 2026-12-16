@@ -191,7 +191,9 @@ stopifnot(nrow(atlas) == nrow(ref), !anyDuplicated(rownames(atlas)))
 
 summarize_cells <- function(x) {
   stopifnot(nrow(x) > 0L)
-  data.frame(active = colMeans(sweep(x, 2, props$cutoff, ">")), mean = colMeans(x))
+  active <- sweep(x, 2, props$cutoff, ">")
+  data.frame(active = colMeans(active), mean = colMeans(x),
+             n_active = colSums(active), sd_loading = apply(x, 2, sd))
 }
 compare <- function(fit, gsm, population, gate, mice, sample_id = NULL) {
   cells <- fit$cells
@@ -216,10 +218,16 @@ compare <- function(fit, gsm, population, gate, mice, sample_id = NULL) {
     tab[[paste0("active_", mouse)]] <- m$active
     tab[[paste0("mean_", mouse)]] <- m$mean
   }
+  # Compute pooled sampling errors from counts and sample SDs, including zero loadings.
+  tab$n_active_query <- q$n_active
+  tab$n_active_atlas <- a$n_active
+  tab$sd_loading_query <- q$sd_loading
+  tab$sd_loading_atlas <- a$sd_loading
   tab
 }
 save_profiles <- function(table, study, name) {
-  stopifnot(!anyNA(table), all(table(table$GSM, table$GP) == 1L))
+  groups <- interaction(table$GSM, table$population, drop = TRUE)
+  stopifnot(!anyNA(table), all(table(groups, table$GP) == 1L))
   write.csv(data.frame(study = study, table), file.path(assets, paste0("matched-", name, ".csv")),
             row.names = FALSE)
 }
@@ -230,6 +238,8 @@ ab <- c("CD4", "CD8", "CD8aa", "DN", "DP", "Treg", "Tz")
 save_profiles(rbind(
   compare(s, "GSM3691934", "TCRαβ+ T cells", ab, spleen),
   compare(s, "GSM3691937", "CD4 + Treg", c("CD4", "Treg"), spleen),
+  compare(s, "GSM3691937", "Treg only", "Treg", spleen),
+  compare(s, "GSM3691937", "CD4 only", "CD4", spleen),
   compare(s, "GSM3691938", "CD8 T cells", "CD8", spleen),
   compare(s, "GSM3691935", "DN 1", "DN", spleen),
   compare(s, "GSM4849476", "DN 2", "DN", spleen)

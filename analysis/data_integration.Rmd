@@ -25,16 +25,20 @@ stopifnot(sum(held) == 8L, sum(external) == 44L, length(unique(batches$study)) =
           all(batches$M1_sweeps > 0), all(batches$M2_sweeps > 0),
           setequal(batches$study[batches$observed_min < batches$n_genes],
                    c("GSE129030", "GSE160055", "GSE239558")),
-          nrow(spleen) == 1000L, nrow(colon) == 400L, nrow(arm) == 200L)
+          nrow(spleen) == 1400L, nrow(colon) == 400L, nrow(arm) == 200L)
 train_se <- with(spleen[1:200, ], query_se * sqrt(qc_score))
 for (tab in list(spleen, colon, arm)) {
-  stopifnot(!anyNA(tab), all(table(tab$GSM, tab$GP) == 1L),
+  groups <- interaction(tab$GSM, tab$population, drop = TRUE)
+  stopifnot(!anyNA(tab), all(table(groups, tab$GP) == 1L),
+            all(tab$sd_loading_query >= 0), all(tab$sd_loading_atlas >= 0),
+            max(abs(tab$n_active_query / tab$n_query - tab$active_query)) < 1e-12,
+            max(abs(tab$n_active_atlas / tab$n_atlas - tab$active_atlas)) < 1e-12,
             all(tab$qc_score > 0 & tab$qc_score <= 1),
             all(is.finite(tab$query_se) & tab$query_se > 0),
             all(is.finite(tab$training_sd) & tab$training_sd > 0),
             max(abs(tab$snr * tab$query_se / tab$training_sd - 1)) < 1e-10,
             identical(tab$passes_snr, tab$snr > 0.05))
-  for (d in split(tab, tab$GSM)) {
+  for (d in split(tab, groups)) {
     stopifnot(sum(d$passes_snr) > 2L, identical(d$GP, spleen$GP[1:200]),
               identical(d$training_sd, spleen$training_sd[1:200]),
               identical(d$cutoff, spleen$cutoff[1:200]))
@@ -51,7 +55,23 @@ med <- function(x, selected, scale = 1) sprintf("%.3g", median(x[selected]) * sc
 pct <- function(x) sprintf("%.1f%%", 100 * x)
 r <- function(x, y, selected = seq_along(x)) sprintf("%.3f", cor(x[selected], y[selected]))
 dn1 <- subset(spleen, GSM == "GSM3691935")
-stopifnot(length(unique(tapply(spleen$passes_snr, spleen$GSM, sum))) == 1L)
+spleen_groups <- with(spleen, interaction(GSM, population, drop = TRUE))
+stopifnot(all(tapply(spleen$passes_snr, spleen_groups, sum) == sum(dn1$passes_snr)))
+cd4_sample <- subset(spleen, GSM == "GSM3691937")
+pooled <- subset(cd4_sample, population == "CD4 + Treg")
+treg <- subset(cd4_sample, population == "Treg only")
+cd4 <- subset(cd4_sample, population == "CD4 only")
+stopifnot(nrow(pooled) == 200L, nrow(treg) == 200L, nrow(cd4) == 200L,
+          identical(pooled$snr, treg$snr), identical(pooled$snr, cd4$snr))
+for (side in c("query", "atlas")) {
+  n <- paste0("n_", side)
+  stopifnot(all(pooled[[n]] == treg[[n]] + cd4[[n]]))
+  for (metric in c("active", "mean")) {
+    k <- paste0(metric, "_", side)
+    combined <- (treg[[k]] * treg[[n]] + cd4[[k]] * cd4[[n]]) / pooled[[n]]
+    stopifnot(max(abs(combined - pooled[[k]])) < 1e-12)
+  }
+}
 gp11 <- subset(spleen, GSM == "GSM4849476" & GP == "GP11")
 v1 <- subset(colon, GSM == "GSM4859308")
 spf <- subset(colon, GSM == "GSM4859313")
@@ -240,18 +260,28 @@ with unassigned activation states remain in the denominator.
 ## Matched samples {#matched}
 
 We compared eight samples from three studies with ImmGenT cells matched
-by tissue, condition and annotated lineage. Each row summarizes one
-external sample and its ImmGenT counterpart. We pooled cells across
-matched ImmGenT samples and gave each cell equal weight within its dataset.
-Rows that share a study fit or an ImmGenT reference are dependent.
+by tissue, condition and annotated lineage. Each row compares one
+population from an external sample with its ImmGenT counterpart. We
+pooled cells across matched ImmGenT samples and gave each cell equal
+weight within its dataset. Rows that share cells, a study fit or an
+ImmGenT reference are dependent.
 
 **Reading Figures 3–5.** Each point is one reference GP, with ImmGenT on
 the horizontal axis and the external sample on the vertical axis. The
 dashed line marks equality. The left panel shows the fraction of cells
 with loading above 10% of the GP's maximum across 634,037 non-thymocyte
 ImmGenT training cells. Both datasets use this same cutoff. The right
-panel shows mean loading across all included cells. We label each GP
-whose value exceeds **0.25 on either axis** in that panel.
+panel shows mean loading across all included cells. We label a GP when
+either dataset exceeds **0.25 for active-cell fraction** or **0.1 for
+mean loading** in the corresponding panel.
+
+**Error bars.** Horizontal and vertical bars show **±3 sampling SE** for
+ImmGenT and the external sample, respectively. For each pool of *n* cells,
+we use *s* / √*n* for the mean loading and √[*p*(1 − *p*) / *n*] for the
+active-cell fraction. Here *s* is the sample SD of fitted loadings,
+including zeros, and *p* is the observed fraction. Bars stop at zero and,
+for fractions, at one. These SEs treat cells as independent and the fit as
+fixed. They omit variation between mice and uncertainty in the projection.
 
 **Projection QC.** For each GP and external sample, we compare variation in
 the training loadings with the uncertainty in estimating one cell's loading
@@ -292,9 +322,15 @@ in ImmGenT. The two samples activated ex vivo contributed to the fit only.
 The reference pool came from four 8-week-old male C57BL/6 mice. ImmGenT
 used broader sorting gates (allT for I11H2 and I12H2, CD45p for I30H1 and
 I55H18). To approximate the external sorts, we applied the same lineage
-filters to both datasets. We excluded γδ T cells for the TCRαβ+ comparison,
-included regulatory T cells in the CD4 comparison and selected CD8 cells
-for the CD8 comparison. For both double-negative (DN) samples we used
+filters to both datasets. We excluded γδ T cells for the TCRαβ+ comparison
+and selected cells annotated as CD8 for the CD8 comparison.
+
+For **GSM3691937**, we show the combined CD4 and regulatory T cell (Treg)
+population, followed by separate rows for cells annotated as Treg and
+as CD4. The CD4-only row excludes Tregs. All three rows use the same
+projection and GP-specific SNR values.
+
+For both double-negative (DN) samples we used
 cells annotated as DN. The four mice contributed 44, 34, 29 and 4 cells
 to the shared pool of 111 DN cells.
 
@@ -304,11 +340,14 @@ to the shared pool of 111 DN cells.
 ```{python spleen-plot, code=code_for(plot_script, "doc:plot-spleen"), eval=FALSE}
 ```
 
-[![Five baseline spleen samples from GSE129030 compared with pooled ImmGenT cells.](assets/DataIntegration/matched-spleen.png)](assets/DataIntegration/matched-spleen.pdf)
+[![Seven comparisons from five baseline spleen samples, including separate Treg and CD4 rows for GSM3691937.](assets/DataIntegration/matched-spleen.png)](assets/DataIntegration/matched-spleen.pdf)
 
 ::: {.figcaption}
 **Fig. 3.** Active-cell fractions and mean loadings for five spleen
-samples. In each sample, `r sum(dn1$passes_snr)` of 200 GPs had SNR > 5%.
+samples. Tregs accounted for `r pct(treg$n_query[1] / pooled$n_query[1])`
+of the combined population in GSM3691937 and
+`r pct(treg$n_atlas[1] / pooled$n_atlas[1])` in ImmGenT.
+In each row, `r sum(dn1$passes_snr)` of 200 GPs had SNR > 5%.
 [Download the pooled and per-mouse summaries (CSV).](assets/DataIntegration/matched-spleen.csv)
 :::
 
@@ -344,8 +383,9 @@ batch IGT101 and use the M2 projection of that batch.
 ::: {.figcaption}
 **Fig. 4.** The three GPs with the largest mean loadings in GSM4859308
 (GP186, GP78 and GP108) all had SNR ≤ 5%. Both mean-loading
-axes use asinh(*x* / 0.065) to show the full range. Tick labels,
-correlations and the 0.25 labeling rule use the original values.
+axes use asinh(*x* / 0.065) to show the full range. We compute the
+error-bar endpoints, correlations and GP label selection on the original
+scale. Tick labels show the original values.
 [Download the pooled and per-mouse summaries (CSV).](assets/DataIntegration/matched-colon.csv)
 :::
 
