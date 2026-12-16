@@ -397,7 +397,7 @@ class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span>
 <div class="tab-content">
 <div id="summary" class="tab-pane fade in active">
 <p>
-<strong>Last updated:</strong> 2026-12-15
+<strong>Last updated:</strong> 2026-12-16
 </p>
 <p>
 <strong>Checks:</strong> <span
@@ -529,15 +529,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreef4717fd8c9fce9d99f8b56af887ffea254eea4f7targetblankf4717fda">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreefc446e29bcdc37e297ae7595407d44e42759d2eatargetblankfc446e2a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/f4717fd8c9fce9d99f8b56af887ffea254eea4f7" target="_blank">f4717fd</a>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/fc446e29bcdc37e297ae7595407d44e42759d2ea" target="_blank">fc446e2</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreef4717fd8c9fce9d99f8b56af887ffea254eea4f7targetblankf4717fda"
+id="strongRepositoryversionstrongahrefhttpsgithubcomAgueroZZimmgenTGPanalysistreefc446e29bcdc37e297ae7595407d44e42759d2eatargetblankfc446e2a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -547,7 +547,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/f4717fd8c9fce9d99f8b56af887ffea254eea4f7" target="_blank">f4717fd</a>.
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/tree/fc446e29bcdc37e297ae7595407d44e42759d2ea" target="_blank">fc446e2</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -609,6 +609,41 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/AgueroZZ/immgenT-GP-analysis/blob/fc446e29bcdc37e297ae7595407d44e42759d2ea/analysis/data_integration.Rmd" target="_blank">fc446e2</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-16
+</td>
+<td>
+Add matched Treg and CD4 comparisons, sampling errors and GP labels to
+Data integration
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/AgueroZZ/immgenT-GP-analysis/068d0c95d2caacb1c9312f7c888d6a951c47b841/docs/data_integration.html" target="_blank">068d0c9</a>
+</td>
+<td>
+Ziang Zhang
+</td>
+<td>
+2026-12-15
+</td>
+<td>
+Build the Data integration page with SNR-filtered matched comparisons
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -1735,6 +1770,8 @@ from pathlib import Path
 import matplotlib
 matplotlib.use(&quot;Agg&quot;)
 import matplotlib.pyplot as plt
+from matplotlib.collections import LineCollection
+from matplotlib.legend_handler import HandlerLine2D
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator, PercentFormatter
 import numpy as np
@@ -2039,19 +2076,29 @@ summaries for Figures 1 and 2 (CSV)</a></p>
 <div id="matched" class="section level2">
 <h2>Matched samples</h2>
 <p>We compared eight samples from three studies with ImmGenT cells
-matched by tissue, condition and annotated lineage. Each row summarizes
-one external sample and its ImmGenT counterpart. We pooled cells across
-matched ImmGenT samples and gave each cell equal weight within its
-dataset. Rows that share a study fit or an ImmGenT reference are
-dependent.</p>
+matched by tissue, condition and annotated lineage. Each row compares
+one population from an external sample with its ImmGenT counterpart. We
+pooled cells across matched ImmGenT samples and gave each cell equal
+weight within its dataset. Rows that share cells, a study fit or an
+ImmGenT reference are dependent.</p>
 <p><strong>Reading Figures 3–5.</strong> Each point is one reference GP,
 with ImmGenT on the horizontal axis and the external sample on the
 vertical axis. The dashed line marks equality. The left panel shows the
 fraction of cells with loading above 10% of the GP’s maximum across
 634,037 non-thymocyte ImmGenT training cells. Both datasets use this
 same cutoff. The right panel shows mean loading across all included
-cells. We label each GP whose value exceeds <strong>0.25 on either
-axis</strong> in that panel.</p>
+cells. We label a GP when either dataset exceeds <strong>0.25 for
+active-cell fraction</strong> or <strong>0.1 for mean loading</strong>
+in the corresponding panel.</p>
+<p><strong>Error bars.</strong> Horizontal and vertical bars show
+<strong>±3 sampling SE</strong> for ImmGenT and the external sample,
+respectively. For each pool of <em>n</em> cells, we use <em>s</em> /
+√<em>n</em> for the mean loading and √[<em>p</em>(1 − <em>p</em>) /
+<em>n</em>] for the active-cell fraction. Here <em>s</em> is the sample
+SD of fitted loadings, including zeros, and <em>p</em> is the observed
+fraction. Bars stop at zero and, for fractions, at one. These SEs treat
+cells as independent and the fit as fixed. They omit variation between
+mice and uncertainty in the projection.</p>
 <p><strong>Projection QC.</strong> For each GP and external sample, we
 compare variation in the training loadings with the uncertainty in
 estimating one cell’s loading from the genes available in that sample.
@@ -2141,7 +2188,9 @@ stopifnot(nrow(atlas) == nrow(ref), !anyDuplicated(rownames(atlas)))
 
 summarize_cells &lt;- function(x) {
   stopifnot(nrow(x) &gt; 0L)
-  data.frame(active = colMeans(sweep(x, 2, props$cutoff, &quot;&gt;&quot;)), mean = colMeans(x))
+  active &lt;- sweep(x, 2, props$cutoff, &quot;&gt;&quot;)
+  data.frame(active = colMeans(active), mean = colMeans(x),
+             n_active = colSums(active), sd_loading = apply(x, 2, sd))
 }
 compare &lt;- function(fit, gsm, population, gate, mice, sample_id = NULL) {
   cells &lt;- fit$cells
@@ -2166,139 +2215,219 @@ compare &lt;- function(fit, gsm, population, gate, mice, sample_id = NULL) {
     tab[[paste0(&quot;active_&quot;, mouse)]] &lt;- m$active
     tab[[paste0(&quot;mean_&quot;, mouse)]] &lt;- m$mean
   }
+  # Compute pooled sampling errors from counts and sample SDs, including zero loadings.
+  tab$n_active_query &lt;- q$n_active
+  tab$n_active_atlas &lt;- a$n_active
+  tab$sd_loading_query &lt;- q$sd_loading
+  tab$sd_loading_atlas &lt;- a$sd_loading
   tab
 }
 save_profiles &lt;- function(table, study, name) {
-  stopifnot(!anyNA(table), all(table(table$GSM, table$GP) == 1L))
+  groups &lt;- interaction(table$GSM, table$population, drop = TRUE)
+  stopifnot(!anyNA(table), all(table(groups, table$GP) == 1L))
   write.csv(data.frame(study = study, table), file.path(assets, paste0(&quot;matched-&quot;, name, &quot;.csv&quot;)),
             row.names = FALSE)
 }</code></pre>
-<pre class="python"><code># Label centers in axes coordinates. Point locations always come from the CSV.
+<pre class="python"><code># Label centers in half-points from each panel&#39;s lower left. Data determine which GPs to label.
 LABELS = {
-    (&quot;GSM3691934&quot;, &quot;active&quot;): {
-        &quot;GP41&quot;: (0.58372, 0.50001), &quot;GP1&quot;: (0.92289, 0.97300), &quot;GP4&quot;: (0.43126, 0.75876),
-        &quot;GP32&quot;: (0.47543, 0.66562), &quot;GP51&quot;: (0.50519, 0.56929), &quot;GP58&quot;: (0.47381, 0.41056),
-        &quot;GP74&quot;: (0.34439, 0.11004), &quot;GP80&quot;: (0.36699, 0.20125), &quot;GP171&quot;: (0.94657, 0.87777),
-        &quot;GP43&quot;: (0.75073, 0.81426), &quot;GP49&quot;: (0.85970, 0.14547), &quot;GP166&quot;: (0.22723, 0.91755),
+    (&quot;GSM3691934&quot;, &quot;TCRαβ+ T cells&quot;, &quot;active&quot;): {
+        &quot;GP1&quot;: (602, 630), &quot;GP4&quot;: (280, 496), &quot;GP32&quot;: (309, 427), &quot;GP41&quot;: (379, 330),
+        &quot;GP43&quot;: (489, 532), &quot;GP49&quot;: (558, 93), &quot;GP51&quot;: (329, 376), &quot;GP58&quot;: (308, 271),
+        &quot;GP74&quot;: (224, 68), &quot;GP80&quot;: (238, 132), &quot;GP166&quot;: (148, 595), &quot;GP171&quot;: (615, 572),
     },
-    (&quot;GSM3691934&quot;, &quot;mean&quot;): {
-        &quot;GP1&quot;: (0.71641, 0.59393),
+    (&quot;GSM3691934&quot;, &quot;TCRαβ+ T cells&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (465, 389), &quot;GP4&quot;: (118, 211), &quot;GP32&quot;: (185, 221), &quot;GP41&quot;: (248, 139),
+        &quot;GP43&quot;: (248, 245), &quot;GP49&quot;: (354, 156), &quot;GP51&quot;: (196, 149), &quot;GP58&quot;: (315, 216),
+        &quot;GP80&quot;: (183, 88), &quot;GP166&quot;: (113, 338), &quot;GP171&quot;: (320, 182),
     },
-    (&quot;GSM3691935&quot;, &quot;active&quot;): {
-        &quot;GP32&quot;: (0.82549, 0.88515), &quot;GP80&quot;: (0.89093, 0.79043), &quot;GP58&quot;: (0.73323, 0.85177),
-        &quot;GP1&quot;: (0.92289, 0.97444), &quot;GP9&quot;: (0.28586, 0.05270), &quot;GP25&quot;: (0.28222, 0.20584),
-        &quot;GP43&quot;: (0.71998, 0.79152), &quot;GP127&quot;: (0.32280, 0.14064), &quot;GP171&quot;: (0.91528, 0.71791),
-        &quot;GP22&quot;: (0.48512, 0.38694), &quot;GP29&quot;: (0.55005, 0.33516), &quot;GP41&quot;: (0.67180, 0.57936),
-        &quot;GP51&quot;: (0.56629, 0.48356), &quot;GP4&quot;: (0.35526, 0.59110), &quot;GP30&quot;: (0.45266, 0.13122),
-        &quot;GP35&quot;: (0.11989, 0.73342), &quot;GP49&quot;: (0.78542, 0.12325), &quot;GP166&quot;: (0.25787, 0.95163),
+    (&quot;GSM3691937&quot;, &quot;CD4 + Treg&quot;, &quot;active&quot;): {
+        &quot;GP1&quot;: (602, 631), &quot;GP4&quot;: (287, 473), &quot;GP32&quot;: (280, 400), &quot;GP41&quot;: (395, 338),
+        &quot;GP43&quot;: (516, 568), &quot;GP49&quot;: (565, 89), &quot;GP51&quot;: (338, 387), &quot;GP74&quot;: (244, 65),
+        &quot;GP80&quot;: (209, 120), &quot;GP166&quot;: (147, 602), &quot;GP171&quot;: (616, 570),
     },
-    (&quot;GSM3691935&quot;, &quot;mean&quot;): {
-        &quot;GP1&quot;: (0.76600, 0.62554), &quot;GP32&quot;: (0.46673, 0.53364), &quot;GP80&quot;: (0.60635, 0.44093),
-        &quot;GP166&quot;: (0.17744, 0.61374),
+    (&quot;GSM3691937&quot;, &quot;CD4 + Treg&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (466, 386), &quot;GP4&quot;: (154, 240), &quot;GP32&quot;: (118, 180), &quot;GP41&quot;: (256, 146),
+        &quot;GP43&quot;: (261, 273), &quot;GP49&quot;: (334, 172), &quot;GP51&quot;: (204, 157), &quot;GP166&quot;: (113, 365),
+        &quot;GP171&quot;: (306, 202),
     },
-    (&quot;GSM3691937&quot;, &quot;active&quot;): {
-        &quot;GP32&quot;: (0.43109, 0.61020), &quot;GP51&quot;: (0.51871, 0.59693), &quot;GP1&quot;: (0.92289, 0.97414),
-        &quot;GP4&quot;: (0.44257, 0.72314), &quot;GP41&quot;: (0.60790, 0.51303), &quot;GP74&quot;: (0.37598, 0.10594),
-        &quot;GP80&quot;: (0.32163, 0.18446), &quot;GP171&quot;: (0.94775, 0.87007), &quot;GP43&quot;: (0.79517, 0.87488),
-        &quot;GP49&quot;: (0.87070, 0.14035), &quot;GP166&quot;: (0.22647, 0.93154),
+    (&quot;GSM3691937&quot;, &quot;Treg only&quot;, &quot;active&quot;): {
+        &quot;GP1&quot;: (600, 633), &quot;GP4&quot;: (214, 414), &quot;GP12&quot;: (279, 143), &quot;GP15&quot;: (140, 128),
+        &quot;GP25&quot;: (286, 216), &quot;GP32&quot;: (284, 481), &quot;GP41&quot;: (386, 341), &quot;GP43&quot;: (531, 441),
+        &quot;GP49&quot;: (577, 68), &quot;GP51&quot;: (403, 479), &quot;GP58&quot;: (160, 32), &quot;GP68&quot;: (547, 538),
+        &quot;GP74&quot;: (280, 32), &quot;GP80&quot;: (421, 163), &quot;GP166&quot;: (180, 585), &quot;GP171&quot;: (580, 591),
+        &quot;GP174&quot;: (171, 159),
     },
-    (&quot;GSM3691937&quot;, &quot;mean&quot;): {
-        &quot;GP1&quot;: (0.71824, 0.58983), &quot;GP49&quot;: (0.51419, 0.25965), &quot;GP166&quot;: (0.17369, 0.55625),
+    (&quot;GSM3691937&quot;, &quot;Treg only&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (498, 407), &quot;GP4&quot;: (100, 189), &quot;GP25&quot;: (134, 137), &quot;GP32&quot;: (138, 245),
+        &quot;GP41&quot;: (228, 142), &quot;GP43&quot;: (246, 247), &quot;GP49&quot;: (349, 110), &quot;GP51&quot;: (194, 246),
+        &quot;GP68&quot;: (331, 171), &quot;GP80&quot;: (236, 81), &quot;GP166&quot;: (140, 387), &quot;GP171&quot;: (294, 215),
     },
-    (&quot;GSM3691938&quot;, &quot;active&quot;): {
-        &quot;GP1&quot;: (0.92289, 0.97392), &quot;GP51&quot;: (0.46204, 0.40236), &quot;GP58&quot;: (0.89265, 0.92077),
-        &quot;GP171&quot;: (0.94609, 0.87229), &quot;GP4&quot;: (0.42585, 0.58200), &quot;GP41&quot;: (0.54555, 0.42728),
-        &quot;GP32&quot;: (0.52236, 0.74687), &quot;GP43&quot;: (0.71621, 0.89610), &quot;GP49&quot;: (0.84834, 0.14505),
-        &quot;GP74&quot;: (0.31028, 0.08008), &quot;GP80&quot;: (0.40638, 0.19581), &quot;GP166&quot;: (0.23034, 0.93367),
+    (&quot;GSM3691937&quot;, &quot;CD4 only&quot;, &quot;active&quot;): {
+        &quot;GP1&quot;: (602, 631), &quot;GP4&quot;: (288, 475), &quot;GP32&quot;: (279, 397), &quot;GP41&quot;: (396, 338),
+        &quot;GP43&quot;: (517, 573), &quot;GP49&quot;: (566, 90), &quot;GP51&quot;: (341, 387), &quot;GP74&quot;: (244, 65),
+        &quot;GP80&quot;: (205, 118), &quot;GP166&quot;: (147, 602), &quot;GP171&quot;: (616, 570),
     },
-    (&quot;GSM3691938&quot;, &quot;mean&quot;): {
-        &quot;GP1&quot;: (0.70497, 0.55764), &quot;GP58&quot;: (0.86776, 0.70593), &quot;GP166&quot;: (0.17572, 0.56161),
+    (&quot;GSM3691937&quot;, &quot;CD4 only&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (466, 385), &quot;GP4&quot;: (155, 242), &quot;GP32&quot;: (116, 180), &quot;GP41&quot;: (257, 146),
+        &quot;GP43&quot;: (261, 273), &quot;GP49&quot;: (338, 174), &quot;GP51&quot;: (205, 156), &quot;GP166&quot;: (113, 364),
+        &quot;GP171&quot;: (306, 202),
     },
-    (&quot;GSM4849476&quot;, &quot;active&quot;): {
-        &quot;GP25&quot;: (0.28222, 0.20977), &quot;GP32&quot;: (0.79994, 0.87427), &quot;GP4&quot;: (0.35526, 0.19270),
-        &quot;GP127&quot;: (0.32280, 0.10472), &quot;GP1&quot;: (0.92359, 0.97654), &quot;GP9&quot;: (0.27410, 0.03153),
-        &quot;GP80&quot;: (0.83812, 0.94348), &quot;GP171&quot;: (0.92674, 0.91323), &quot;GP15&quot;: (0.24975, 0.34579),
-        &quot;GP30&quot;: (0.45266, 0.18477), &quot;GP43&quot;: (0.73339, 0.82185), &quot;GP58&quot;: (0.83583, 0.81933),
-        &quot;GP101&quot;: (0.25787, 0.26697), &quot;GP22&quot;: (0.48512, 0.38361), &quot;GP23&quot;: (0.09554, 0.34091),
-        &quot;GP29&quot;: (0.55005, 0.62881), &quot;GP35&quot;: (0.11989, 0.96246), &quot;GP41&quot;: (0.67180, 0.58781),
-        &quot;GP51&quot;: (0.56629, 0.36287), &quot;GP63&quot;: (0.06308, 0.47876), &quot;GP166&quot;: (0.25787, 0.91413),
-        &quot;GP11&quot;: (0.05496, 0.65382), &quot;GP49&quot;: (0.78542, 0.07985),
+    (&quot;GSM3691938&quot;, &quot;CD8 T cells&quot;, &quot;active&quot;): {
+        &quot;GP1&quot;: (602, 632), &quot;GP4&quot;: (277, 383), &quot;GP32&quot;: (339, 488), &quot;GP41&quot;: (354, 282),
+        &quot;GP43&quot;: (465, 581), &quot;GP49&quot;: (551, 93), &quot;GP51&quot;: (299, 255), &quot;GP58&quot;: (581, 601),
+        &quot;GP74&quot;: (202, 48), &quot;GP80&quot;: (264, 128), &quot;GP166&quot;: (150, 604), &quot;GP171&quot;: (614, 568),
     },
-    (&quot;GSM4849476&quot;, &quot;mean&quot;): {
-        &quot;GP1&quot;: (0.76600, 0.69596), &quot;GP35&quot;: (0.13174, 0.61327), &quot;GP80&quot;: (0.60635, 0.52987),
+    (&quot;GSM3691938&quot;, &quot;CD8 T cells&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (458, 366), &quot;GP4&quot;: (113, 167), &quot;GP32&quot;: (166, 227), &quot;GP41&quot;: (231, 120),
+        &quot;GP43&quot;: (249, 257), &quot;GP49&quot;: (343, 142), &quot;GP51&quot;: (179, 127), &quot;GP58&quot;: (564, 462),
+        &quot;GP80&quot;: (192, 85), &quot;GP166&quot;: (114, 368), &quot;GP171&quot;: (304, 187),
     },
-    (&quot;GSM4859308&quot;, &quot;active&quot;): {
-        &quot;GP23&quot;: (0.18620, 0.34996), &quot;GP79&quot;: (0.27182, 0.34663), &quot;GP152&quot;: (0.24106, 0.21530),
-        &quot;GP93&quot;: (0.06068, 0.37323), &quot;GP95&quot;: (0.05486, 0.31255), &quot;GP148&quot;: (0.05569, 0.25187),
-        &quot;GP90&quot;: (0.18121, 0.26600), &quot;GP19&quot;: (0.19618, 0.16791), &quot;GP27&quot;: (0.40701, 0.34386),
-        &quot;GP26&quot;: (0.29246, 0.40813), &quot;GP72&quot;: (0.38123, 0.46592), &quot;GP80&quot;: (0.42028, 0.27528),
-        &quot;GP6&quot;: (0.49922, 0.43273), &quot;GP170&quot;: (0.38313, 0.18784), &quot;GP32&quot;: (0.42056, 0.60086),
-        &quot;GP41&quot;: (0.53939, 0.60337), &quot;GP43&quot;: (0.66665, 0.38106), &quot;GP58&quot;: (0.29374, 0.45201),
-        &quot;GP63&quot;: (0.49213, 0.34409), &quot;GP49&quot;: (0.67845, 0.29226), &quot;GP166&quot;: (0.78293, 0.32315),
-        &quot;GP1&quot;: (0.95179, 0.90337), &quot;GP4&quot;: (0.66244, 0.89233), &quot;GP11&quot;: (0.73098, 0.54719),
-        &quot;GP35&quot;: (0.62732, 0.68405), &quot;GP51&quot;: (0.75121, 0.82761), &quot;GP171&quot;: (0.94224, 0.77344),
-        &quot;GP25&quot;: (0.43685, 0.75738),
+    (&quot;GSM3691935&quot;, &quot;DN 1&quot;, &quot;active&quot;): {
+        &quot;GP1&quot;: (602, 631), &quot;GP4&quot;: (231, 394), &quot;GP9&quot;: (184, 33), &quot;GP22&quot;: (315, 261),
+        &quot;GP25&quot;: (183, 149), &quot;GP29&quot;: (357, 207), &quot;GP30&quot;: (294, 86), &quot;GP32&quot;: (539, 580),
+        &quot;GP35&quot;: (78, 468), &quot;GP41&quot;: (436, 387), &quot;GP43&quot;: (470, 506), &quot;GP49&quot;: (510, 80),
+        &quot;GP51&quot;: (368, 302), &quot;GP58&quot;: (473, 560), &quot;GP80&quot;: (564, 508), &quot;GP127&quot;: (246, 128),
+        &quot;GP166&quot;: (167, 616), &quot;GP171&quot;: (594, 458),
     },
-    (&quot;GSM4859308&quot;, &quot;mean&quot;): {
-        &quot;GP49&quot;: (0.35014, 0.43816), &quot;GP108&quot;: (0.05929, 0.60828), &quot;GP1&quot;: (0.49056, 0.43278),
-        &quot;GP4&quot;: (0.41120, 0.49411), &quot;GP51&quot;: (0.35986, 0.55149), &quot;GP70&quot;: (0.10173, 0.52874),
-        &quot;GP113&quot;: (0.16603, 0.58577), &quot;GP78&quot;: (0.05860, 0.67545), &quot;GP19&quot;: (0.04686, 0.45376),
-        &quot;GP25&quot;: (0.26204, 0.46299), &quot;GP11&quot;: (0.46063, 0.37237), &quot;GP186&quot;: (0.05860, 0.96800),
+    (&quot;GSM3691935&quot;, &quot;DN 1&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (509, 400), &quot;GP4&quot;: (156, 256), &quot;GP17&quot;: (47, 115), &quot;GP22&quot;: (359, 173),
+        &quot;GP23&quot;: (48, 192), &quot;GP29&quot;: (234, 58), &quot;GP30&quot;: (161, 12), &quot;GP32&quot;: (359, 325),
+        &quot;GP35&quot;: (48, 248), &quot;GP41&quot;: (344, 101), &quot;GP43&quot;: (245, 289), &quot;GP49&quot;: (363, 133),
+        &quot;GP51&quot;: (210, 313), &quot;GP58&quot;: (359, 225), &quot;GP80&quot;: (443, 269), &quot;GP108&quot;: (40, 148),
+        &quot;GP166&quot;: (163, 373), &quot;GP171&quot;: (322, 64),
     },
-    (&quot;GSM4859313&quot;, &quot;active&quot;): {
-        &quot;GP27&quot;: (0.37140, 0.29726), &quot;GP80&quot;: (0.47310, 0.29524), &quot;GP26&quot;: (0.26380, 0.32632),
-        &quot;GP58&quot;: (0.34415, 0.25321), &quot;GP170&quot;: (0.37168, 0.16256), &quot;GP25&quot;: (0.46101, 0.40538),
-        &quot;GP135&quot;: (0.29611, 0.39240), &quot;GP152&quot;: (0.25425, 0.28094), &quot;GP6&quot;: (0.54420, 0.35818),
-        &quot;GP35&quot;: (0.65148, 0.56944), &quot;GP43&quot;: (0.66665, 0.72250), &quot;GP72&quot;: (0.38123, 0.08265),
-        &quot;GP4&quot;: (0.70742, 0.64728), &quot;GP41&quot;: (0.53939, 0.46527), &quot;GP51&quot;: (0.75121, 0.55954),
-        &quot;GP1&quot;: (0.96324, 0.90490), &quot;GP11&quot;: (0.73098, 0.35216), &quot;GP23&quot;: (0.17728, 0.34145),
-        &quot;GP32&quot;: (0.42056, 0.59767), &quot;GP63&quot;: (0.48068, 0.12472), &quot;GP166&quot;: (0.72227, 0.83819),
-        &quot;GP171&quot;: (0.94224, 0.82067), &quot;GP49&quot;: (0.67845, 0.24093),
+    (&quot;GSM4849476&quot;, &quot;DN 2&quot;, &quot;active&quot;): {
+        &quot;GP1&quot;: (603, 633), &quot;GP4&quot;: (231, 132), &quot;GP9&quot;: (178, 15), &quot;GP11&quot;: (36, 438),
+        &quot;GP15&quot;: (162, 237), &quot;GP22&quot;: (315, 262), &quot;GP23&quot;: (62, 234), &quot;GP25&quot;: (195, 164),
+        &quot;GP29&quot;: (357, 422), &quot;GP30&quot;: (294, 126), &quot;GP32&quot;: (524, 575), &quot;GP35&quot;: (70, 623),
+        &quot;GP41&quot;: (436, 367), &quot;GP43&quot;: (455, 531), &quot;GP49&quot;: (510, 48), &quot;GP51&quot;: (368, 248),
+        &quot;GP58&quot;: (537, 497), &quot;GP63&quot;: (41, 325), &quot;GP80&quot;: (548, 628), &quot;GP101&quot;: (118, 177),
+        &quot;GP127&quot;: (224, 62), &quot;GP166&quot;: (167, 596), &quot;GP171&quot;: (601, 594),
     },
-    (&quot;GSM4859313&quot;, &quot;mean&quot;): {
-        &quot;GP1&quot;: (0.50231, 0.45089), &quot;GP11&quot;: (0.46063, 0.30148),
+    (&quot;GSM4849476&quot;, &quot;DN 2&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (497, 499), &quot;GP11&quot;: (102, 210), &quot;GP22&quot;: (308, 148), &quot;GP29&quot;: (154, 215),
+        &quot;GP30&quot;: (197, 75), &quot;GP32&quot;: (303, 318), &quot;GP35&quot;: (86, 402), &quot;GP41&quot;: (256, 168),
+        &quot;GP43&quot;: (252, 288), &quot;GP49&quot;: (315, 33), &quot;GP51&quot;: (153, 164), &quot;GP58&quot;: (332, 238),
+        &quot;GP80&quot;: (394, 391), &quot;GP166&quot;: (149, 337), &quot;GP171&quot;: (194, 259),
     },
-    (&quot;GSM5024050&quot;, &quot;active&quot;): {
-        &quot;GP5&quot;: (0.12138, 0.36662), &quot;GP15&quot;: (0.16649, 0.48734), &quot;GP21&quot;: (0.10635, 0.43437),
-        &quot;GP118&quot;: (0.22396, 0.40028), &quot;GP1&quot;: (0.92289, 0.97737), &quot;GP32&quot;: (0.87659, 0.92306),
-        &quot;GP51&quot;: (0.12138, 0.74647), &quot;GP171&quot;: (0.94775, 0.87861), &quot;GP181&quot;: (0.69147, 0.57143),
-        &quot;GP9&quot;: (0.29724, 0.03339), &quot;GP23&quot;: (0.11942, 0.62506), &quot;GP41&quot;: (0.58817, 0.48644),
-        &quot;GP49&quot;: (0.31359, 0.12621), &quot;GP58&quot;: (0.81307, 0.64171), &quot;GP166&quot;: (0.26390, 0.75931),
-        &quot;GP4&quot;: (0.39073, 0.51648), &quot;GP10&quot;: (0.78496, 0.72095), &quot;GP25&quot;: (0.77711, 0.97751),
-        &quot;GP26&quot;: (0.51887, 0.39229), &quot;GP43&quot;: (0.45807, 0.16507), &quot;GP80&quot;: (0.69343, 0.38431),
+    (&quot;GSM4859308&quot;, &quot;CD4 + Treg&quot;, &quot;active&quot;): {
+        &quot;GP1&quot;: (618, 583), &quot;GP4&quot;: (430, 576), &quot;GP6&quot;: (324, 269), &quot;GP11&quot;: (475, 367),
+        &quot;GP19&quot;: (47, 120), &quot;GP23&quot;: (120, 229), &quot;GP25&quot;: (284, 499), &quot;GP26&quot;: (177, 264),
+        &quot;GP27&quot;: (263, 211), &quot;GP32&quot;: (273, 401), &quot;GP35&quot;: (410, 456), &quot;GP41&quot;: (350, 403),
+        &quot;GP43&quot;: (412, 235), &quot;GP49&quot;: (440, 178), &quot;GP51&quot;: (488, 541), &quot;GP58&quot;: (192, 293),
+        &quot;GP63&quot;: (318, 234), &quot;GP72&quot;: (248, 314), &quot;GP79&quot;: (177, 221), &quot;GP80&quot;: (273, 187),
+        &quot;GP90&quot;: (143, 174), &quot;GP93&quot;: (46, 235), &quot;GP95&quot;: (43, 202), &quot;GP148&quot;: (42, 166),
+        &quot;GP152&quot;: (174, 58), &quot;GP166&quot;: (513, 210), &quot;GP170&quot;: (254, 113), &quot;GP171&quot;: (612, 509),
     },
-    (&quot;GSM5024050&quot;, &quot;mean&quot;): {
-        &quot;GP1&quot;: (0.71957, 0.61455), &quot;GP10&quot;: (0.54728, 0.32008), &quot;GP25&quot;: (0.41134, 0.70771),
-        &quot;GP32&quot;: (0.82595, 0.76469),
+    (&quot;GSM4859308&quot;, &quot;CD4 + Treg&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (379, 266), &quot;GP4&quot;: (299, 289), &quot;GP6&quot;: (281, 103), &quot;GP11&quot;: (366, 151),
+        &quot;GP19&quot;: (83, 269), &quot;GP23&quot;: (147, 184), &quot;GP25&quot;: (237, 262), &quot;GP26&quot;: (187, 54),
+        &quot;GP27&quot;: (237, 94), &quot;GP32&quot;: (188, 246), &quot;GP35&quot;: (353, 197), &quot;GP38&quot;: (34, 269),
+        &quot;GP41&quot;: (242, 285), &quot;GP42&quot;: (47, 126), &quot;GP43&quot;: (313, 258), &quot;GP45&quot;: (154, 222),
+        &quot;GP49&quot;: (338, 225), &quot;GP51&quot;: (263, 312), &quot;GP58&quot;: (207, 223), &quot;GP64&quot;: (47, 49),
+        &quot;GP70&quot;: (151, 276), &quot;GP71&quot;: (47, 292), &quot;GP72&quot;: (196, 189), &quot;GP78&quot;: (158, 359),
+        &quot;GP90&quot;: (47, 195), &quot;GP95&quot;: (47, 172), &quot;GP108&quot;: (163, 324), &quot;GP113&quot;: (160, 299),
+        &quot;GP114&quot;: (47, 149), &quot;GP143&quot;: (47, 241), &quot;GP148&quot;: (47, 77), &quot;GP152&quot;: (241, 71),
+        &quot;GP166&quot;: (314, 80), &quot;GP171&quot;: (312, 159), &quot;GP172&quot;: (47, 103), &quot;GP186&quot;: (152, 509),
+        &quot;GP196&quot;: (47, 218),
+    },
+    (&quot;GSM4859313&quot;, &quot;CD4 + Treg&quot;, &quot;active&quot;): {
+        &quot;GP1&quot;: (624, 585), &quot;GP4&quot;: (465, 420), &quot;GP6&quot;: (359, 233), &quot;GP11&quot;: (475, 222),
+        &quot;GP23&quot;: (115, 215), &quot;GP25&quot;: (296, 254), &quot;GP26&quot;: (167, 206), &quot;GP27&quot;: (246, 238),
+        &quot;GP32&quot;: (273, 394), &quot;GP35&quot;: (423, 364), &quot;GP41&quot;: (350, 308), &quot;GP43&quot;: (433, 473),
+        &quot;GP49&quot;: (441, 160), &quot;GP51&quot;: (488, 369), &quot;GP58&quot;: (224, 168), &quot;GP63&quot;: (312, 79),
+        &quot;GP72&quot;: (249, 53), &quot;GP80&quot;: (313, 192), &quot;GP135&quot;: (192, 260), &quot;GP152&quot;: (147, 181),
+        &quot;GP166&quot;: (469, 544), &quot;GP170&quot;: (247, 102), &quot;GP171&quot;: (612, 536),
+    },
+    (&quot;GSM4859313&quot;, &quot;CD4 + Treg&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (373, 270), &quot;GP4&quot;: (339, 168), &quot;GP6&quot;: (275, 105), &quot;GP11&quot;: (363, 134),
+        &quot;GP25&quot;: (215, 197), &quot;GP32&quot;: (206, 222), &quot;GP35&quot;: (340, 194), &quot;GP41&quot;: (261, 81),
+        &quot;GP43&quot;: (287, 275), &quot;GP49&quot;: (339, 227), &quot;GP51&quot;: (300, 251), &quot;GP80&quot;: (148, 122),
+        &quot;GP135&quot;: (158, 192), &quot;GP152&quot;: (156, 161), &quot;GP166&quot;: (243, 248), &quot;GP171&quot;: (327, 110),
+    },
+    (&quot;GSM5024050&quot;, &quot;CD8&quot;, &quot;active&quot;): {
+        &quot;GP1&quot;: (602, 633), &quot;GP4&quot;: (254, 344), &quot;GP5&quot;: (102, 234), &quot;GP9&quot;: (193, 24),
+        &quot;GP10&quot;: (510, 461), &quot;GP15&quot;: (108, 325), &quot;GP21&quot;: (61, 291), &quot;GP23&quot;: (78, 414),
+        &quot;GP25&quot;: (505, 631), &quot;GP26&quot;: (337, 263), &quot;GP32&quot;: (571, 599), &quot;GP41&quot;: (382, 306),
+        &quot;GP43&quot;: (297, 109), &quot;GP49&quot;: (204, 81), &quot;GP51&quot;: (79, 492), &quot;GP58&quot;: (528, 425),
+        &quot;GP80&quot;: (450, 258), &quot;GP118&quot;: (141, 263), &quot;GP166&quot;: (171, 500), &quot;GP171&quot;: (616, 575),
+        &quot;GP181&quot;: (449, 362),
+    },
+    (&quot;GSM5024050&quot;, &quot;CD8&quot;, &quot;mean&quot;): {
+        &quot;GP1&quot;: (467, 403), &quot;GP4&quot;: (123, 108), &quot;GP10&quot;: (355, 211), &quot;GP23&quot;: (113, 146),
+        &quot;GP25&quot;: (267, 463), &quot;GP26&quot;: (172, 97), &quot;GP32&quot;: (529, 543), &quot;GP41&quot;: (182, 158),
+        &quot;GP43&quot;: (150, 49), &quot;GP51&quot;: (51, 210), &quot;GP58&quot;: (286, 146), &quot;GP80&quot;: (242, 92),
+        &quot;GP118&quot;: (39, 167), &quot;GP166&quot;: (125, 207), &quot;GP171&quot;: (204, 198), &quot;GP181&quot;: (271, 208),
     },
 }
 
 SNR_CUTOFF = .05
 THRESHOLD = f&quot;{SNR_CUTOFF:.0%}&quot;
 PASS, LOW = &quot;#286a98&quot;, &quot;#c54b11&quot;
+PANEL_INCHES = 4.51
+LABEL_CUTOFF = {&quot;active&quot;: .25, &quot;mean&quot;: .1}
+
+
+def sampling_bounds(t, metric, side):
+    &quot;&quot;&quot;Estimate each pooled statistic and its ±3 SE endpoints on the original scale.&quot;&quot;&quot;
+    n = t[&quot;n_&quot; + side].to_numpy()
+    assert (n &gt; 1).all()
+    if metric == &quot;active&quot;:
+        value = t[&quot;n_active_&quot; + side].to_numpy() / n
+        np.testing.assert_allclose(value, t[&quot;active_&quot; + side], atol=1e-14)
+        se = np.sqrt(value * (1 - value) / n)
+        upper = 1.
+    else:
+        value = t[&quot;mean_&quot; + side].to_numpy()
+        se = t[&quot;sd_loading_&quot; + side].to_numpy() / np.sqrt(n)
+        upper = np.inf
+    assert np.isfinite(se).all() and (se &gt;= 0).all()
+    return value, np.column_stack((np.maximum(0, value - 3*se), np.minimum(upper, value + 3*se)))
+
+
+def whiskers(ax, x, y, xends, yends, color, size):
+    &quot;&quot;&quot;Draw each bar in transformed coordinates, with caps in physical units.&quot;&quot;&quot;
+    lines = []
+    caps = []
+    half = 1.35 / (PANEL_INCHES * 72) * size
+    for xx, yy, (xl, xh), (yl, yh) in zip(x, y, xends, yends):
+        if xh &gt; xl:
+            lines.append([(xl, yy), (xh, yy)])
+            caps.extend([[(b, yy-half), (b, yy+half)] for b in (xl, xh)])
+        if yh &gt; yl:
+            lines.append([(xx, yl), (xx, yh)])
+            caps.extend([[(xx-half, b), (xx+half, b)] for b in (yl, yh)])
+    for segs, w in [(lines, .83), (caps, .74)]:
+        ax.add_collection(LineCollection(segs, colors=color, lw=w, alpha=.74, zorder=2))
 
 
 def matched_panel(ax, t, metric, colon):
-    x = t[metric + &quot;_atlas&quot;].to_numpy()
-    y = t[metric + &quot;_query&quot;].to_numpy()
+    gsm, population = t.GSM.iloc[0], t.population.iloc[0]
+    x, xends = sampling_bounds(t, metric, &quot;atlas&quot;)
+    y, yends = sampling_bounds(t, metric, &quot;query&quot;)
     keep = t.passes_snr.to_numpy()
     low = ~keep
     assert len(t) == 200 and t.GP.is_unique
-    # Identical transforms on the two axes keep the equality line diagonal.
     if metric == &quot;active&quot;:
         ticks = np.linspace(0, 1, 5)
     elif colon:
-        ticks = np.array([0, .05, .1, .25, .5, 1., 2., 4.])
+        ticks = np.array([0, .05, .1, .25, .5, 1., 2., 4., 6.])
     else:
         ticks = np.arange(7 if t.study.iloc[0] == &quot;GSE164978&quot; else 6) / 10
-    assert min(x.min(), y.min()) &gt;= 0 and max(x.max(), y.max()) &lt;= ticks[-1]
 
     def scale(z):
         if metric == &quot;mean&quot; and colon:
             return np.arcsinh(z / .065) / np.arcsinh(ticks[-1] / .065)
         return z / ticks[-1]
 
-    left = -.145 if metric == &quot;active&quot; and colon else -.052
+    # The colon mean-loading scale is nonlinear. Transform each endpoint separately.
+    assert max(xends.max(), yends.max()) &lt;= ticks[-1]
+    xe, ye = scale(xends), scale(yends)
+    left = -.052
+    if colon:
+        left = -.225 if metric == &quot;mean&quot; else -.145
+    elif gsm == &quot;GSM3691935&quot; and metric == &quot;mean&quot;:
+        left = -.145
     ax.set_aspect(&quot;equal&quot;)
     ax.set_xlim(left, 1.058)
     ax.set_ylim(-.052, 1.006 - left)
@@ -2310,38 +2439,40 @@ def matched_panel(ax, t, metric, colon):
     ax.plot([0, 1], [0, 1], ls=(0, (4, 2.6)), color=&quot;#8399ab&quot;, lw=1.1, zorder=1)
     ax.set_ylabel(&quot;External&quot;, labelpad=5, fontsize=10.5)
     ax.set_xlabel(&quot;ImmGenT  ·  pooled cells&quot;, labelpad=5, fontsize=10.5)
-    # Draw flagged GPs last so that their color remains visible near the origin.
     for subset, color in [(keep, PASS), (low, LOW)]:
-        ax.scatter(scale(x[subset]), scale(y[subset]), s=27, marker=&quot;o&quot;, color=color,
-                   edgecolors=&quot;white&quot;, lw=.45, zorder=4 if color == PASS else 5)
-    positions = LABELS[t.GSM.iloc[0], metric]
-    selected = (x &gt; .25) | (y &gt; .25)
+        xx, yy = scale(x[subset]), scale(y[subset])
+        whiskers(ax, xx, yy, xe[subset], ye[subset], color, 1.058-left)
+        ax.scatter(xx, yy, s=19, color=color, edgecolors=&quot;white&quot;, lw=.4,
+                   zorder=4 if color == PASS else 5)
+    centers = LABELS[gsm, population, metric]
+    positions = {gp: np.asarray(xy) / (PANEL_INCHES * 144) for gp, xy in centers.items()}
+    selected = np.maximum(x, y) &gt; LABEL_CUTOFF[metric]
     assert set(t.GP[selected]) == set(positions)
     for i in np.flatnonzero(selected):
         gp = t.GP.iloc[i]
         color = LOW if low[i] else PASS
+        relpos = (1., .5) if metric == &quot;mean&quot; and positions[gp][0] &lt; .1 and scale(x[i]) &lt; .10 else (.5, .5)
         ax.annotate(gp, (scale(x[i]), scale(y[i])), xytext=positions[gp], textcoords=&quot;axes fraction&quot;,
                     fontsize=8.5 if len(positions) &lt;= 21 else 8,
                     ha=&quot;center&quot;, va=&quot;center&quot;, color=color, zorder=6,
                     bbox=dict(fc=&quot;white&quot;, ec=&quot;none&quot;, pad=.14, alpha=.96),
                     arrowprops=dict(arrowstyle=&quot;-&quot;, color=color, lw=.52, alpha=.78,
-                                    shrinkA=1, shrinkB=2.9))
-    # Use the original summaries and the same sample-specific subset for both metrics.
+                                    relpos=relpos, shrinkA=1, shrinkB=2.9))
     assert keep.sum() &gt; 2
     return np.corrcoef(x, y)[0, 1], np.corrcoef(x[keep], y[keep])[0, 1]
 
 
-def matched(name, title):
+def matched(number, name, title):
     data = pd.read_csv(ASSETS / f&quot;matched-{name}.csv&quot;)
     assert np.all(np.isfinite(data.snr) &amp; (data.snr &gt; 0))
     np.testing.assert_allclose(data.snr, data.training_sd / data.query_se, rtol=1e-11)
     assert data.passes_snr.equals(data.snr &gt; SNR_CUTOFF)
     study, = data.study.unique()
     batch = batches.loc[batches.study == study].squeeze()
-    samples = data.GSM.unique()
+    samples = data.groupby([&quot;GSM&quot;, &quot;population&quot;], sort=False)
     colon = name == &quot;colon&quot;
-    width, row, side, top = 11.65, 5.78, 4.51, 1.27
-    height = top + len(samples) * row + .53
+    width, row, side, top = 11.65, 5.78, PANEL_INCHES, 1.27
+    height = top + len(samples) * row + .62
     fig = plt.figure(figsize=(width, height), dpi=110)
 
     def text(x, y, string, size=10, color=INK, bold=False, **kw):
@@ -2352,27 +2483,28 @@ def matched(name, title):
         fig.add_artist(Line2D([.03, .97], [1 - y / height] * 2, color=GRID, lw=.8,
                               transform=fig.transFigure))
 
-    text(.36, .22, title, 15.5, INK, True)
-    text(width - .36, .22, f&quot;{study}    /    M2    /    {batch.n_cells:,} cells&quot;, 11.3,
+    text(.36, .24, f&quot;Fig. {number}   {title}&quot;, 15, INK, True)
+    text(width - .36, .24, f&quot;{study}    /    M2    /    {batch.n_cells:,} cells&quot;, 11.3,
          BLUE, True, ha=&quot;right&quot;)
-    symbols = [Line2D([], [], marker=&quot;o&quot;, ms=np.sqrt(27), color=c, ls=&quot;none&quot;, label=l)
+    symbols = [Line2D([], [], marker=&quot;o&quot;, ms=4.8, color=c, ls=&quot;none&quot;, label=l)
                for c, l in [(PASS, f&quot;SNR &gt; {THRESHOLD}&quot;), (LOW, f&quot;SNR ≤ {THRESHOLD}&quot;)]]
     symbols.append(Line2D([], [], ls=(0, (4, 3)), lw=1.1, color=&quot;#8399ab&quot;, label=&quot;y = x&quot;))
-    fig.legend(handles=symbols, ncol=3, loc=&quot;center left&quot;, bbox_to_anchor=(.024, 1 - .645 / height),
-               borderaxespad=0, columnspacing=1.45, handlelength=1.6, handletextpad=.4, fontsize=10.6)
+    symbols.append(Line2D([], [], marker=&quot;|&quot;, ms=6, lw=1., color=MUTED, label=&quot;±3 SE&quot;))
+    fig.legend(handles=symbols, ncol=4, loc=&quot;center left&quot;, bbox_to_anchor=(.024, 1 - .645 / height),
+               borderaxespad=0, columnspacing=1.45, handlelength=1.6, handletextpad=.4, fontsize=10.6,
+               numpoints=1, handler_map={symbols[-1]: HandlerLine2D(numpoints=2)})
     text(width - .36, .645, &quot;SNR = training loading SD / query SE&quot;, 10.4, MUTED, ha=&quot;right&quot;)
     rule(.965)
     centers = [3.18, 8.74]
     for cx, label in zip(centers, [&quot;Active-cell fraction&quot;, &quot;Mean loading&quot;]):
         text(cx, top, label, 13.2, INK, True, ha=&quot;center&quot;)
-    for i, gsm in enumerate(samples):
-        t = data[data.GSM == gsm]
+    for i, ((gsm, population), t) in enumerate(samples):
         info = t.iloc[0]
         y = top + .37 + i * row
         if i:
             rule(y - .25)
         text(.37, y, gsm, 11.2, BLUE, True)
-        text(1.95, y, info.population, 10.7, INK, True)
+        text(1.95, y, population, 10.7, INK, True)
         text(4.20, y, f&quot;External  {info.n_query:,}     ·     ImmGenT  {info.n_atlas:,}&quot;, 10.4, MUTED)
         text(width - .36, y, f&quot;{int(t.passes_snr.sum())} / 200 GPs with SNR &gt; {THRESHOLD}&quot;, 10.4,
              PASS, True, ha=&quot;right&quot;)
@@ -2382,12 +2514,12 @@ def matched(name, title):
             r_all, r_pass = matched_panel(ax, t, metric, colon)
             text(cx - .23, y + .295, f&quot;All GPs   r = {r_all:.3f}&quot;, 10.5, MUTED, ha=&quot;right&quot;)
             text(cx + .07, y + .295, f&quot;SNR &gt; {THRESHOLD}   r = {r_pass:.3f}&quot;, 10.8, PASS, True)
-    note = f&quot;Pearson r uses all 200 GPs or only the blue GPs with SNR &gt; {THRESHOLD} in each sample.&quot;
-    text(.36, height - .41, note, 10, MUTED)
-    note = &quot;Labels mark values above 0.25 on either axis.&quot;
+    text(.36, height - .47, &quot;Bars show ±3 SE for independent pooled cells with fixed loadings. Bars stop at 0 and, for fractions, 1.&quot;, 10, MUTED)
+    note = (f&quot;GP labels use either axis (fraction &gt; {LABEL_CUTOFF[&#39;active&#39;]:g}, &quot;
+            f&quot;mean &gt; {LABEL_CUTOFF[&#39;mean&#39;]:g}).&quot;)
     if colon:
-        note += &quot; Mean axes use asinh scaling. Correlations use raw values.&quot;
-    text(.36, height - .19, note, 10, MUTED)
+        note += &quot; Mean axes use asinh scaling. Pearson r uses raw values.&quot;
+    text(.36, height - .24, note, 10, MUTED)
     save(fig, ASSETS / f&quot;matched-{name}.pdf&quot;)</code></pre>
 <div id="spleen" class="section level3">
 <h3>Figure 3. Baseline spleen T cells</h3>
@@ -2400,29 +2532,37 @@ only.</p>
 ImmGenT used broader sorting gates (allT for I11H2 and I12H2, CD45p for
 I30H1 and I55H18). To approximate the external sorts, we applied the
 same lineage filters to both datasets. We excluded γδ T cells for the
-TCRαβ+ comparison, included regulatory T cells in the CD4 comparison and
-selected CD8 cells for the CD8 comparison. For both double-negative (DN)
-samples we used cells annotated as DN. The four mice contributed 44, 34,
-29 and 4 cells to the shared pool of 111 DN cells.</p>
+TCRαβ+ comparison and selected cells annotated as CD8 for the CD8
+comparison.</p>
+<p>For <strong>GSM3691937</strong>, we show the combined CD4 and
+regulatory T cell (Treg) population, followed by separate rows for cells
+annotated as Treg and as CD4. The CD4-only row excludes Tregs. All three
+rows use the same projection and GP-specific SNR values.</p>
+<p>For both double-negative (DN) samples we used cells annotated as DN.
+The four mice contributed 44, 34, 29 and 4 cells to the shared pool of
+111 DN cells.</p>
 <pre class="r"><code>s &lt;- study_data(&quot;GSE129030&quot;)
 ab &lt;- c(&quot;CD4&quot;, &quot;CD8&quot;, &quot;CD8aa&quot;, &quot;DN&quot;, &quot;DP&quot;, &quot;Treg&quot;, &quot;Tz&quot;)
 save_profiles(rbind(
   compare(s, &quot;GSM3691934&quot;, &quot;TCRαβ+ T cells&quot;, ab, spleen),
   compare(s, &quot;GSM3691937&quot;, &quot;CD4 + Treg&quot;, c(&quot;CD4&quot;, &quot;Treg&quot;), spleen),
+  compare(s, &quot;GSM3691937&quot;, &quot;Treg only&quot;, &quot;Treg&quot;, spleen),
+  compare(s, &quot;GSM3691937&quot;, &quot;CD4 only&quot;, &quot;CD4&quot;, spleen),
   compare(s, &quot;GSM3691938&quot;, &quot;CD8 T cells&quot;, &quot;CD8&quot;, spleen),
   compare(s, &quot;GSM3691935&quot;, &quot;DN 1&quot;, &quot;DN&quot;, spleen),
   compare(s, &quot;GSM4849476&quot;, &quot;DN 2&quot;, &quot;DN&quot;, spleen)
 ), &quot;GSE129030&quot;, &quot;spleen&quot;)</code></pre>
 <pre class="python"><code>if __name__ == &quot;__main__&quot;:
-    matched(&quot;spleen&quot;, &quot;Baseline spleen T cells&quot;)</code></pre>
+    matched(3, &quot;spleen&quot;, &quot;Baseline spleen T cells&quot;)</code></pre>
 <p><a href="assets/DataIntegration/matched-spleen.pdf"><img
 src="assets/DataIntegration/matched-spleen.png"
-alt="Five baseline spleen samples from GSE129030 compared with pooled ImmGenT cells." /></a></p>
+alt="Seven comparisons from five baseline spleen samples, including separate Treg and CD4 rows for GSM3691937." /></a></p>
 <div class="figcaption">
 <p><strong>Fig. 3.</strong> Active-cell fractions and mean loadings for
-five spleen samples. In each sample, 193 of 200 GPs had SNR &gt; 5%. <a
-href="assets/DataIntegration/matched-spleen.csv">Download the pooled and
-per-mouse summaries (CSV).</a></p>
+five spleen samples. Tregs accounted for 4.0% of the combined population
+in GSM3691937 and 12.1% in ImmGenT. In each row, 193 of 200 GPs had SNR
+&gt; 5%. <a href="assets/DataIntegration/matched-spleen.csv">Download
+the pooled and per-mouse summaries (CSV).</a></p>
 </div>
 <p>For the first DN sample (GSM3691935), the mean-loading correlation
 was <strong>0.836</strong> across all GPs and <strong>0.862</strong> for
@@ -2449,7 +2589,7 @@ save_profiles(rbind(
   compare(g, &quot;GSM4859313&quot;, &quot;CD4 + Treg&quot;, c(&quot;CD4&quot;, &quot;Treg&quot;), colon, &quot;batch1_GSM4859313_SPF&quot;)
 ), &quot;GSE160055&quot;, &quot;colon&quot;)</code></pre>
 <pre class="python"><code>if __name__ == &quot;__main__&quot;:
-    matched(&quot;colon&quot;, &quot;Colon lamina propria  ·  CD4 and regulatory T cells&quot;)</code></pre>
+    matched(4, &quot;colon&quot;, &quot;Colon lamina propria  ·  CD4 and regulatory T cells&quot;)</code></pre>
 <p><a href="assets/DataIntegration/matched-colon.pdf"><img
 src="assets/DataIntegration/matched-colon.png"
 alt="Two SPF colon samples from GSE160055 against a common ImmGenT reference. GP186 has a high mean in GSM4859308." /></a></p>
@@ -2457,9 +2597,10 @@ alt="Two SPF colon samples from GSE160055 against a common ImmGenT reference. GP
 <p><strong>Fig. 4.</strong> The three GPs with the largest mean loadings
 in GSM4859308 (GP186, GP78 and GP108) all had SNR ≤ 5%. Both
 mean-loading axes use asinh(<em>x</em> / 0.065) to show the full range.
-Tick labels, correlations and the 0.25 labeling rule use the original
-values. <a href="assets/DataIntegration/matched-colon.csv">Download the
-pooled and per-mouse summaries (CSV).</a></p>
+We compute the error-bar endpoints, correlations and GP label selection
+on the original scale. Tick labels show the original values. <a
+href="assets/DataIntegration/matched-colon.csv">Download the pooled and
+per-mouse summaries (CSV).</a></p>
 </div>
 <p>For <strong>GSM4859308</strong>, the mean-loading correlation was
 <strong>0.117</strong> across all 200 GPs and <strong>0.758</strong>
@@ -2487,7 +2628,7 @@ gates.</p>
 save_profiles(compare(v, &quot;GSM5024050&quot;, &quot;CD8&quot;, &quot;CD8&quot;, &quot;I36H2&quot;, &quot;batch1_acute_d07&quot;),
               &quot;GSE164978&quot;, &quot;armstrong&quot;)</code></pre>
 <pre class="python"><code>if __name__ == &quot;__main__&quot;:
-    matched(&quot;armstrong&quot;, &quot;Splenic CD8 T cells  ·  LCMV Armstrong, day 7&quot;)</code></pre>
+    matched(5, &quot;armstrong&quot;, &quot;Splenic CD8 T cells  ·  LCMV Armstrong, day 7&quot;)</code></pre>
 <p><a href="assets/DataIntegration/matched-armstrong.pdf"><img
 src="assets/DataIntegration/matched-armstrong.png"
 alt="Day 7 splenic CD8 T cells from GSM5024050 compared with ImmGenT sample I36H2." /></a></p>
