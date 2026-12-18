@@ -18,6 +18,20 @@ batches <- load_table("projection-batches")
 spleen <- load_table("matched-spleen")
 colon <- load_table("matched-colon")
 arm <- load_table("matched-armstrong")
+iel <- load_table("matched-iel")
+mait <- load_table("matched-mait")
+injury <- load_table("matched-injury")
+b16 <- load_table("matched-b16")
+day7 <- subset(b16, GSM == "GSM6124210")
+day21 <- subset(b16, GSM == "GSM6124212")
+stopifnot(nrow(day7) == 200L, nrow(day21) == 200L,
+          all(b16$study == "GSE202543"), all(b16$observed_genes == 18749L),
+          all(day7$n_projected == 4519L), all(day7$n_query == 3487L),
+          all(day21$n_projected == 3257L), all(day21$n_query == 2683L),
+          all(b16$n_I35H2 == 610L), all(b16$n_I35H4 == 57L),
+          identical(day7$mean_atlas, day21$mean_atlas),
+          identical(day7$active_atlas, day21$active_atlas),
+          identical(day7$snr, day21$snr), sum(day7$passes_snr) == 193L)
 held <- batches$cohort == "Held-out"
 external <- batches$cohort == "External"
 stopifnot(sum(held) == 8L, sum(external) == 44L, length(unique(batches$study)) == 25L,
@@ -25,9 +39,10 @@ stopifnot(sum(held) == 8L, sum(external) == 44L, length(unique(batches$study)) =
           all(batches$M1_sweeps > 0), all(batches$M2_sweeps > 0),
           setequal(batches$study[batches$observed_min < batches$n_genes],
                    c("GSE129030", "GSE160055", "GSE239558")),
-          nrow(spleen) == 1400L, nrow(colon) == 400L, nrow(arm) == 200L)
+          nrow(spleen) == 1400L, nrow(colon) == 1200L, nrow(arm) == 200L,
+          nrow(iel) == 400L, nrow(mait) == 600L, nrow(injury) == 1200L)
 train_se <- with(spleen[1:200, ], query_se * sqrt(qc_score))
-for (tab in list(spleen, colon, arm)) {
+for (tab in list(spleen, colon, arm, iel, mait, injury, b16)) {
   groups <- interaction(tab$GSM, tab$population, drop = TRUE)
   stopifnot(!anyNA(tab), all(table(groups, tab$GP) == 1L),
             all(tab$sd_loading_query >= 0), all(tab$sd_loading_atlas >= 0),
@@ -43,6 +58,11 @@ for (tab in list(spleen, colon, arm)) {
               identical(d$training_sd, spleen$training_sd[1:200]),
               identical(d$cutoff, spleen$cutoff[1:200]))
     stopifnot(max(abs(d$query_se * sqrt(d$qc_score) / train_se - 1)) < 1e-10)
+    if (all(d$study == "GSE189485")) {
+      expected <- c(GSM5702452 = 28L, GSM5702451 = 25L, GSM5702450 = 22L)
+      stopifnot(all(d$n_atlas == expected[d$GSM]), all(d$n_projected == d$n_query))
+      next
+    }
     counts <- as.matrix(d[grep("^n_I", names(d))])
     stopifnot(all(rowSums(counts) == d$n_atlas))
     for (m in c("active", "mean")) {
@@ -51,35 +71,145 @@ for (tab in list(spleen, colon, arm)) {
     }
   }
 }
+col_ref <- subset(colon, GSM == "GSM4859313" & population == "Treg only")
+for (z in split(injury, injury$population)) {
+  stopifnot(identical(z$GP, col_ref$GP), identical(z$mean_atlas, col_ref$mean_atlas),
+            identical(z$active_atlas, col_ref$active_atlas), all(z$n_query == z$n_projected),
+            identical(z$snr, injury$snr[1:200]), sum(z$passes_snr) == 196L)
+}
+mice <- subset(injury, GP == "GP1")
+stopifnot(all(mice$GSM == "GSM5872770"), !anyDuplicated(mice$mouse_ID),
+          sum(mice$n_query) == 3795L, sum(mice$n_original) == 3918L,
+          all(table(mice$batch) == 3L))
+injury_range <- function(gp, digits = 3L) {
+  x <- subset(injury, GP == gp)
+  fmt <- function(z) formatC(z, digits = digits, format = "f")
+  paste0(fmt(min(x$mean_query)), "–", fmt(max(x$mean_query)),
+         " (ImmGenT ", fmt(x$mean_atlas[1]), ")")
+}
+# Keep one PDF page per population. The tabs use the same order as the PDF.
+matched_images <- function(data, name) {
+  pages <- unique(data[c("GSM", "population")])
+  base <- paste0("assets/DataIntegration/matched-", name)
+  esc <- function(x) htmltools::htmlEscape(x, attribute = TRUE)
+  cat('<div class="di-samples">')
+  for (i in seq_len(nrow(pages))) {
+    suffix <- if (i == 1L) "" else paste0("-", i)
+    label <- switch(name, spleen = sub(" T cells$", "", pages$population[i]),
+                    mait = sub(" MAIT cells$", "", pages$population[i]),
+                    pages$population[i])
+    id <- paste0(name, "-", i)
+    if (name == "colon") {
+      # Keep the original sample anchors on the combined comparisons.
+      key <- switch(label, "CD4 + Treg" = "", "Treg only" = "-treg", "CD4 only" = "-cd4")
+      id <- paste0(name, "-", match(pages$GSM[i], unique(pages$GSM)), key)
+    }
+    row_label <- pages$GSM[i]
+    if (name == "injury") {
+      row_label <- sub(" · Mouse .*", "", label)
+      label <- sub("^Batch [12] · ", "", label)
+    }
+    alt <- paste(pages$GSM[i], pages$population[i],
+                 "with active fractions, mean loadings and shared cell ranks.")
+    if (name == "b16") {
+      alt <- paste(pages$GSM[i], pages$population[i],
+                   "B16 tumor CAR T cells annotated as CD8 by T-RBI compared with",
+                   "ImmGenT CD8 pmel cells. Active fractions, mean loadings and shared cell ranks.")
+    }
+    cat(sprintf(paste0('<div class="di-panel" data-label="%s" data-gsm="%s">',
+                       '<a class="di-comparison" id="%s" href="%s.pdf#page=%d">',
+                       '<img loading="lazy" src="%s%s.png" alt="%s"></a></div>'),
+                esc(label), esc(row_label), id, base, i, base, suffix, esc(alt)))
+  }
+  cat('</div>\n\n')
+}
 med <- function(x, selected, scale = 1) sprintf("%.3g", median(x[selected]) * scale)
 pct <- function(x) sprintf("%.1f%%", 100 * x)
 r <- function(x, y, selected = seq_along(x)) sprintf("%.3f", cor(x[selected], y[selected]))
 dn1 <- subset(spleen, GSM == "GSM3691935")
 spleen_groups <- with(spleen, interaction(GSM, population, drop = TRUE))
 stopifnot(all(tapply(spleen$passes_snr, spleen_groups, sum) == sum(dn1$passes_snr)))
-cd4_sample <- subset(spleen, GSM == "GSM3691937")
-pooled <- subset(cd4_sample, population == "CD4 + Treg")
-treg <- subset(cd4_sample, population == "Treg only")
-cd4 <- subset(cd4_sample, population == "CD4 only")
-stopifnot(nrow(pooled) == 200L, nrow(treg) == 200L, nrow(cd4) == 200L,
-          identical(pooled$snr, treg$snr), identical(pooled$snr, cd4$snr))
-for (side in c("query", "atlas")) {
-  n <- paste0("n_", side)
-  stopifnot(all(pooled[[n]] == treg[[n]] + cd4[[n]]))
-  for (metric in c("active", "mean")) {
-    k <- paste0(metric, "_", side)
-    combined <- (treg[[k]] * treg[[n]] + cd4[[k]] * cd4[[n]]) / pooled[[n]]
-    stopifnot(max(abs(combined - pooled[[k]])) < 1e-12)
+check_cd4_split <- function(cd4_sample) {
+  pooled <- subset(cd4_sample, population == "CD4 + Treg")
+  treg <- subset(cd4_sample, population == "Treg only")
+  cd4 <- subset(cd4_sample, population == "CD4 only")
+  stopifnot(nrow(pooled) == 200L, nrow(treg) == 200L, nrow(cd4) == 200L,
+            identical(pooled$snr, treg$snr), identical(pooled$snr, cd4$snr))
+  for (side in c("query", "atlas")) {
+    n <- paste0("n_", side)
+    stopifnot(all(pooled[[n]] == treg[[n]] + cd4[[n]]))
+    for (metric in c("active", "mean")) {
+      k <- paste0(metric, "_", side)
+      combined <- (treg[[k]] * treg[[n]] + cd4[[k]] * cd4[[n]]) / pooled[[n]]
+      stopifnot(max(abs(combined - pooled[[k]])) < 1e-12)
+    }
   }
+  pooled
 }
+cd4_sample <- subset(spleen, GSM == "GSM3691937")
+pooled <- check_cd4_split(cd4_sample)
+treg <- subset(cd4_sample, population == "Treg only")
+ctrl1 <- subset(iel, GSM == "GSM5639645")
+ctrl2 <- subset(iel, GSM == "GSM5639648")
+lung <- subset(mait, GSM == "GSM5702451")
+stopifnot(identical(ctrl1$mean_atlas, ctrl2$mean_atlas),
+          identical(ctrl1$active_atlas, ctrl2$active_atlas),
+          all(iel$n_atlas == 9876L), all(iel$study == "GSE186164"),
+          all(mait$study == "GSE189485"), nrow(lung) == 200L,
+          all(tapply(iel$passes_snr, iel$GSM, sum) == sum(ctrl1$passes_snr)),
+          all(tapply(mait$passes_snr, mait$GSM, sum) == sum(lung$passes_snr)))
 gp11 <- subset(spleen, GSM == "GSM4849476" & GP == "GP11")
-v1 <- subset(colon, GSM == "GSM4859308")
-spf <- subset(colon, GSM == "GSM4859313")
-stopifnot(identical(v1$mean_atlas, spf$mean_atlas), identical(v1$active_atlas, spf$active_atlas))
+colon1 <- subset(colon, GSM == "GSM4859308")
+colon2 <- subset(colon, GSM == "GSM4859313")
+v1 <- check_cd4_split(colon1)
+spf <- check_cd4_split(colon2)
+stopifnot(identical(colon1$population, colon2$population),
+          identical(colon1$mean_atlas, colon2$mean_atlas),
+          identical(colon1$active_atlas, colon2$active_atlas))
 ```
 
 ```{css, echo=FALSE}
 #TOC { font-size: .87em; }
+.di-coverage { overflow-x: auto; }
+.di-samples { margin: 1.1em 0; scroll-margin-top: 75px; }
+.di-comparison { display: block; scroll-margin-top: 155px; }
+.di-comparison img { display: block; width: 100%; height: auto; aspect-ratio: 1165 / 1194; }
+.di-tabs { display: flex; gap: 2px; border-bottom: 1px solid #afc6d4; margin-bottom: .35em; }
+.di-tabs button {
+  flex: 1 1 0; min-width: 0; padding: 11px 2px 9px;
+  color: #405d70; background: transparent; border: 0; border-bottom: 3px solid transparent;
+  font: 600 14px/1.3 "Helvetica Neue", Arial, sans-serif;
+}
+.di-tabs small { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; }
+.di-tabs button:hover { background: #f2f7fa; color: #145b87; }
+.di-tabs button[aria-selected="true"] {
+  background: #e9f4fb; color: #0b547e; border-bottom-color: #186394;
+}
+.di-tabs button:focus-visible { outline: 2px solid #186394; outline-offset: -3px; }
+.di-panel[hidden] { display: none; }
+.di-tabs.di-by-sample {
+  display: grid; grid-template-columns: minmax(120px, 1fr) repeat(3, 1fr);
+}
+.di-sample-name { align-self: center; color: #405d70; font-size: 13px; font-weight: 600; }
+@media (max-width: 540px) {
+  .di-tabs.di-by-sample { grid-template-columns: repeat(3, 1fr); }
+  .di-sample-name { grid-column: 1 / -1; padding-top: .55em; }
+}
+@media (max-width: 991px) {
+  .di-tabs button { font-size: 12px; padding: 10px 0 8px; }
+  .di-tabs small { font-size: 10px; }
+  .di-tabs.di-many { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .di-many button { grid-column: span 3; }
+  .di-many button:nth-last-child(-n+3) { grid-column: span 4; }
+}
+@media (max-width: 420px) {
+  .di-coverage table { font-size: .82em; }
+  .di-many small { display: none; }
+}
+@media print {
+  .di-tabs, .di-tabs.di-by-sample { display: none; }
+  .di-panel, .di-panel[hidden] { display: block !important; break-inside: avoid; }
+}
 .di-model {
   display: flex;
   align-items: baseline;
@@ -107,9 +237,11 @@ stopifnot(identical(v1$mean_atlas, spf$mean_atlas), identical(v1$active_atlas, s
 We projected cells from eight held-out ImmGenT batches and 17 external
 studies onto the [200 ImmGenT gene programs (GPs)](Methods_FlashierFit.html).
 We evaluated the batch correction, examined how the projected
-loadings tracked cell composition, and compared eight external samples from
-three studies with matched ImmGenT populations in the [spleen](#matched),
-[colon](#colon) and [spleen after infection](#armstrong).
+loadings tracked cell composition, and compared 21 external samples from
+seven studies with related ImmGenT populations. The comparisons cover
+[baseline spleen](#spleen), [colon](#colon), [spleen after infection](#armstrong),
+[intestinal epithelium](#iel), [MAIT cells in three organs](#mait),
+[colon Tregs after muscle injury](#injury) and [B16 tumors](#b16).
 
 ## Batch-aware projection {#method}
 
@@ -136,6 +268,7 @@ The input files differed in gene coverage in three studies. A file defines
 which genes were observed, while a batch defines which cells share a
 correction GP. In each of these studies, all files share one batch GP.
 
+::: {.di-coverage}
 ```{r coverage-table, echo=FALSE}
 different <- subset(batches, observed_min < n_genes)
 knitr::kable(data.frame(Study = different$study, Cells = different$n_cells,
@@ -144,6 +277,7 @@ knitr::kable(data.frame(Study = different$study, Cells = different$n_cells,
                         "Genes in union" = different$n_genes, check.names = FALSE),
              format.args = list(big.mark = ","))
 ```
+:::
 
 **Reference projection (M1).** We divide each count by the cell's total
 RNA UMI count before gene selection, multiply by 3,021 and apply `log1p`.
@@ -172,8 +306,10 @@ reports the number of sweeps in each stage. All figures use the same M2 fits.
 mask throughout initialization, fitting and evaluation of the objective.
 The code below shows the fit for studies with multiple feature lists.
 The [plotting script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_batch.py)
-recreates all five figures from the four linked CSV files. Select **Show**
-to inspect the code or select a figure to open its PDF.
+uses the eight linked summary tables and the ordered cell loadings for the
+structure plots. The [input script](https://github.com/AgueroZZ/immgenT-GP-analysis/blob/main/script/data_integration_batch_inputs.R)
+creates both from the saved fits. Select **Show** to inspect the code or
+select a comparison to open its page in the study PDF.
 
 ```{r masked-projection, code=code_for(fit_script, "doc:masked-fit"), eval=FALSE}
 ```
@@ -259,14 +395,15 @@ with unassigned activation states remain in the denominator.
 
 ## Matched samples {#matched}
 
-We compared eight samples from three studies with ImmGenT cells matched
-by tissue, condition and annotated lineage. Each row compares one
-population from an external sample with its ImmGenT counterpart. We
-pooled cells across matched ImmGenT samples and gave each cell equal
-weight within its dataset. Rows that share cells, a study fit or an
+We paired 21 external samples from seven studies with ImmGenT populations
+by tissue, cell type and experimental context. In Figure 8 the studies
+differ in injury status. In Figure 9 the transferred T cells have different
+receptors and the sampling times differ. The 27 comparisons include
+separate CD4 and Treg subsets in Figures 3 and 4. We gave each cell equal weight
+within its dataset. Comparisons that share cells, a study fit or an
 ImmGenT reference are dependent.
 
-**Reading Figures 3–5.** Each point is one reference GP, with ImmGenT on
+**Scatterplots in Figures 3–9.** Each point represents one GP, with ImmGenT on
 the horizontal axis and the external sample on the vertical axis. The
 dashed line marks equality. The left panel shows the fraction of cells
 with loading above 10% of the GP's maximum across 634,037 non-thymocyte
@@ -301,11 +438,30 @@ prior, the nonnegativity constraint and the fitted batch GP.
 ```{r projection-qc, code=code_for(input_script, "doc:projection-qc"), eval=FALSE}
 ```
 
-**Correlations.** Each panel reports Pearson *r* across all 200 GPs and
+**Correlations.** Each scatterplot reports Pearson *r* across all 200 GPs and
 again for **blue points (SNR > 5%)**. Orange points have SNR ≤ 5%.
 We use the same subset for both panels of a sample and give each included
 GP equal weight. The exploratory 5% cutoff applies after projection.
 It leaves the fitted loadings and the definition of an active cell unchanged.
+
+**Cell-level structure.** We first restrict the candidate GPs to those
+with **SNR > 5%** in the external sample (blue points in the scatterplots). We then
+select the ten with the highest mean loading across all pooled ImmGenT and
+external cells. Each cell has equal weight, so the larger group contributes
+more to the pooled mean. Colors in the structure plot identify individual GPs.
+
+For each comparison we use the ten loadings to order **all cells together**
+by a one-dimensional t-SNE embedding. The two rows share that order.
+Each column shows one cell in its own row and leaves the other row blank.
+The colored segments stack the cell's ten loadings. Both rows use the
+same vertical scale within a comparison. Shading marks a compressed
+scale above 3 where needed.
+
+Use the tabs to switch between samples or cell populations within a
+figure. Select a plot to open its page in the study PDF.
+
+```{r structure-order, code=code_for(input_script, "doc:structure"), eval=FALSE}
+```
 
 ```{r matched-setup, code=code_for(input_script, "doc:matching"), eval=FALSE}
 ```
@@ -326,8 +482,8 @@ filters to both datasets. We excluded γδ T cells for the TCRαβ+ comparison
 and selected cells annotated as CD8 for the CD8 comparison.
 
 For **GSM3691937**, we show the combined CD4 and regulatory T cell (Treg)
-population, followed by separate rows for cells annotated as Treg and
-as CD4. The CD4-only row excludes Tregs. All three rows use the same
+population, followed by separate comparisons for cells annotated as Treg
+and as CD4. The CD4-only comparison excludes Tregs. All three use the same
 projection and GP-specific SNR values.
 
 For both double-negative (DN) samples we used
@@ -340,14 +496,16 @@ to the shared pool of 111 DN cells.
 ```{python spleen-plot, code=code_for(plot_script, "doc:plot-spleen"), eval=FALSE}
 ```
 
-[![Seven comparisons from five baseline spleen samples, including separate Treg and CD4 rows for GSM3691937.](assets/DataIntegration/matched-spleen.png)](assets/DataIntegration/matched-spleen.pdf)
+```{r spleen-pages, echo=FALSE, results='asis'}
+matched_images(spleen, "spleen")
+```
 
 ::: {.figcaption}
 **Fig. 3.** Active-cell fractions and mean loadings for five spleen
 samples. Tregs accounted for `r pct(treg$n_query[1] / pooled$n_query[1])`
 of the combined population in GSM3691937 and
 `r pct(treg$n_atlas[1] / pooled$n_atlas[1])` in ImmGenT.
-In each row, `r sum(dn1$passes_snr)` of 200 GPs had SNR > 5%.
+In each comparison, `r sum(dn1$passes_snr)` of 200 GPs had SNR > 5%.
 [Download the pooled and per-mouse summaries (CSV).](assets/DataIntegration/matched-spleen.csv)
 :::
 
@@ -367,8 +525,13 @@ reported 10,527 and 13,712 of the 14,832 genes in the study union.
 For example, *Hoxb5* appeared in the feature list for GSM4859313
 and was missing from the list for GSM4859308.
 
-Both rows use the same 2,959 baseline ImmGenT colon CD4 and regulatory
-T cells. I9H9, I20H7 and I20H10 contributed 971, 710 and 687 cells with
+For each sample we compare the combined CD4 + Treg population and then
+each lineage separately. We apply the same annotation filter on both sides.
+The CD4-only comparison excludes Tregs. All three comparisons for a sample
+use the same fitted loadings and GP-specific SNR values.
+
+Both samples share a baseline ImmGenT colon reference of 1,923 CD4 cells
+and 1,036 Tregs. I9H9, I20H7 and I20H10 contributed 971, 710 and 687 cells with
 training loadings. The remaining 591 cells came from I101H16 in held-out
 batch IGT101 and use the M2 projection of that batch.
 
@@ -378,18 +541,23 @@ batch IGT101 and use the M2 projection of that batch.
 ```{python colon-plot, code=code_for(plot_script, "doc:plot-colon"), eval=FALSE}
 ```
 
-[![Two SPF colon samples from GSE160055 against a common ImmGenT reference. GP186 has a high mean in GSM4859308.](assets/DataIntegration/matched-colon.png)](assets/DataIntegration/matched-colon.pdf)
+```{r colon-pages, echo=FALSE, results='asis'}
+matched_images(colon, "colon")
+```
 
 ::: {.figcaption}
-**Fig. 4.** The three GPs with the largest mean loadings in GSM4859308
-(GP186, GP78 and GP108) all had SNR ≤ 5%. Both mean-loading
+**Fig. 4.** Each row of tabs represents one SPF sample. Select a population
+to compare it with the corresponding ImmGenT cells. Both mean-loading
 axes use asinh(*x* / 0.065) to show the full range. We compute the
 error-bar endpoints, correlations and GP label selection on the original
 scale. Tick labels show the original values.
 [Download the pooled and per-mouse summaries (CSV).](assets/DataIntegration/matched-colon.csv)
 :::
 
-For **GSM4859308**, the mean-loading correlation was **`r r(v1$mean_atlas, v1$mean_query)`**
+In the **combined CD4 + Treg** population of GSM4859308, the three GPs with
+the largest mean loadings (GP186, GP78 and GP108) all had SNR ≤ 5%.
+
+For the combined population in **GSM4859308**, the mean-loading correlation was **`r r(v1$mean_atlas, v1$mean_query)`**
 across all 200 GPs and **`r r(v1$mean_atlas, v1$mean_query, v1$passes_snr)`**
 across the `r sum(v1$passes_snr)` GPs with SNR > 5%.
 For **GSM4859313**, the corresponding values were
@@ -397,7 +565,7 @@ For **GSM4859313**, the corresponding values were
 **`r r(spf$mean_atlas, spf$mean_query, spf$passes_snr)`**
 (`r sum(spf$passes_snr)` GPs above the threshold).
 
-GP186 had a
+In these combined populations, GP186 had a
 mean loading of `r sprintf("%.3f", v1$mean_query[v1$GP == "GP186"])` in
 GSM4859308 and `r sprintf("%.3f", spf$mean_query[spf$GP == "GP186"])` in
 GSM4859313. Its SNR was
@@ -422,7 +590,9 @@ lineage and time after infection, with different antigen-specific gates.
 ```{python armstrong-plot, code=code_for(plot_script, "doc:plot-armstrong"), eval=FALSE}
 ```
 
-[![Day 7 splenic CD8 T cells from GSM5024050 compared with ImmGenT sample I36H2.](assets/DataIntegration/matched-armstrong.png)](assets/DataIntegration/matched-armstrong.pdf)
+```{r armstrong-pages, echo=FALSE, results='asis'}
+matched_images(arm, "armstrong")
+```
 
 ::: {.figcaption}
 **Fig. 5.** CD8 T cells from GSM5024050 (2,597 cells) and I36H2
@@ -434,3 +604,241 @@ correlations were `r r(arm$mean_atlas, arm$mean_query)` and
 `r r(arm$mean_atlas, arm$mean_query, arm$passes_snr)`.
 [Download the per-GP summaries (CSV).](assets/DataIntegration/matched-armstrong.csv)
 :::
+
+### Figure 6. Small-intestinal intraepithelial lymphocytes {#iel}
+
+We compared two control samples from [GSE186164](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE186164)
+with baseline small-intestinal intraepithelial lymphocytes (IELs) from
+ImmGenT. The study describes both sorts as CD8αα IELs. The T-RBI
+annotations include both CD8αα and γδ T cells, so we pooled these two
+annotations on each side. We counted GSM5639645 once because its two
+sample names in the source object refer to the same barcodes.
+
+The external controls were Cre-negative mice with floxed *Lrf* alleles.
+The four wild-type ImmGenT samples (I26H6, I20H5, I20H4 and I30H6) used
+a broader T-cell sort. Both comparisons use the same 2,760 CD8αα and
+7,116 γδ T cells with fitted loadings. Nine additional γδ T cells in
+the atlas annotations lacked fitted loadings.
+
+```{r iel-input, code=code_for(input_script, "doc:iel-matches"), eval=FALSE}
+```
+
+```{python iel-plot, code=code_for(plot_script, "doc:plot-iel"), eval=FALSE}
+```
+
+```{r iel-pages, echo=FALSE, results='asis'}
+matched_images(iel, "iel")
+```
+
+::: {.figcaption}
+**Fig. 6.** Active-cell fractions and mean loadings for two control IEL
+samples. The first contains 788 CD8αα and 868 γδ T cells, and the second
+contains 1,427 and 2,496, respectively. Among the
+`r sum(ctrl1$passes_snr)` GPs with SNR > 5%, mean-loading
+correlations were **`r r(ctrl1$mean_atlas, ctrl1$mean_query, ctrl1$passes_snr)`**
+for GSM5639645 and **`r r(ctrl2$mean_atlas, ctrl2$mean_query, ctrl2$passes_snr)`**
+for GSM5639648.
+[Download the pooled and per-sample summaries (CSV).](assets/DataIntegration/matched-iel.csv)
+:::
+
+### Figure 7. MAIT cells in liver, lung and spleen {#mait}
+
+The [mouse series GSE189484](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE189484)
+of [GSE189485](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE189485)
+identifies each sample as mucosal-associated invariant T (MAIT) cells.
+The [authors](https://pmc.ncbi.nlm.nih.gov/articles/PMC11160507/) sorted
+cells with a 5-OP-RU-loaded MR1 tetramer. We matched barcodes to the
+original tissue annotations and included all projected cells from each
+of the three peripheral organs, regardless of their T-RBI lineage.
+Thymic cells contributed to the study fit only.
+
+In ImmGenT we used the authors' `isMAIT` T-cell receptor calls from
+[GSE297097](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE297097).
+We required agreement on both cell and sample ID with the atlas
+annotations. The baseline pools include wild-type and PLZF reporter
+samples. One lung cell came from the held-out sample I101H12 and uses
+the M2 projection of IGT101.
+
+```{r mait-input, code=code_for(input_script, "doc:mait-matches"), eval=FALSE}
+```
+
+```{python mait-plot, code=code_for(plot_script, "doc:plot-mait"), eval=FALSE}
+```
+
+```{r mait-pages, echo=FALSE, results='asis'}
+matched_images(mait, "mait")
+```
+
+::: {.figcaption}
+**Fig. 7.** The ImmGenT pools contain 28 liver cells from five samples,
+25 lung cells from seven samples and 22 spleen cells from 11 samples.
+One cell accounts for 3.6–4.5 percentage points of the reference
+active-cell fraction. Mean-loading axes use asinh(*x* / 0.065) with
+original values on the ticks. We calculate Pearson correlations, error-bar
+endpoints and label thresholds on the original scale.
+[Download the pooled summaries (CSV).](assets/DataIntegration/matched-mait.csv)
+:::
+
+In the **lung** sample (GSM5702451), GP186 had a mean loading of
+`r sprintf("%.3f", lung$mean_query[lung$GP == "GP186"])` in the external
+sample and less than 0.001 in ImmGenT. Its SNR was
+`r sprintf("%.3f%%", 100 * lung$snr[lung$GP == "GP186"])`.
+The mean-loading correlation was **`r r(lung$mean_atlas, lung$mean_query)`**
+across all 200 GPs, **`r r(lung$mean_atlas, lung$mean_query, lung$GP != "GP186")`**
+after excluding GP186 alone and
+**`r r(lung$mean_atlas, lung$mean_query, lung$passes_snr)`** across the
+`r sum(lung$passes_snr)` GPs with SNR > 5%.
+
+### Figure 8. Colon Tregs after muscle injury {#injury}
+
+[GSM5872770](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM5872770)
+in [GSE196338](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196338)
+contains Tregs from muscle and colon collected three days after skeletal
+muscle injury. We used the original sample identifiers to separate the
+six **colon** samples, with three mice in each experimental batch.
+
+Of 3,918 cells in the original Foxp3-GFP colon sort, 3,795 had M2 loadings.
+We kept all projected cells from that sort, including 215 annotated as CD4
+and one as double-negative by T-RBI. The six samples share one correction
+GP with the muscle cells in this accession. We used the same **1,036
+baseline colon Tregs** from four ImmGenT mice as in Figure 4. The comparison
+matches tissue and cell type. Other differences between studies
+prevent us from isolating the effect of injury.
+
+```{r injury-input, code=code_for(input_script, "doc:injury-matches"), eval=FALSE}
+```
+
+```{python injury-plot, code=code_for(plot_script, "doc:plot-injury"), eval=FALSE}
+```
+
+```{r injury-pages, echo=FALSE, results='asis'}
+matched_images(injury, "injury")
+```
+
+::: {.figcaption}
+**Fig. 8.** Each row of tabs corresponds to one experimental batch.
+Each tab compares a single mouse with the pooled ImmGenT reference.
+All six samples shared the same 19,803 observed reference genes and
+196 GPs with SNR > 5%.
+[Download the pooled and per-mouse summaries (CSV).](assets/DataIntegration/matched-injury.csv)
+:::
+
+All six mice had higher mean loadings than the reference for **GP32**
+and **GP43**. Across mice, mean loadings ranged from
+`r injury_range("GP32")` for GP32 and `r injury_range("GP43")` for GP43.
+**GP68** was active in 28.6–29.0% of cells in the first batch and
+34.2–40.9% in the second, compared with 43.4% in ImmGenT.
+
+### Figure 9. CD8 CAR T cells in B16 tumors {#b16}
+
+In [GSE202543](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE202543),
+the authors sorted CAR T cells from B16 tumors on
+[day 7](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM6124210) and
+[day 21](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM6124212).
+We retained the projected cells that T-RBI annotated as **CD8**.
+Both samples shared the same M2 fit and the same 18,749 observed reference genes.
+
+For both days, we pooled **667 ImmGenT CD8 cells** annotated as pmel
+(`Ag_spe`) from two B16 tumor samples. I35H2 contributed 610 cells and
+I35H4 contributed 57. Both were collected one day after treatment.
+I35H4 also received anti-PD-1 and anti-4-1BB. This comparison pairs
+transferred T cells in the same tumor model across different receptors,
+treatments and sampling times.
+
+```{r b16-input, code=code_for(input_script, "doc:b16-matches"), eval=FALSE}
+```
+
+```{python b16-plot, code=code_for(plot_script, "doc:plot-b16"), eval=FALSE}
+```
+
+```{r b16-pages, echo=FALSE, results='asis'}
+matched_images(b16, "b16")
+```
+
+::: {.figcaption}
+**Fig. 9.** Each tab compares one tumor sample with the same pooled
+ImmGenT reference. The external CD8 populations contain 3,487 cells on
+day 7 and 2,683 on day 21. The blue points represent the
+`r sum(day7$passes_snr)` GPs with SNR > 5%.
+[Download the pooled and per-sample summaries (CSV).](assets/DataIntegration/matched-b16.csv)
+:::
+
+Among GPs with SNR > 5%, the mean-loading correlation with ImmGenT was
+**`r r(day7$mean_atlas, day7$mean_query, day7$passes_snr)`** on day 7 and
+**`r r(day21$mean_atlas, day21$mean_query, day21$passes_snr)`** on day 21.
+**GP166** showed the largest difference in active-cell fraction at both
+time points. It was active in `r pct(day7$active_query[day7$GP == "GP166"])`
+and `r pct(day21$active_query[day21$GP == "GP166"])` of external CD8 cells,
+respectively, compared with `r pct(day7$active_atlas[day7$GP == "GP166"])`
+of ImmGenT CD8 pmel cells.
+
+<script>
+(function () {
+  // Leave all comparisons visible when scripting is unavailable.
+  document.querySelectorAll('.di-samples').forEach(function (group) {
+    const panels = Array.from(group.querySelectorAll('.di-panel'));
+    if (panels.length < 2) return;
+    const nav = document.createElement('div');
+    const bySample = group.closest('#colon, #injury') !== null;
+    nav.className = 'di-tabs';
+    if (bySample) nav.classList.add('di-by-sample');
+    else if (panels.length > 4) nav.classList.add('di-many');
+    nav.setAttribute('role', 'tablist');
+    nav.setAttribute('aria-label', group.closest('.section').querySelector('h3').textContent.trim());
+    const buttons = panels.map(function (panel, i) {
+      const link = panel.querySelector('a');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.id = link.id + '-tab';
+      button.textContent = panel.dataset.label;
+      button.setAttribute('aria-label', panel.dataset.label + ', ' + panel.dataset.gsm);
+      if (bySample) {
+        if (i === 0 || panels[i - 1].dataset.gsm !== panel.dataset.gsm) {
+          const heading = document.createElement('span');
+          heading.className = 'di-sample-name';
+          heading.textContent = panel.dataset.gsm;
+          heading.setAttribute('aria-hidden', 'true');
+          nav.appendChild(heading);
+        }
+      } else {
+        const gsm = document.createElement('small');
+        gsm.textContent = panel.dataset.gsm;
+        button.appendChild(gsm);
+      }
+      panel.id = link.id + '-panel';
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', button.id);
+      button.setAttribute('role', 'tab');
+      button.setAttribute('aria-controls', panel.id);
+      button.addEventListener('click', function () { select(i); });
+      button.addEventListener('keydown', function (event) {
+        const n = panels.length;
+        const target = {ArrowLeft: (i+n-1)%n, ArrowRight: (i+1)%n, Home: 0, End: n-1}[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        select(target);
+        buttons[target].focus();
+      });
+      nav.appendChild(button);
+      return button;
+    });
+    function select(index) {
+      buttons.forEach(function (button, i) {
+        button.setAttribute('aria-selected', String(index === i));
+        button.tabIndex = index === i ? 0 : -1;
+        panels[i].hidden = index !== i;
+      });
+    }
+    function showLinkedSample() {
+      const index = panels.findIndex(p => p.querySelector('a').id === location.hash.slice(1));
+      if (index < 0) return;
+      select(index);
+      group.scrollIntoView();
+    }
+    group.insertBefore(nav, group.firstChild);
+    select(0);
+    showLinkedSample();
+    window.addEventListener('hashchange', showLinkedSample);
+  });
+})();
+</script>

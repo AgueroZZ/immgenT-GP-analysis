@@ -1,5 +1,11 @@
 # Project progress
 
+## 2026-12-18 · Data integration through Figure 9
+
+- The local workflowr build includes 27 comparisons from seven studies. Figures 3–9 show pooled active fractions and mean loadings with cell-level sampling errors. Each structure plot uses the ten GPs with the highest pooled means among those with external SNR above 5%. All cells retain their shared one-dimensional t-SNE ranks.
+- Figure 4 adds CD4 and Treg subsets for both colon samples. Figures 6–7 cover control IELs and organ-specific MAIT sorts. Figure 8 compares six colon Treg samples after muscle injury with the baseline Treg pool from Figure 4. Figure 9 compares day 7 and day 21 tumor CAR T cells annotated as CD8 with the same 667 ImmGenT CD8 pmel cells.
+- Regenerated the plots from existing fits and cached cell orders. Verified 5,400 GP rows, 46 linked assets and all PDF page links. Desktop and mobile checks covered tabs, keyboard navigation and direct sample links. See `script/README.md` for reproduction.
+
 ## 2026-12-16 · Matched comparisons
 
 - Figures 3–5 show ten matched populations across eight external samples. Figure 3 adds Treg-only and CD4-only comparisons for GSM3691937 using the same fitted loadings as the combined row. The matched table key is now `GSM`, `population`, `GP`.

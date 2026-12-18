@@ -26,12 +26,23 @@ DST="analysis/assets"
 # Refresh this companion page independently of the manuscript panels.
 if [[ ${1:-} == data-integration ]]; then
   panels="$DST/DataIntegration"
-  assets=("$panels/projection-batches.csv" "$panels"/matched-{spleen,colon,armstrong}.csv)
-  for base in batch-correction reference-loadings matched-spleen matched-colon matched-armstrong; do
+  assets=("$panels/projection-batches.csv" "$panels"/matched-{spleen,colon,armstrong,iel,mait,injury,b16}.csv)
+  for base in batch-correction reference-loadings; do
     magick -density "${DENSITY_INTEGRATION:-160}" "$panels/$base.pdf[0]" \
       -background white -alpha remove -alpha off -strip \
       -define png:exclude-chunk=date,time "$panels/$base.png"
     assets+=("$panels/$base.pdf" "$panels/$base.png")
+  done
+  # Each PDF page is one matched population. Supersample the thin cell bars.
+  density=${DENSITY_INTEGRATION:-160}
+  for base in matched-{spleen,colon,armstrong,iel,mait,injury,b16}; do
+    gs -q -dBATCH -dNOPAUSE -sDEVICE=png16m -r"$((3 * density))" -dDownScaleFactor=3 \
+      -sOutputFile="$panels/$base-%d.png" "$panels/$base.pdf"
+    mv "$panels/$base-1.png" "$panels/$base.png"
+    assets+=("$panels/$base.pdf" "$panels/$base.png")
+    for image in "$panels/$base"-*.png; do
+      if [[ -f "$image" ]]; then assets+=("$image"); fi
+    done
   done
   mkdir -p docs/assets/DataIntegration
   rsync -a "${assets[@]}" docs/assets/DataIntegration/

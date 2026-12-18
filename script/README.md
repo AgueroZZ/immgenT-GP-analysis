@@ -17,10 +17,12 @@ Run any script from the repo root, e.g. `Rscript script/Figure5.R`.
 ## Data integration companion page
 
 The unlisted `analysis/data_integration.Rmd` page reports batch-aware M2
-projections. Run these commands at the repository root to redraw all five
-figures from the four aggregate CSVs in `analysis/assets/DataIntegration/`.
-This path uses Python with NumPy, pandas and Matplotlib, ImageMagick with
-Ghostscript, rsync and the usual workflowr environment. It requires no refitting.
+projections. Figures 1–2 use `projection-batches.csv`. Figures 3–9 use
+the matched summaries in `analysis/assets/DataIntegration/` and ordered
+cell loadings in `experiments/data_integration/structure/`. The latter are
+generated locally from the saved fits using the input script below.
+With these inputs in place, redraw the figures from the repository root
+using NumPy, pandas, Matplotlib, ImageMagick, Ghostscript, rsync and workflowr.
 
 ```sh
 python3 script/data_integration_batch.py
@@ -35,12 +37,25 @@ Rscript -e 'workflowr::wflow_build(files = "analysis/data_integration.Rmd", view
   Figure 1 uses unit-length correction gene vectors and a within-batch activity
   threshold of 10% of the maximum. Figure 2 gives each batch equal weight in
   the linear fits and Pearson correlations.
-- `matched-spleen.csv`, `matched-colon.csv` and `matched-armstrong.csv` contain
-  one row per `GSM`, `population` and reference `GP` for Figures 3–5.
-  GSM3691937 contributes a combined CD4 + Treg row and separate Treg-only and
-  CD4-only rows from the same fit. Each pooled cell receives equal weight.
-  The activity cutoff is 10% of each
-  GP's maximum loading across the 634,037 non-thymocyte training cells.
+- `matched-spleen.csv`, `matched-colon.csv`, `matched-armstrong.csv`,
+  `matched-iel.csv`, `matched-mait.csv`, `matched-injury.csv` and
+  `matched-b16.csv` contain one row per `GSM`,
+  `population` and reference `GP` for Figures 3–9.
+  GSM3691937, GSM4859308 and GSM4859313 each contribute combined CD4 + Treg,
+  Treg-only and CD4-only estimates. The same lineage filter applies to both
+  pools. All three comparisons reuse the sample's fitted loadings and SNRs.
+  Each pooled cell receives equal weight.
+  Both IEL controls pool the CD8aa and gdT annotations on each side.
+  The MAIT rows pair all projected cells from each MR1 tetramer sort with
+  same-organ ImmGenT cells carrying an `isMAIT` TCR call. This table reports
+  pooled reference estimates because several samples contribute only one cell.
+  Figure 8 includes all projected colon cells from the Foxp3-GFP sort
+  in GSM5872770. Original sample IDs separate the six mice. Each comparison
+  uses the same ImmGenT Tregs as in Figure 4. Figure 9 compares T-RBI CD8
+  cells from each tumor CAR T sample with pooled CD8 pmel cells from I35H2
+  and I35H4. The two time points share the same reference and M2 fit.
+  The activity cutoff is 10% of each GP's maximum loading across the 634,037
+  non-thymocyte training cells.
   `training_sd` is the sample SD of that GP's loadings across the same cells,
   including zeros.
 - Bars show ±3 sampling SE for each pool, treating cells as independent and
@@ -59,17 +74,42 @@ Rscript -e 'workflowr::wflow_build(files = "analysis/data_integration.Rmd", view
 - For both metrics, report Pearson correlations across all 200 GPs and
   across those with `snr = training_sd / query_se` strictly above 0.05
   (`passes_snr`, blue). The orange points have SNR at or below 0.05.
-  This sample-specific selection applies only to the second correlation.
   Both correlations use raw values with equal weight per GP. Labels require
   a point estimate above 0.25 on either axis for the active-cell fraction
-  or above 0.1 on either axis for mean loading. Both colon mean-loading axes
-  use asinh(x / 0.065).
-- To reconstruct these four tables from the separate analysis data, run
+  or above 0.1 on either axis for mean loading. The Figure 4 and Figure 7
+  mean-loading panels use asinh(x / 0.065) on both axes.
+- Within each study, tabs follow the order of comparisons in the PDF.
+  Each comparison has its own page. The structure panel stacks
+  the ten GPs with the largest pooled mean among those with SNR > 5%
+  in the external sample. Each cell contributes equally to the pooled mean.
+  The scatterplots retain all 200 GPs.
+  For each population, `fastTopics` 0.7.38 orders the ten loadings with
+  one 1D t-SNE, seed 1234 and `n = nrow(L)`. Each pooled rank belongs to
+  exactly one of the two rows. Empty space belongs to the other group.
+  Shading marks a second linear scale above 3. Both rows share the same
+  scale. The image renderer supersamples thin bars for the page preview.
+- To regenerate the eight tables and ordered loadings from saved fits, run
   `Rscript --vanilla script/data_integration_batch_inputs.R`. This step needs
-  the annotated query cells, converged M1 and M2 fits, reference metadata,
+  fastTopics, annotated query cells, converged M1 and M2 fits, reference metadata,
   filtered loadings, cutoffs, ranks, reference weights, gene-specific SDs and
   file-level feature lists. The script checks cell order, restores
   masked loadings to input order and verifies both stopping criteria.
+  For Figures 7 and 8 set `IMMGEN_GEO_DIR` (default `data/`) to a directory with
+  the following compressed GEO supplements, keeping their original names.
+  - [GSE297097](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE297097)
+    supplies `GSE297097_annotation_table_20260206_IGT1_104_cleaned.csv.gz`
+    and `GSE297097_All.IGTs.Enhanced.Summary.Table.2026-02-12.csv.gz`.
+    The cell and sample IDs must match in both tables and in the fitted data.
+  - [GSE189484](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE189484)
+    supplies `GSE189484_mouse.metadata.csv.gz` for checking the original
+    tissue of each projected mouse cell by barcode.
+  - [GSE196338](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE196338)
+    supplies `GSM5872770_muscle_colon_Treg_metadata.csv.gz` for the mouse,
+    batch and tissue assignments in Figure 8.
+
+  Figure 9 uses `Ag_spe` from
+  `data/igt1_96_withtotalvi20260206_clean_ADTonly.Rds` to identify pmel
+  cells by matching cell IDs to fitted ImmGenT CD8 cells.
 
 ### Fitting studies with different gene lists
 
